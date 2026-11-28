@@ -17,17 +17,17 @@ export default function BattlePage() {
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
       <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button type="button" className={`${cardClass} bg-brand hover:bg-brand-strong`}>
-          <span className="mb-3 flex size-10 shrink-0 items-center justify-center rounded-md bg-[rgba(11,12,14,0.08)]">
+          <span className="bg-content-on-accent/8 mb-3 flex size-10 shrink-0 items-center justify-center rounded-md">
             <QuickBattleIcon />
           </span>
           <span className="text-content-on-accent text-[17px] leading-[25.5px] font-bold">
             빠른 대결
           </span>
-          <span className="text-[13px] leading-[19.5px] text-[rgba(11,12,14,0.65)]">
+          <span className="text-content-on-accent/65 text-[13px] leading-[19.5px]">
             비슷한 실력의 친구와 1:1로 붙어요
           </span>
           <span className="flex w-full flex-1 items-end justify-between">
-            <span className="text-[13px] leading-[19.5px] font-semibold text-[rgba(11,12,14,0.65)]">
+            <span className="text-content-on-accent/65 text-[13px] leading-[19.5px] font-semibold">
               바로 시작
             </span>
             <ChevronRightAlt2Icon />
@@ -124,7 +124,7 @@ export default function BattlePage() {
                   </span>
 
                   <span className="text-content shrink-0 text-sm leading-[21px] font-bold tracking-[-0.15px]">
-                    {record.score.toLocaleString()}점
+                    {record.score.toLocaleString('ko-KR')}점
                   </span>
                   <span className="pl-1">
                     <ChevronRightIcon />
@@ -142,7 +142,7 @@ export default function BattlePage() {
             type="button"
             className="bg-background-card hover:bg-background-subtle flex items-center gap-3.5 rounded-lg p-5 text-left"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-[rgba(18,20,23,0.07)]">
+            <span className="bg-content/7 flex size-11 shrink-0 items-center justify-center rounded-md">
               <PracticeIcon />
             </span>
             <span className="min-w-0 flex-1">
@@ -160,7 +160,7 @@ export default function BattlePage() {
             type="button"
             className="bg-background-card hover:bg-background-subtle flex items-center gap-3.5 rounded-lg p-5 text-left"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-[rgba(18,20,23,0.07)]">
+            <span className="bg-content/7 flex size-11 shrink-0 items-center justify-center rounded-md">
               <StreakFire />
             </span>
             <span className="min-w-0 flex-1">
