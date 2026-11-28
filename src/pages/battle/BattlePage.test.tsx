@@ -93,3 +93,42 @@ test('붙여넣기하면 여러 칸을 한 번에 채운다', async () => {
   expect(codeBox(6)).toHaveValue('X')
   expect(screen.getByRole('button', { name: '참가' })).toBeEnabled()
 })
+
+test('가운데 칸에 바로 입력하면 그 칸에 들어간다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(codeBox(3))
+  await user.keyboard('x')
+
+  expect(codeBox(1)).toHaveValue('')
+  expect(codeBox(2)).toHaveValue('')
+  expect(codeBox(3)).toHaveValue('X')
+})
+
+test('앞 칸을 지워도 뒤 칸이 밀려오지 않는다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(codeBox(1))
+  await user.keyboard('abc')
+
+  await user.click(codeBox(1))
+  await user.keyboard('{Backspace}')
+
+  expect(codeBox(1)).toHaveValue('')
+  expect(codeBox(2)).toHaveValue('B')
+  expect(codeBox(3)).toHaveValue('C')
+})
+
+test('가운데부터 붙여넣으면 그 자리부터 채운다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(codeBox(3))
+  await user.paste('mx')
+
+  expect(codeBox(1)).toHaveValue('')
+  expect(codeBox(3)).toHaveValue('M')
+  expect(codeBox(4)).toHaveValue('X')
+})
