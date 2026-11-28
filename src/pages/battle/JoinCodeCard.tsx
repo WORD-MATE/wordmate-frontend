@@ -2,43 +2,51 @@ import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react
 import { JoinCodeIcon } from '@/components/icons/WordmateIcons'
 import { JOIN_CODE_LENGTH, isJoinCodeComplete, normalizeJoinCode } from '@/pages/battle/battleData'
 
+const emptySlots = () => Array.from({ length: JOIN_CODE_LENGTH }, () => '')
+
 export default function JoinCodeCard() {
-  const [code, setCode] = useState('')
+  const [slots, setSlots] = useState<string[]>(emptySlots)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
 
   const focusAt = (index: number) => {
-    const target = inputRefs.current[Math.min(Math.max(index, 0), JOIN_CODE_LENGTH - 1)]
+    if (index < 0 || index >= JOIN_CODE_LENGTH) return
+    const target = inputRefs.current[index]
     target?.focus()
     target?.select()
   }
 
-  const setCharAt = (index: number, char: string) => {
-    const next = code.padEnd(JOIN_CODE_LENGTH, ' ').split('')
-    next[index] = char || ' '
-    setCode(normalizeJoinCode(next.join('').replace(/ /g, '')))
-  }
+  const writeFrom = (index: number, text: string) =>
+    setSlots((prev) => {
+      const next = [...prev]
+      for (let i = 0; i < text.length && index + i < JOIN_CODE_LENGTH; i += 1) {
+        next[index + i] = text[i]
+      }
+      return next
+    })
+
+  const clearAt = (index: number) =>
+    setSlots((prev) => {
+      if (index < 0 || index >= JOIN_CODE_LENGTH) return prev
+      const next = [...prev]
+      next[index] = ''
+      return next
+    })
 
   const handleChange = (index: number, raw: string) => {
     const typed = normalizeJoinCode(raw)
     if (typed.length === 0) {
-      setCharAt(index, '')
+      clearAt(index)
       return
     }
 
-    if (typed.length > 1) {
-      setCode(normalizeJoinCode(code.slice(0, index) + typed))
-      focusAt(index + typed.length)
-      return
-    }
-
-    setCharAt(index, typed)
-    focusAt(index + 1)
+    writeFrom(index, typed)
+    focusAt(index + typed.length)
   }
 
   const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Backspace' && !code[index]) {
+    if (event.key === 'Backspace' && !slots[index]) {
       event.preventDefault()
-      setCharAt(index - 1, '')
+      clearAt(index - 1)
       focusAt(index - 1)
       return
     }
@@ -56,11 +64,11 @@ export default function JoinCodeCard() {
     event.preventDefault()
     const pasted = normalizeJoinCode(event.clipboardData.getData('text'))
     if (!pasted) return
-    setCode(normalizeJoinCode(code.slice(0, index) + pasted))
+    writeFrom(index, pasted)
     focusAt(index + pasted.length)
   }
 
-  const complete = isJoinCodeComplete(code)
+  const complete = isJoinCodeComplete(slots.join(''))
 
   return (
     <section className="bg-background-card flex h-[225px] flex-col gap-1 rounded-lg p-6">
@@ -81,13 +89,13 @@ export default function JoinCodeCard() {
         aria-label="대결 코드 참가"
       >
         <div className="flex min-w-0 flex-1 gap-1.5">
-          {Array.from({ length: JOIN_CODE_LENGTH }, (_, index) => (
+          {slots.map((slot, index) => (
             <input
               key={index}
               ref={(element) => {
                 inputRefs.current[index] = element
               }}
-              value={code[index] ?? ''}
+              value={slot}
               inputMode="text"
               autoComplete="off"
               maxLength={JOIN_CODE_LENGTH}
