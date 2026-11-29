@@ -4,6 +4,8 @@ import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import HomePage from '@/pages/home/HomePage'
+import FlashcardStudyPage from '@/pages/study/flashcards/FlashcardStudyPage'
+import MultipleChoiceStudyPage from '@/pages/study/multiple-choice/MultipleChoiceStudyPage'
 import StudySettingsPage from '@/pages/study/StudySettingsPage'
 import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
@@ -14,6 +16,8 @@ export default function App() {
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
+      <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
+      <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.wordPacks} element={<WordPacksPage />} />
