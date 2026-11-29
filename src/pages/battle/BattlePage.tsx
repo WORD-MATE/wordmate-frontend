@@ -6,17 +6,25 @@ import {
   QuickBattleIcon,
   StreakFire,
 } from '@/components/icons/WordmateIcons'
+import { useState } from 'react'
 import { battleRecords, battleSummary } from '@/pages/battle/battleData'
 import JoinCodeCard from '@/pages/battle/JoinCodeCard'
+import QuickMatchDialog from '@/pages/battle/QuickMatchDialog'
 
 const cardClass = 'flex h-[225px] flex-col gap-1 rounded-lg p-6 text-left'
 const sectionHeadingClass = 'text-content text-[18px] leading-[27px] font-bold tracking-[-0.36px]'
 
 export default function BattlePage() {
+  const [matching, setMatching] = useState(false)
+
   return (
     <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-8">
       <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button type="button" className={`${cardClass} bg-brand hover:bg-brand-strong`}>
+        <button
+          type="button"
+          onClick={() => setMatching(true)}
+          className={`${cardClass} bg-brand hover:bg-brand-strong`}
+        >
           <span className="bg-content-on-accent/8 mb-3 flex size-10 shrink-0 items-center justify-center rounded-md">
             <QuickBattleIcon />
           </span>
@@ -175,6 +183,8 @@ export default function BattlePage() {
           </button>
         </section>
       </div>
+
+      {matching && <QuickMatchDialog onClose={() => setMatching(false)} />}
     </div>
   )
 }
