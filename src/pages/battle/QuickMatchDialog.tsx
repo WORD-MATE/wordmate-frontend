@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 export const QUICK_MATCH_TIMEOUT_SECONDS = 60
@@ -11,14 +11,24 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
   const dialogRef = useDialogBehavior(onClose)
   const titleId = useId()
   const [seconds, setSeconds] = useState(1)
+  const closedRef = useRef(false)
+  const timerRef = useRef<number | null>(null)
 
   useEffect(() => {
-    const timer = window.setInterval(() => setSeconds((prev) => prev + 1), 1000)
-    return () => window.clearInterval(timer)
+    timerRef.current = window.setInterval(
+      () => setSeconds((prev) => Math.min(prev + 1, QUICK_MATCH_TIMEOUT_SECONDS)),
+      1000,
+    )
+    return () => {
+      if (timerRef.current !== null) window.clearInterval(timerRef.current)
+    }
   }, [])
 
   useEffect(() => {
-    if (seconds > QUICK_MATCH_TIMEOUT_SECONDS) onClose()
+    if (seconds < QUICK_MATCH_TIMEOUT_SECONDS || closedRef.current) return
+    closedRef.current = true
+    if (timerRef.current !== null) window.clearInterval(timerRef.current)
+    onClose()
   }, [seconds, onClose])
 
   return (
@@ -49,12 +59,13 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
               aria-hidden="true"
               className="border-background-subtle border-t-brand absolute inset-0 animate-spin rounded-full border-4 motion-reduce:animate-none"
             />
-            <output
-              aria-live="polite"
+            <span
+              aria-hidden="true"
+              data-testid="quick-match-seconds"
               className="text-content text-[26px] leading-[39px] font-extrabold tracking-[-0.15px]"
             >
               {seconds}
-            </output>
+            </span>
           </div>
 
           <p className="text-content-muted text-center text-[13px] leading-[19.5px] tracking-[-0.15px]">
