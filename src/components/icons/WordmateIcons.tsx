@@ -17,6 +17,11 @@ import avatar19 from '@/assets/icons/avatar-19.svg'
 import check14 from '@/assets/icons/check-14.svg'
 import chevronRight18Alt2 from '@/assets/icons/chevron-right-18-alt-2.svg'
 import close14Alt from '@/assets/icons/close-14-alt.svg'
+import completed12 from '@/assets/icons/completed-12.svg'
+import plus16Alt from '@/assets/icons/plus-16-alt.svg'
+import chevronLeft16 from '@/assets/icons/chevron-left-16.svg'
+import star20 from '@/assets/icons/star-20.svg'
+import translate16 from '@/assets/icons/translate-16.svg'
 import close14 from '@/assets/icons/close-14.svg'
 import graduated14 from '@/assets/icons/graduated-14.svg'
 import reviewAgain16 from '@/assets/icons/review-again-16.svg'
@@ -302,4 +307,24 @@ export function GraduatedIcon() {
 
 export function ReviewAgainIcon() {
   return <img src={reviewAgain16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function TranslateIcon() {
+  return <img src={translate16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function Star20Icon() {
+  return <img src={star20} alt="" aria-hidden="true" width={20} height={20} />
+}
+
+export function ChevronLeft16Icon() {
+  return <img src={chevronLeft16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function PlusAltIcon() {
+  return <img src={plus16Alt} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function CompletedIcon() {
+  return <img src={completed12} alt="" aria-hidden="true" width={12} height={12} />
 }
