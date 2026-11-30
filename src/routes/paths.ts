@@ -11,6 +11,7 @@ export const paths = {
   battle: '/battle',
   battleCreateRoom: '/battle/rooms/new',
   battleWaitingRoom: '/battle/rooms/:roomId',
+  battleLive: '/battle/rooms/:roomId/live',
   ranking: '/ranking',
   wrongNotes: '/wrong-notes',
   todaySentence: '/today-sentence',
@@ -30,3 +31,5 @@ export const multipleChoiceStudyPath = (packId: string) =>
 export const typingStudyPath = (packId: string) => `/word-packs/${packId}/study/typing`
 
 export const battleWaitingRoomPath = (roomId: string) => `/battle/rooms/${roomId}`
+
+export const battleLivePath = (roomId: string) => `/battle/rooms/${roomId}/live`
