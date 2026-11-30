@@ -17,7 +17,7 @@ import {
   type RoomQuestionCountId,
   type RoomSecondsId,
 } from '@/pages/battle/createRoomData'
-import { paths } from '@/routes/paths'
+import { battleWaitingRoomPath, paths } from '@/routes/paths'
 
 const sectionHeadingClass =
   'text-content-secondary text-sm leading-[21px] font-bold tracking-[-0.15px]'
@@ -152,12 +152,12 @@ export default function CreateRoomPage() {
             rows={summaryRows}
             footnote="만들면 초대 코드가 생겨요. 친구에게 코드를 알려 주세요."
           >
-            <button
-              type="button"
-              className="bg-brand text-content-on-accent hover:bg-brand-strong h-12 w-full rounded-md px-5 text-[15px] leading-[22.5px] font-bold"
+            <Link
+              to={battleWaitingRoomPath('K7Q2MX')}
+              className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-12 w-full items-center justify-center rounded-md px-5 text-[15px] leading-[22.5px] font-bold"
             >
               방 만들기
-            </button>
+            </Link>
           </SummaryCard>
         </div>
       </div>
