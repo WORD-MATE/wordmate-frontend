@@ -15,7 +15,7 @@ export type RankingStudent = {
   change: Record<RankingPeriod, number>
 }
 
-export type RankedStudent = RankingStudent & {
+export type RankedStudent = Omit<RankingStudent, 'xp' | 'change'> & {
   rank: number
   xp: number
   change: number
@@ -142,7 +142,7 @@ export function summarizeMyRank(ranked: RankedStudent[]): MyRankSummary | null {
   }
 }
 
-export const classroomLabel = (student: RankingStudent) =>
+export const classroomLabel = (student: Pick<RankingStudent, 'grade' | 'classroom'>) =>
   `${student.grade}학년 ${student.classroom}반`
 
 export const formatXp = (xp: number) => xp.toLocaleString('ko-KR')
