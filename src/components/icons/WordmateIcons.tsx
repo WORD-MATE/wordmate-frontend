@@ -20,6 +20,10 @@ import close14 from '@/assets/icons/close-14.svg'
 import copy16 from '@/assets/icons/copy-16.svg'
 import liveRanking18 from '@/assets/icons/live-ranking-18.svg'
 import participant20 from '@/assets/icons/participant-20.svg'
+import podiumAvatar35 from '@/assets/icons/podium-avatar-35.svg'
+import podiumAvatar45 from '@/assets/icons/podium-avatar-45.svg'
+import rankingAvatar25 from '@/assets/icons/ranking-avatar-25.svg'
+import rankDown18 from '@/assets/icons/rank-down-18.svg'
 import participant32 from '@/assets/icons/participant-32.svg'
 import removeParticipant16Alt from '@/assets/icons/remove-participant-16-alt.svg'
 import removeParticipant16 from '@/assets/icons/remove-participant-16.svg'
@@ -267,4 +271,20 @@ export function RemoveParticipantAltIcon() {
 
 export function ChevronRight16Icon() {
   return <img src={chevronRight16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function PodiumAvatarIcon() {
+  return <img src={podiumAvatar35} alt="" aria-hidden="true" width={35} height={35} />
+}
+
+export function PodiumAvatarLargeIcon() {
+  return <img src={podiumAvatar45} alt="" aria-hidden="true" width={45} height={45} />
+}
+
+export function RankingAvatarIcon() {
+  return <img src={rankingAvatar25} alt="" aria-hidden="true" width={25} height={25} />
+}
+
+export function RankDownIcon() {
+  return <img src={rankDown18} alt="" aria-hidden="true" width={18} height={18} />
 }
