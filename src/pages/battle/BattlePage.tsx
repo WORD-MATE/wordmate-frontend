@@ -7,8 +7,10 @@ import {
   StreakFire,
 } from '@/components/icons/WordmateIcons'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { battleRecords, battleSummary } from '@/pages/battle/battleData'
 import JoinCodeCard from '@/pages/battle/JoinCodeCard'
+import { paths } from '@/routes/paths'
 import QuickMatchDialog from '@/pages/battle/QuickMatchDialog'
 
 const cardClass = 'flex h-[225px] flex-col gap-1 rounded-lg p-6 text-left'
@@ -42,8 +44,8 @@ export default function BattlePage() {
           </span>
         </button>
 
-        <button
-          type="button"
+        <Link
+          to={paths.battleCreateRoom}
           className={`${cardClass} bg-background-card hover:bg-background-subtle`}
         >
           <span className="bg-background-icon mb-3 flex size-10 shrink-0 items-center justify-center rounded-md">
@@ -61,7 +63,7 @@ export default function BattlePage() {
             </span>
             <ChevronRightIcon />
           </span>
-        </button>
+        </Link>
 
         <JoinCodeCard />
       </div>

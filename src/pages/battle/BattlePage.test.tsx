@@ -16,7 +16,10 @@ test('진입 카드 3종을 보여준다', () => {
   renderPage()
 
   expect(screen.getByRole('button', { name: /빠른 대결비슷한 실력/ })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /대결방 만들기/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /대결방 만들기/ })).toHaveAttribute(
+    'href',
+    '/battle/rooms/new',
+  )
   expect(screen.getByRole('heading', { name: '코드로 참가' })).toBeInTheDocument()
 })
 

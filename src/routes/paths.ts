@@ -9,6 +9,7 @@ export const paths = {
   multipleChoiceStudy: '/word-packs/:packId/study/multiple-choice',
   typingStudy: '/word-packs/:packId/study/typing',
   battle: '/battle',
+  battleCreateRoom: '/battle/rooms/new',
   ranking: '/ranking',
   wrongNotes: '/wrong-notes',
   todaySentence: '/today-sentence',

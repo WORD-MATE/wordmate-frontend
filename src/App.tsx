@@ -3,6 +3,7 @@ import AppLayout from '@/components/layout/AppLayout'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
+import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import HomePage from '@/pages/home/HomePage'
 import FlashcardStudyPage from '@/pages/study/flashcards/FlashcardStudyPage'
 import MultipleChoiceStudyPage from '@/pages/study/multiple-choice/MultipleChoiceStudyPage'
@@ -26,6 +27,7 @@ export default function App() {
         <Route path={paths.wordPackDetail} element={<WordPackDetailPage />} />
         <Route path={paths.studySettings} element={<StudySettingsPage />} />
         <Route path={paths.battle} element={<BattlePage />} />
+        <Route path={paths.battleCreateRoom} element={<CreateRoomPage />} />
         <Route path="*" />
       </Route>
     </Routes>
