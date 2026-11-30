@@ -16,7 +16,10 @@ import avatar17 from '@/assets/icons/avatar-17.svg'
 import avatar19 from '@/assets/icons/avatar-19.svg'
 import check14 from '@/assets/icons/check-14.svg'
 import chevronRight18Alt2 from '@/assets/icons/chevron-right-18-alt-2.svg'
+import close14Alt from '@/assets/icons/close-14-alt.svg'
 import close14 from '@/assets/icons/close-14.svg'
+import graduated14 from '@/assets/icons/graduated-14.svg'
+import reviewAgain16 from '@/assets/icons/review-again-16.svg'
 import copy16 from '@/assets/icons/copy-16.svg'
 import liveRanking18 from '@/assets/icons/live-ranking-18.svg'
 import participant20 from '@/assets/icons/participant-20.svg'
@@ -287,4 +290,16 @@ export function RankingAvatarIcon() {
 
 export function RankDownIcon() {
   return <img src={rankDown18} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function WrongCountIcon() {
+  return <img src={close14Alt} alt="" aria-hidden="true" width={14} height={14} />
+}
+
+export function GraduatedIcon() {
+  return <img src={graduated14} alt="" aria-hidden="true" width={14} height={14} />
+}
+
+export function ReviewAgainIcon() {
+  return <img src={reviewAgain16} alt="" aria-hidden="true" width={16} height={16} />
 }
