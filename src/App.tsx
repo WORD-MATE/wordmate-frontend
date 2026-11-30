@@ -6,6 +6,8 @@ import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
 import RankingPage from '@/pages/ranking/RankingPage'
+import DailySentencePage from '@/pages/daily/DailySentencePage'
+import DailyQuizPage from '@/pages/daily/DailyQuizPage'
 import WrongNotesPage from '@/pages/wrong-notes/WrongNotesPage'
 import LiveBattlePage from '@/pages/battle/LiveBattlePage'
 import WaitingRoomPage from '@/pages/battle/WaitingRoomPage'
@@ -29,6 +31,7 @@ export default function App() {
       <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
       <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route path={paths.typingStudy} element={<TypingStudyPage />} />
+      <Route path={paths.todaySentenceQuiz} element={<DailyQuizPage />} />
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.wordPacks} element={<WordPacksPage />} />
@@ -38,6 +41,7 @@ export default function App() {
         <Route path={paths.battleCreateRoom} element={<CreateRoomPage />} />
         <Route path={paths.ranking} element={<RankingPage />} />
         <Route path={paths.wrongNotes} element={<WrongNotesPage />} />
+        <Route path={paths.todaySentence} element={<DailySentencePage />} />
         <Route path="*" />
       </Route>
     </Routes>
