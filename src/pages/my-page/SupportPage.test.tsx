@@ -1,0 +1,108 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import SupportPage from '@/pages/my-page/SupportPage'
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <SupportPage />
+    </MemoryRouter>,
+  )
+
+test('자주 묻는 질문을 접었다 펼친다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  const list = screen.getByRole('list', { name: '자주 묻는 질문' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+
+  const question = screen.getByRole('button', { name: /이름이나 반이 틀리게 나와요/ })
+  expect(question).toHaveAttribute('aria-expanded', 'false')
+
+  await user.click(question)
+
+  expect(question).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText(/학교 계정 정보를 그대로 가져와요/)).toBeInTheDocument()
+
+  await user.click(question)
+  expect(screen.queryByText(/학교 계정 정보를 그대로 가져와요/)).not.toBeInTheDocument()
+})
+
+test('분류 칩으로 질문을 거른다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '대결·랭킹' }))
+
+  const list = screen.getByRole('list', { name: '자주 묻는 질문' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.queryByText('이름이나 반이 틀리게 나와요')).not.toBeInTheDocument()
+})
+
+test('1:1 문의 탭에서 문의와 답변을 보여준다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
+
+  const list = screen.getByRole('list', { name: '문의 내역' })
+  expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+  expect(within(list).getByText('답변 완료')).toBeInTheDocument()
+  expect(within(list).getByText('답변 대기')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: /대결 결과 화면이 안 넘어가요/ }))
+
+  expect(screen.getByText('WORD MATE 답변')).toBeInTheDocument()
+  expect(screen.getByText(/11월 8일 업데이트에서 고쳤어요/)).toBeInTheDocument()
+})
+
+test('FAQ의 1:1 문의하기를 누르면 작성 폼이 열린다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '1:1 문의하기' }))
+
+  expect(screen.getByRole('form', { name: '문의 작성' })).toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: '1:1 문의 2' })).toBeChecked()
+})
+
+test('문의를 작성해 보내면 목록 맨 위에 쌓인다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
+  await user.click(screen.getByRole('button', { name: '문의 작성' }))
+
+  const send = screen.getByRole('button', { name: '보내기' })
+  expect(send).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: '문의 유형' }))
+  await user.click(screen.getByRole('option', { name: '계정' }))
+  await user.type(screen.getByLabelText('제목'), '비밀번호를 바꾸고 싶어요')
+  await user.type(screen.getByLabelText('내용'), '학교 계정 비밀번호는 어디에서 바꾸나요?')
+
+  expect(send).toBeEnabled()
+  await user.click(send)
+
+  expect(screen.getByRole('radio', { name: '1:1 문의 3' })).toBeInTheDocument()
+  const items = within(screen.getByRole('list', { name: '문의 내역' })).getAllByRole('listitem')
+  expect(within(items[0]).getByText('비밀번호를 바꾸고 싶어요')).toBeInTheDocument()
+  expect(within(items[0]).getByText('답변 대기')).toBeInTheDocument()
+})
+
+test('내용이 10자보다 짧으면 보낼 수 없다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
+  await user.click(screen.getByRole('button', { name: '문의 작성' }))
+
+  await user.click(screen.getByRole('button', { name: '문의 유형' }))
+  await user.click(screen.getByRole('option', { name: '기타' }))
+  await user.type(screen.getByLabelText('제목'), '질문')
+  await user.type(screen.getByLabelText('내용'), '짧아요')
+
+  expect(screen.getByText('3 / 1000 · 10자 이상')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled()
+})
