@@ -9,7 +9,8 @@ type InvitationPanelProps = {
   questions: string
 }
 
-type Copied = 'code' | 'link' | null
+type CopyTarget = 'code' | 'link'
+type CopyState = { target: CopyTarget; ok: boolean } | null
 
 const buttonClass =
   'bg-background-subtle text-content hover:bg-background-disabled flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold'
@@ -21,7 +22,7 @@ export default function InvitationPanel({
   direction,
   questions,
 }: InvitationPanelProps) {
-  const [copied, setCopied] = useState<Copied>(null)
+  const [copied, setCopied] = useState<CopyState>(null)
 
   useEffect(() => {
     if (!copied) return
@@ -29,13 +30,18 @@ export default function InvitationPanel({
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  const copy = async (target: Copied, text: string) => {
+  const copy = async (target: CopyTarget, text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      setCopied(target)
+      setCopied({ target, ok: true })
     } catch {
-      setCopied(null)
+      setCopied({ target, ok: false })
     }
+  }
+
+  const buttonLabel = (target: CopyTarget, idle: string) => {
+    if (copied?.target !== target) return idle
+    return copied.ok ? '복사했어요' : '복사하지 못했어요'
   }
 
   const summary = [
@@ -73,12 +79,16 @@ export default function InvitationPanel({
         <div className="flex gap-2 pt-3.5">
           <button type="button" onClick={() => copy('code', code)} className={buttonClass}>
             <CopyIcon />
-            {copied === 'code' ? '복사했어요' : '코드 복사'}
+            {buttonLabel('code', '코드 복사')}
           </button>
           <button type="button" onClick={() => copy('link', link)} className={buttonClass}>
             <ShareIcon />
-            {copied === 'link' ? '복사했어요' : '링크 공유'}
+            {buttonLabel('link', '링크 공유')}
           </button>
+        </div>
+
+        <div aria-live="polite" className="text-content-muted pt-2 text-xs leading-[18px]">
+          {copied?.ok === false && '복사가 막혀 있어요. 코드를 직접 적어 주세요.'}
         </div>
       </div>
 
