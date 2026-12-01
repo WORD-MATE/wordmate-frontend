@@ -1,0 +1,51 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Wordmate / 11 &#194;&#183; Social &#38; Profile">
+<g id="Component gallery" clip-path="url(#clip0_306_3)">
+<g id="Social/Achievement-summary">
+<g id="Wordmate/Social/Achievement-summary">
+<g id="Container:margin">
+<g id="Container">
+<g id="List">
+<g id="List Item">
+<path d="M-8 -4C-8 -6.20914 -6.20914 -8 -4 -8H93C95.2091 -8 97 -6.20914 97 -4V24C97 26.2091 95.2091 28 93 28H-4C-6.20914 28 -8 26.2091 -8 24V-4Z" fill="#EFF1F3"/>
+<g id="Icon">
+<g id="Group">
+<path id="Vector" d="M6.35281 16.8303V5.32236C6.35281 4.57756 6.89841 3.96875 7.56481 3.96875H14.8344C15.5008 3.96875 16.0456 4.57756 16.0456 5.32236V16.8303C16.0456 17.5751 15.5008 18.184 14.8344 18.184H7.56481C6.89841 18.184 6.35281 17.5751 6.35281 16.8303Z" fill-rule="evenodd" clip-rule="evenodd" fill="#DFE3E6"/>
+<g id="Group_2">
+<g id="Mask group">
+<mask id="mask0_306_3" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="3" y="2" width="16" height="18">
+<g id="Group_3">
+<g id="Group_4">
+<path id="Vector_2" d="M3.93121 19.1985H18.4704V2.95215H3.93121V19.1985Z" fill="#007FF9"/>
+</g>
+</g>
+</mask>
+<g mask="url(#mask0_306_3)">
+<g id="Group_5">
+<g id="Group_6">
+<path id="Vector_3" d="M10.292 8.02942H12.1096V5.99902H10.292V8.02942Z" fill-rule="evenodd" clip-rule="evenodd" fill="#007FF9"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g id="Group_7">
+<path id="Vector_4" d="M4.53601 14.4612V2.9532C4.53601 2.594 4.66321 2.25001 4.89121 1.99641C5.11841 1.74201 5.42642 1.59961 5.74722 1.59961H13.0168C13.3384 1.59961 13.6464 1.74201 13.8736 1.99641C14.1008 2.25001 14.2288 2.594 14.2288 2.9532V14.4612C14.2288 14.8204 14.1008 15.1644 13.8736 15.4188C13.6464 15.6724 13.3384 15.8148 13.0168 15.8148H5.74722C5.42642 15.8148 5.11841 15.6724 4.89121 15.4188C4.66321 15.1644 4.53601 14.8204 4.53601 14.4612Z" fill-rule="evenodd" clip-rule="evenodd" fill="#3181F5"/>
+<path id="Vector_5" d="M8.47363 5.66206H10.2904V3.63086H8.47363V5.66206Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_306_3">
+<rect width="2104" height="811.5" fill="white" transform="translate(-370.297 -718.5)"/>
+</clipPath>
+</defs>
+</svg>

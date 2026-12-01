@@ -1,12 +1,18 @@
 import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
 import answer12 from '@/assets/icons/answer-12.svg'
+import avatar45 from '@/assets/icons/avatar-45.svg'
+import badgeGold14 from '@/assets/icons/badge-gold-14.svg'
 import desktop24 from '@/assets/icons/desktop-24.svg'
 import mobile24 from '@/assets/icons/mobile-24.svg'
 import arrowRight16Alt2 from '@/assets/icons/arrow-right-16-alt-2.svg'
 import chevronDown18 from '@/assets/icons/chevron-down-18.svg'
 import achievement22 from '@/assets/icons/achievement-22.svg'
 import { achievementIcons, type AchievementIconId } from '@/components/icons/achievementIcons'
+import {
+  achievementChipIcons,
+  type AchievementChipIconId,
+} from '@/components/icons/achievementChipIcons'
 import { xpIcons, type XpIconId } from '@/components/icons/xpIcons'
 import avatar27 from '@/assets/icons/avatar-27.svg'
 import check16 from '@/assets/icons/check-16.svg'
@@ -487,4 +493,16 @@ export function DesktopIcon() {
 
 export function MobileIcon() {
   return <img src={mobile24} alt="" aria-hidden="true" width={24} height={24} />
+}
+
+export function AvatarLargeIcon() {
+  return <img src={avatar45} alt="" aria-hidden="true" width={45} height={45} />
+}
+
+export function BadgeGoldSmallIcon() {
+  return <img src={badgeGold14} alt="" aria-hidden="true" width={14} height={14} />
+}
+
+export function AchievementChipIcon({ id }: { id: AchievementChipIconId }) {
+  return <img src={achievementChipIcons[id]} alt="" aria-hidden="true" width={20} height={20} />
 }
