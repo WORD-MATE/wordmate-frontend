@@ -102,6 +102,8 @@ export const earnedBadges: EarnedBadge[] = [
 
 export const defaultFeaturedBadgeId = 'badge-2026-08-w4'
 
+export const recentBadges = earnedBadges.slice(0, 3)
+
 export function groupByMonth(badges: EarnedBadge[]) {
   const months: { month: string; badges: EarnedBadge[] }[] = []
 

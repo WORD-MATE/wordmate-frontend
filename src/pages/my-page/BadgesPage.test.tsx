@@ -2,6 +2,12 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import BadgesPage from '@/pages/my-page/BadgesPage'
+import MyPage from '@/pages/my-page/MyPage'
+import { resetFeaturedBadgeId } from '@/pages/my-page/featuredBadgeStore'
+
+beforeEach(() => {
+  resetFeaturedBadgeId()
+})
 
 const renderPage = () =>
   render(
@@ -49,4 +55,23 @@ test('배지를 누르면 대표 배지가 바뀐다', async () => {
   expect(target).toHaveAttribute('aria-pressed', 'true')
   expect(gold).toHaveAttribute('aria-pressed', 'false')
   expect(within(target).getByText('대표')).toBeInTheDocument()
+})
+
+test('배지 페이지에서 고른 대표 배지를 마이페이지도 그대로 쓴다', async () => {
+  const user = userEvent.setup()
+  const badges = renderPage()
+
+  await user.click(screen.getByRole('button', { name: /10월 3주차 주간 동/ }))
+  badges.unmount()
+
+  render(
+    <MemoryRouter>
+      <MyPage />
+    </MemoryRouter>,
+  )
+
+  const section = screen.getByRole('region', { name: '랭킹 배지' })
+  const picked = within(section).getByRole('button', { name: /10월 3주차 주간 동/ })
+  expect(picked).toHaveAttribute('aria-pressed', 'true')
+  expect(within(picked).getByText('대표 배지')).toBeInTheDocument()
 })
