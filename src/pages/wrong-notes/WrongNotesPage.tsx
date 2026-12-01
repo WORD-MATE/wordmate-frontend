@@ -12,7 +12,7 @@ import {
   initialWrongNotes,
   modeLabel,
   sortOptions,
-  todayLabel,
+  toIsoDate,
   type QuizMode,
   type WrongNote,
   type WrongNoteSort,
@@ -47,9 +47,19 @@ export default function WrongNotesPage() {
   const graduateSelected = () => {
     setNotes((prev) => prev.filter((note) => !selectedIds.includes(note.id)))
     setGraduated((prev) => [
-      ...selectedNotes.map((note) => ({ ...note, graduatedDate: todayLabel() })),
+      ...selectedNotes.map((note) => ({ ...note, graduatedAt: toIsoDate() })),
       ...prev,
     ])
+    setSelectedIds([])
+  }
+
+  const changeMode = (next: QuizMode | 'all') => {
+    setMode(next)
+    setSelectedIds([])
+  }
+
+  const changeSort = (next: WrongNoteSort) => {
+    setSort(next)
     setSelectedIds([])
   }
 
@@ -83,7 +93,7 @@ export default function WrongNotesPage() {
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              <FilterChip selected={mode === 'all'} onClick={() => setMode('all')}>
+              <FilterChip selected={mode === 'all'} onClick={() => changeMode('all')}>
                 전체
                 <span className="opacity-60">{notes.length}</span>
               </FilterChip>
@@ -92,7 +102,7 @@ export default function WrongNotesPage() {
                 <FilterChip
                   key={quizMode}
                   selected={mode === quizMode}
-                  onClick={() => setMode(quizMode)}
+                  onClick={() => changeMode(quizMode)}
                 >
                   {modeLabel[quizMode]}
                   <span className="opacity-60">{count}</span>
@@ -105,7 +115,7 @@ export default function WrongNotesPage() {
                 label="오답 정렬"
                 options={sortOptions}
                 value={sort}
-                onChange={setSort}
+                onChange={changeSort}
               />
               <Link
                 to={multipleChoiceStudyPath(wordPackDetail.id)}
