@@ -1,12 +1,5 @@
 export type BadgeTier = 'gold' | 'silver' | 'bronze' | 'top10'
 
-export type RankingBadge = {
-  id: string
-  tier: BadgeTier
-  name: string
-  detail: string
-}
-
 export type ThemeMode = 'light' | 'dark' | 'system'
 
 export const profile = {
@@ -37,29 +30,6 @@ export const badgeCounts: { tier: BadgeTier; count: number }[] = [
   { tier: 'silver', count: 1 },
   { tier: 'bronze', count: 1 },
   { tier: 'top10', count: 7 },
-]
-
-export const totalBadgeCount = badgeCounts.reduce((sum, badge) => sum + badge.count, 0)
-
-export const rankingBadges: RankingBadge[] = [
-  {
-    id: 'badge-2026-10-w5',
-    tier: 'top10',
-    name: '10월 5주차 주간 상위 10%',
-    detail: '최종 28위 · 11.02 받음',
-  },
-  {
-    id: 'badge-2026-10-w3',
-    tier: 'bronze',
-    name: '10월 3주차 주간 동',
-    detail: '최종 3위 · 10.19 받음',
-  },
-  {
-    id: 'badge-2026-10-w2',
-    tier: 'top10',
-    name: '10월 2주차 주간 상위 10%',
-    detail: '최종 25위 · 10.12 받음',
-  },
 ]
 
 export const themeOptions: { id: ThemeMode; label: string }[] = [
