@@ -10,8 +10,7 @@ const renderPage = () =>
     </MemoryRouter>,
   )
 
-const setClipboard = () => {
-  const writeText = vi.fn().mockResolvedValue(undefined)
+const setClipboard = (writeText = vi.fn().mockResolvedValue(undefined)) => {
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText },
     configurable: true,
@@ -79,4 +78,16 @@ test('참가자를 내보내면 인원수와 버튼이 바뀐다', async () => {
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
   expect(screen.getAllByText('기다리는 중')).toHaveLength(7)
   expect(screen.getByRole('button', { name: '1명으로 시작하기' })).toBeDisabled()
+})
+
+test('복사가 막히면 그 사실을 알려준다', async () => {
+  const user = userEvent.setup()
+  setClipboard(vi.fn().mockRejectedValue(new Error('denied')))
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '코드 복사' }))
+
+  expect(screen.getByRole('button', { name: '복사하지 못했어요' })).toBeInTheDocument()
+  expect(screen.getByText('복사가 막혀 있어요. 코드를 직접 적어 주세요.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '링크 공유' })).toBeInTheDocument()
 })
