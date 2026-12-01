@@ -72,7 +72,9 @@ test('친구 버튼을 누르면 차단 모달이 뜬다', async () => {
   await user.click(within(list).getAllByRole('button', { name: '친구' })[0])
 
   const dialog = screen.getByRole('dialog')
-  expect(within(dialog).getByRole('heading', { name: '조성목님을 차단할까요?' })).toBeInTheDocument()
+  expect(
+    within(dialog).getByRole('heading', { name: '조성목님을 차단할까요?' }),
+  ).toBeInTheDocument()
 
   await user.click(within(dialog).getByRole('button', { name: '차단' }))
 
