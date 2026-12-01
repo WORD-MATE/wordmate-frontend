@@ -19,6 +19,7 @@ import TypingStudyPage from '@/pages/study/typing/TypingStudyPage'
 import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
 import AchievementsPage from '@/pages/my-page/AchievementsPage'
 import BadgesPage from '@/pages/my-page/BadgesPage'
+import FriendProfilePage from '@/pages/my-page/FriendProfilePage'
 import FriendsPage from '@/pages/my-page/FriendsPage'
 import LoginDevicesPage from '@/pages/my-page/LoginDevicesPage'
 import MyPage from '@/pages/my-page/MyPage'
@@ -59,6 +60,7 @@ export default function App() {
         <Route path={paths.myPage} element={<MyPage />} />
         <Route path={paths.badges} element={<BadgesPage />} />
         <Route path={paths.friends} element={<FriendsPage />} />
+        <Route path={paths.friendProfile} element={<FriendProfilePage />} />
         <Route path={paths.achievements} element={<AchievementsPage />} />
         <Route path={paths.xpHistory} element={<XpHistoryPage />} />
         <Route path={paths.notices} element={<NoticesPage />} />
