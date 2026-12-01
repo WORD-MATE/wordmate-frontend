@@ -127,7 +127,7 @@ export function summarizeMyRank(ranked: RankedStudent[]): MyRankSummary | null {
 
   const ahead = ranked[me.rank - 2] ?? null
   const xpToNextRank = ahead ? Math.max(0, ahead.xp - me.xp) : 0
-  const behindXp = ranked[me.rank]?.xp ?? 0
+  const behindXp = ranked[me.rank]?.xp ?? me.xp
   const span = ahead ? Math.max(1, ahead.xp - behindXp) : 1
 
   return {
