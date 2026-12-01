@@ -26,6 +26,7 @@ export const paths = {
   xpHistory: '/my-page/xp-history',
   loginDevices: '/my-page/devices',
   notices: '/my-page/notices',
+  noticeDetail: '/my-page/notices/:noticeId',
   support: '/my-page/support',
   terms: '/my-page/terms',
 } as const
@@ -48,3 +49,5 @@ export const battleLivePath = (roomId: string) => `/battle/rooms/${roomId}/live`
 export const battleResultPath = (roomId: string) => `/battle/rooms/${roomId}/result`
 
 export const studyLogSessionPath = (sessionId: string) => `/study-log/${sessionId}`
+
+export const noticeDetailPath = (noticeId: string) => `/my-page/notices/${noticeId}`
