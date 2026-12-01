@@ -123,3 +123,29 @@ test('졸업 탭은 안내와 졸업 정보를 보여준다', async () => {
   expect(first).toHaveTextContent('11.06 졸업')
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
 })
+
+test('유형 칩을 바꾸면 선택이 풀린다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('checkbox', { name: 'apparent 선택' }))
+  expect(
+    within(screen.getByRole('toolbar', { name: '선택한 오답' })).getByText('2개 선택'),
+  ).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: /영어 4지선다/ }))
+
+  expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '전체 다시 풀기' })).toBeInTheDocument()
+})
+
+test('정렬을 바꿔도 선택이 풀린다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('radio', { name: '많이 틀린 순' }))
+
+  expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
+})
