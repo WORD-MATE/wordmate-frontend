@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ChevronDown18Icon } from '@/components/icons/WordmateIcons'
 import {
   INQUIRY_BODY_MAX_LENGTH,
@@ -18,9 +18,12 @@ export default function InquiryForm({ onCancel, onSubmit }: InquiryFormProps) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [typeOpen, setTypeOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
   const typeRef = useRef<HTMLDivElement>(null)
   const baseId = useId()
   const typeId = `${baseId}-type`
+  const listId = `${baseId}-type-list`
+  const optionId = (index: number) => `${baseId}-type-option-${index}`
   const titleId = `${baseId}-title`
   const bodyId = `${baseId}-body`
 
@@ -30,17 +33,54 @@ export default function InquiryForm({ onCancel, onSubmit }: InquiryFormProps) {
     const handlePointerDown = (event: PointerEvent) => {
       if (!typeRef.current?.contains(event.target as Node)) setTypeOpen(false)
     }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setTypeOpen(false)
-    }
 
     document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [typeOpen])
+
+  const openList = () => {
+    const selected = inquiryTypeOptions.findIndex((option) => option.id === type)
+    setActiveIndex(selected === -1 ? 0 : selected)
+    setTypeOpen(true)
+  }
+
+  const choose = (index: number) => {
+    setType(inquiryTypeOptions[index].id)
+    setActiveIndex(index)
+    setTypeOpen(false)
+  }
+
+  const handleTypeKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Escape') {
+      setTypeOpen(false)
+      return
+    }
+
+    if (!typeOpen) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter') {
+        event.preventDefault()
+        openList()
+      }
+      return
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((prev) => Math.min(inquiryTypeOptions.length - 1, prev + 1))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((prev) => Math.max(0, prev - 1))
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setActiveIndex(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setActiveIndex(inquiryTypeOptions.length - 1)
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      choose(activeIndex)
+    }
+  }
 
   const canSubmit =
     type !== null && title.trim().length > 0 && body.trim().length >= INQUIRY_BODY_MIN_LENGTH
@@ -58,16 +98,20 @@ export default function InquiryForm({ onCancel, onSubmit }: InquiryFormProps) {
       className="bg-background-card flex flex-col gap-4 rounded-lg p-5"
     >
       <div ref={typeRef} className="relative flex flex-col gap-1.5">
-        <label id={typeId} className="text-content text-[13px] leading-[19.5px] font-semibold">
+        <span id={typeId} className="text-content text-[13px] leading-[19.5px] font-semibold">
           문의 유형
-        </label>
+        </span>
 
         <button
           type="button"
+          role="combobox"
           aria-haspopup="listbox"
           aria-expanded={typeOpen}
+          aria-controls={listId}
           aria-labelledby={typeId}
-          onClick={() => setTypeOpen((open) => !open)}
+          aria-activedescendant={typeOpen ? optionId(activeIndex) : undefined}
+          onKeyDown={handleTypeKeyDown}
+          onClick={() => (typeOpen ? setTypeOpen(false) : openList())}
           className="bg-background-subtle focus-visible:ring-content flex h-[46px] w-full items-center justify-between gap-3 rounded-md px-3.5 text-left text-[15px] outline-none focus-visible:ring-2"
         >
           <span className={type === null ? 'text-content-muted' : 'text-content'}>
@@ -79,32 +123,31 @@ export default function InquiryForm({ onCancel, onSubmit }: InquiryFormProps) {
         </button>
 
         {typeOpen && (
-          <ul
+          <div
+            id={listId}
             role="listbox"
             aria-labelledby={typeId}
             className="bg-background border-border-default absolute top-full right-0 left-0 z-10 mt-1 flex flex-col overflow-hidden rounded-md border shadow-[0px_8px_16px_rgba(0,0,0,0.12)]"
           >
-            {inquiryTypeOptions.map((option) => (
-              <li key={option.id}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={type === option.id}
-                  onClick={() => {
-                    setType(option.id)
-                    setTypeOpen(false)
-                  }}
-                  className={`hover:bg-background-subtle flex h-[42px] w-full items-center px-3.5 text-left text-[15px] ${
-                    type === option.id
-                      ? 'bg-background-subtle text-content font-semibold'
-                      : 'text-content'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              </li>
+            {inquiryTypeOptions.map((option, index) => (
+              <div
+                key={option.id}
+                id={optionId(index)}
+                role="option"
+                aria-selected={type === option.id}
+                onPointerDown={(event) => {
+                  event.preventDefault()
+                  choose(index)
+                }}
+                onPointerEnter={() => setActiveIndex(index)}
+                className={`flex h-[42px] cursor-pointer items-center px-3.5 text-[15px] ${
+                  index === activeIndex ? 'bg-background-subtle' : ''
+                } ${type === option.id ? 'text-content font-semibold' : 'text-content'}`}
+              >
+                {option.label}
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
 

@@ -77,7 +77,7 @@ test('문의를 작성해 보내면 목록 맨 위에 쌓인다', async () => {
   const send = screen.getByRole('button', { name: '보내기' })
   expect(send).toBeDisabled()
 
-  await user.click(screen.getByRole('button', { name: '문의 유형' }))
+  await user.click(screen.getByRole('combobox', { name: '문의 유형' }))
   await user.click(screen.getByRole('option', { name: '계정' }))
   await user.type(screen.getByLabelText('제목'), '비밀번호를 바꾸고 싶어요')
   await user.type(screen.getByLabelText('내용'), '학교 계정 비밀번호는 어디에서 바꾸나요?')
@@ -98,11 +98,53 @@ test('내용이 10자보다 짧으면 보낼 수 없다', async () => {
   await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
   await user.click(screen.getByRole('button', { name: '문의 작성' }))
 
-  await user.click(screen.getByRole('button', { name: '문의 유형' }))
+  await user.click(screen.getByRole('combobox', { name: '문의 유형' }))
   await user.click(screen.getByRole('option', { name: '기타' }))
   await user.type(screen.getByLabelText('제목'), '질문')
   await user.type(screen.getByLabelText('내용'), '짧아요')
 
   expect(screen.getByText('3 / 1000 · 10자 이상')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled()
+})
+
+test('문의 유형은 방향키로 고를 수 있다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
+  await user.click(screen.getByRole('button', { name: '문의 작성' }))
+
+  const trigger = screen.getByRole('combobox', { name: '문의 유형' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+  trigger.focus()
+  await user.keyboard('{ArrowDown}')
+
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const options = screen.getAllByRole('option')
+  expect(options).toHaveLength(5)
+  expect(trigger).toHaveAttribute('aria-activedescendant', options[0].id)
+
+  await user.keyboard('{ArrowDown}{ArrowDown}')
+  expect(trigger).toHaveAttribute('aria-activedescendant', options[2].id)
+
+  await user.keyboard('{Enter}')
+
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  expect(trigger).toHaveTextContent('대결·랭킹')
+})
+
+test('Escape로 문의 유형 목록을 닫는다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '1:1 문의 2' }))
+  await user.click(screen.getByRole('button', { name: '문의 작성' }))
+  await user.click(screen.getByRole('combobox', { name: '문의 유형' }))
+
+  expect(screen.getAllByRole('option')).toHaveLength(5)
+
+  await user.keyboard('{Escape}')
+
+  expect(screen.queryByRole('option')).not.toBeInTheDocument()
 })
