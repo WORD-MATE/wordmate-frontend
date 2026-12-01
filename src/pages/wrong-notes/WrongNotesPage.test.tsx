@@ -54,19 +54,60 @@ test('전체 다시 풀기는 학습 화면으로 연결한다', () => {
   )
 })
 
-test('졸업시키면 오답에서 빠지고 졸업 탭으로 넘어간다', async () => {
+test('카드를 고르면 선택 바와 다시 풀기 개수가 나온다', async () => {
   const user = userEvent.setup()
   renderPage()
 
-  await user.click(screen.getByRole('button', { name: 'anticipate 졸업시키기' }))
+  expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
 
-  expect(screen.getByRole('radio', { name: '오답 6' })).toBeInTheDocument()
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('checkbox', { name: 'apparent 선택' }))
+
+  const toolbar = screen.getByRole('toolbar', { name: '선택한 오답' })
+  expect(within(toolbar).getByText('2개 선택')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'anticipate 선택' })).toBeChecked()
+  expect(screen.getByRole('link', { name: '2개 다시 풀기' })).toBeInTheDocument()
+})
+
+test('다시 누르면 선택이 풀린다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+
+  expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '전체 다시 풀기' })).toBeInTheDocument()
+})
+
+test('선택한 단어를 졸업시키면 졸업 탭으로 넘어간다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('checkbox', { name: 'apparent 선택' }))
+  await user.click(screen.getByRole('button', { name: '졸업' }))
+
+  expect(screen.getByRole('radio', { name: '오답 5' })).toBeInTheDocument()
+  expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
   expect(screen.queryByText('anticipate')).not.toBeInTheDocument()
 
-  await user.click(screen.getByRole('radio', { name: '졸업 3' }))
+  await user.click(screen.getByRole('radio', { name: '졸업 4' }))
 
-  expect(cards()).toHaveLength(3)
+  expect(cards()).toHaveLength(4)
   expect(within(cards()[0]).getByText('anticipate')).toBeInTheDocument()
+})
+
+test('선택한 단어를 삭제하면 목록에서만 사라진다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'assume 선택' }))
+  await user.click(screen.getByRole('button', { name: '삭제' }))
+
+  expect(screen.getByRole('radio', { name: '오답 6' })).toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: '졸업 2' })).toBeInTheDocument()
+  expect(screen.queryByText('assume')).not.toBeInTheDocument()
 })
 
 test('졸업 탭은 안내와 졸업 정보를 보여준다', async () => {
@@ -80,5 +121,5 @@ test('졸업 탭은 안내와 졸업 정보를 보여준다', async () => {
   expect(first).toHaveTextContent('achieve')
   expect(first).toHaveTextContent('틀린 횟수 2회')
   expect(first).toHaveTextContent('11.06 졸업')
-  expect(screen.queryByRole('button', { name: /졸업시키기/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
 })
