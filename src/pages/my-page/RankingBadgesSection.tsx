@@ -1,27 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRightAltIcon,
-  BadgeBronzeIcon,
-  BadgeGoldIcon,
-  BadgeSilverIcon,
-  BadgeTop10Icon,
-} from '@/components/icons/WordmateIcons'
+import { ArrowRightAltIcon } from '@/components/icons/WordmateIcons'
+import BadgeIcon from '@/pages/my-page/BadgeIcon'
 import {
   badgeCounts,
   badgeTierLabel,
   rankingBadges,
   totalBadgeCount,
-  type BadgeTier,
 } from '@/pages/my-page/myPageData'
 import { paths } from '@/routes/paths'
-
-const badgeIcon: Record<BadgeTier, () => React.ReactElement> = {
-  gold: BadgeGoldIcon,
-  silver: BadgeSilverIcon,
-  bronze: BadgeBronzeIcon,
-  top10: BadgeTop10Icon,
-}
 
 export default function RankingBadgesSection() {
   const [featuredId, setFeaturedId] = useState(rankingBadges[0].id)
@@ -44,15 +31,13 @@ export default function RankingBadgesSection() {
       <div className="bg-background-card mt-2 flex flex-col rounded-lg px-4 pt-1 pb-3.5">
         <ul className="border-border-default flex flex-wrap gap-1.5 border-b pt-3 pb-4">
           {badgeCounts.map(({ tier, count }) => {
-            const Icon = badgeIcon[tier]
-
             return (
               <li
                 key={tier}
                 className="bg-background-subtle flex h-8 items-center gap-1.5 rounded-sm px-2.5"
               >
                 <span className="flex size-[18px] items-center justify-center overflow-hidden">
-                  <Icon />
+                  <BadgeIcon tier={tier} />
                 </span>
                 <span className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
                   {badgeTierLabel[tier]}
@@ -67,7 +52,6 @@ export default function RankingBadgesSection() {
 
         <ul className="flex flex-col">
           {rankingBadges.map((badge) => {
-            const Icon = badgeIcon[badge.tier]
             const featured = badge.id === featuredId
 
             return (
@@ -83,7 +67,7 @@ export default function RankingBadgesSection() {
                       featured ? 'bg-brand' : 'bg-background-icon'
                     }`}
                   >
-                    <Icon />
+                    <BadgeIcon tier={badge.tier} />
                   </span>
 
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
