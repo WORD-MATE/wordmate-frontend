@@ -11,8 +11,8 @@ export type WrongNote = {
   mode: QuizMode
   wrongCount: number
   source: string
-  date: string
-  graduatedDate?: string
+  occurredAt: string
+  graduatedAt?: string
 }
 
 export const modeLabel: Record<QuizMode, string> = {
@@ -37,7 +37,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'en-choice',
     wrongCount: 3,
     source: '학습',
-    date: '11.08',
+    occurredAt: '2026-11-08',
   },
   {
     id: 'apparent',
@@ -46,7 +46,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'ko-choice',
     wrongCount: 2,
     source: '대결',
-    date: '11.08',
+    occurredAt: '2026-11-08',
   },
   {
     id: 'distinguish',
@@ -55,7 +55,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'ko-en-typing',
     wrongCount: 4,
     source: '학습',
-    date: '11.07',
+    occurredAt: '2026-11-07',
   },
   {
     id: 'adequate',
@@ -64,7 +64,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'en-ko-typing',
     wrongCount: 1,
     source: '학습',
-    date: '11.06',
+    occurredAt: '2026-11-06',
   },
   {
     id: 'emerge',
@@ -73,7 +73,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'ko-choice',
     wrongCount: 1,
     source: '대결',
-    date: '11.05',
+    occurredAt: '2026-11-05',
   },
   {
     id: 'consistent',
@@ -82,7 +82,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'en-choice',
     wrongCount: 2,
     source: '학습',
-    date: '11.04',
+    occurredAt: '2026-11-04',
   },
   {
     id: 'assume',
@@ -91,7 +91,7 @@ export const initialWrongNotes: WrongNote[] = [
     mode: 'ko-choice',
     wrongCount: 1,
     source: '오늘의 문장',
-    date: '11.03',
+    occurredAt: '2026-11-03',
   },
 ]
 
@@ -103,8 +103,8 @@ export const initialGraduatedNotes: WrongNote[] = [
     mode: 'ko-choice',
     wrongCount: 2,
     source: '학습',
-    date: '11.02',
-    graduatedDate: '11.06',
+    occurredAt: '2026-11-02',
+    graduatedAt: '2026-11-06',
   },
   {
     id: 'capable',
@@ -113,8 +113,8 @@ export const initialGraduatedNotes: WrongNote[] = [
     mode: 'ko-en-typing',
     wrongCount: 3,
     source: '학습',
-    date: '10.29',
-    graduatedDate: '11.02',
+    occurredAt: '2026-10-29',
+    graduatedAt: '2026-11-02',
   },
 ]
 
@@ -129,9 +129,13 @@ export function filterAndSort(notes: WrongNote[], mode: QuizMode | 'all', sort: 
   const filtered = mode === 'all' ? notes : notes.filter((note) => note.mode === mode)
 
   return [...filtered].sort((a, b) =>
-    sort === 'most' ? b.wrongCount - a.wrongCount : b.date.localeCompare(a.date),
+    sort === 'most' ? b.wrongCount - a.wrongCount : b.occurredAt.localeCompare(a.occurredAt),
   )
 }
 
-export const todayLabel = (today = new Date()) =>
-  `${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`
+export const toIsoDate = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`
+
+export const shortDate = (isoDate: string) => isoDate.slice(5).replace('-', '.')

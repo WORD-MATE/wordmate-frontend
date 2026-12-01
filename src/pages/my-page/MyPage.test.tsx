@@ -2,6 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import MyPage from '@/pages/my-page/MyPage'
+import { resetFeaturedBadgeId } from '@/pages/my-page/featuredBadgeStore'
+
+beforeEach(() => {
+  resetFeaturedBadgeId()
+})
 
 const renderPage = () =>
   render(
@@ -43,7 +48,8 @@ test('랭킹 배지를 누르면 대표 배지가 바뀐다', async () => {
 
   const first = within(badges).getByRole('button', { name: /10월 5주차 주간 상위 10%/ })
   const second = within(badges).getByRole('button', { name: /10월 3주차 주간 동/ })
-  expect(first).toHaveAttribute('aria-pressed', 'true')
+  expect(first).toHaveAttribute('aria-pressed', 'false')
+  expect(within(badges).queryByText('대표 배지')).not.toBeInTheDocument()
 
   await user.click(second)
 
