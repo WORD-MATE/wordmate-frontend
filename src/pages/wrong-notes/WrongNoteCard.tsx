@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { CheckIcon, GraduatedIcon, WrongCountIcon } from '@/components/icons/WordmateIcons'
-import { modeLabel, type WrongNote } from '@/pages/wrong-notes/wrongNotesData'
+import { modeLabel, shortDate, type WrongNote } from '@/pages/wrong-notes/wrongNotesData'
 
 function ModeBadge({ note, selected }: { note: WrongNote; selected?: boolean }) {
   return (
@@ -76,7 +76,7 @@ export function ReviewCard({ note, selected, onToggle }: ReviewCardProps) {
           {note.wrongCount}회
         </span>
         <span className="text-content-muted text-xs leading-[18px]">
-          {note.source} · {note.date}
+          {note.source} · {shortDate(note.occurredAt)}
         </span>
       </div>
     </CardFrame>
@@ -101,7 +101,7 @@ export function GraduatedCard({ note }: { note: WrongNote }) {
           틀린 횟수 {note.wrongCount}회
         </span>
         <span className="text-content-muted text-xs leading-[18px] tracking-[-0.15px]">
-          {note.graduatedDate} 졸업
+          {note.graduatedAt ? `${shortDate(note.graduatedAt)} 졸업` : '졸업'}
         </span>
       </div>
     </CardFrame>

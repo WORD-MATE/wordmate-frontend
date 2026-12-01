@@ -4,17 +4,17 @@ import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import BadgeIcon from '@/pages/my-page/BadgeIcon'
 import {
   badgeFilterOptions,
-  defaultFeaturedBadgeId,
   earnedBadges,
   groupByMonth,
   type BadgePeriod,
 } from '@/pages/my-page/badgesData'
+import { setFeaturedBadgeId, useFeaturedBadgeId } from '@/pages/my-page/featuredBadgeStore'
 import { badgeCounts, badgeTierLabel } from '@/pages/my-page/myPageData'
 import { paths } from '@/routes/paths'
 
 export default function BadgesPage() {
   const [filter, setFilter] = useState<'all' | BadgePeriod>('all')
-  const [featuredId, setFeaturedId] = useState(defaultFeaturedBadgeId)
+  const featuredId = useFeaturedBadgeId()
 
   const months = useMemo(
     () =>
@@ -52,7 +52,7 @@ export default function BadgesPage() {
                       <button
                         type="button"
                         aria-pressed={featured}
-                        onClick={() => setFeaturedId(badge.id)}
+                        onClick={() => setFeaturedBadgeId(badge.id)}
                         className="hover:bg-background-subtle flex min-h-16 w-full items-center gap-3 rounded-sm py-2.5 text-left"
                       >
                         <span

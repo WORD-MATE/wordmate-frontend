@@ -1,23 +1,19 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRightAltIcon } from '@/components/icons/WordmateIcons'
 import BadgeIcon from '@/pages/my-page/BadgeIcon'
-import {
-  badgeCounts,
-  badgeTierLabel,
-  rankingBadges,
-  totalBadgeCount,
-} from '@/pages/my-page/myPageData'
+import { earnedBadges, recentBadges } from '@/pages/my-page/badgesData'
+import { setFeaturedBadgeId, useFeaturedBadgeId } from '@/pages/my-page/featuredBadgeStore'
+import { badgeCounts, badgeTierLabel } from '@/pages/my-page/myPageData'
 import { paths } from '@/routes/paths'
 
 export default function RankingBadgesSection() {
-  const [featuredId, setFeaturedId] = useState(rankingBadges[0].id)
+  const featuredId = useFeaturedBadgeId()
 
   return (
     <section aria-label="랭킹 배지" className="flex flex-col">
       <div className="flex items-center gap-2 px-1">
         <h2 className="text-content-muted text-[13px] leading-[19.5px] font-bold tracking-[-0.15px]">
-          랭킹 배지 {totalBadgeCount}
+          랭킹 배지 {earnedBadges.length}
         </h2>
         <Link
           to={paths.badges}
@@ -51,7 +47,7 @@ export default function RankingBadgesSection() {
         </ul>
 
         <ul className="flex flex-col">
-          {rankingBadges.map((badge) => {
+          {recentBadges.map((badge) => {
             const featured = badge.id === featuredId
 
             return (
@@ -59,7 +55,7 @@ export default function RankingBadgesSection() {
                 <button
                   type="button"
                   aria-pressed={featured}
-                  onClick={() => setFeaturedId(badge.id)}
+                  onClick={() => setFeaturedBadgeId(badge.id)}
                   className="hover:bg-background-subtle -mx-4 flex min-h-16 w-[calc(100%+32px)] items-center gap-3 px-4 py-2.5 text-left"
                 >
                   <span
