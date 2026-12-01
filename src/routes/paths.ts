@@ -18,6 +18,7 @@ export const paths = {
   todaySentence: '/today-sentence',
   todaySentenceQuiz: '/today-sentence/quiz',
   studyLog: '/study-log',
+  studyLogSession: '/study-log/:sessionId',
   myPage: '/my-page',
 } as const
 
@@ -37,3 +38,5 @@ export const battleWaitingRoomPath = (roomId: string) => `/battle/rooms/${roomId
 export const battleLivePath = (roomId: string) => `/battle/rooms/${roomId}/live`
 
 export const battleResultPath = (roomId: string) => `/battle/rooms/${roomId}/result`
+
+export const studyLogSessionPath = (sessionId: string) => `/study-log/${sessionId}`
