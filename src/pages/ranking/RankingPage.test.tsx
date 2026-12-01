@@ -87,3 +87,17 @@ test('친구 범위에서는 친구와 나만 보여준다', async () => {
   expect(rows).toHaveLength(5)
   expect(screen.queryByText('이서연')).not.toBeInTheDocument()
 })
+
+test('꼴찌면 다음 순위까지 진행이 0%다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('radio', { name: '2학년 2반' }))
+
+  const card = screen.getByRole('region', { name: '내 순위' })
+  expect(within(card).getByText('4위')).toBeInTheDocument()
+  expect(within(card).getByRole('progressbar', { name: '다음 순위까지' })).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  )
+})

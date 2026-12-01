@@ -22,6 +22,7 @@ import {
   MenuLinkRow,
   MenuSection,
 } from '@/pages/my-page/MenuSection'
+import { unreadNoticeCount } from '@/pages/my-page/noticesData'
 import ProfileCard from '@/pages/my-page/ProfileCard'
 import RankingBadgesSection from '@/pages/my-page/RankingBadgesSection'
 import {
@@ -107,7 +108,12 @@ export default function MyPage() {
       </MenuSection>
 
       <MenuSection title="고객센터">
-        <MenuLinkRow to={paths.notices} icon={<NoticeIcon />} label="공지사항" note="새 공지" />
+        <MenuLinkRow
+          to={paths.notices}
+          icon={<NoticeIcon />}
+          label="공지사항"
+          note={unreadNoticeCount > 0 ? '새 공지' : undefined}
+        />
         <MenuLinkRow to={paths.support} icon={<SupportIcon />} label="FAQ · 1:1 문의" />
         <MenuLinkRow to={paths.terms} icon={<TermsIcon />} label="약관 · 개인정보처리방침" />
       </MenuSection>
