@@ -21,6 +21,10 @@ import AchievementsPage from '@/pages/my-page/AchievementsPage'
 import BadgesPage from '@/pages/my-page/BadgesPage'
 import FriendsPage from '@/pages/my-page/FriendsPage'
 import MyPage from '@/pages/my-page/MyPage'
+import NoticeDetailPage from '@/pages/my-page/NoticeDetailPage'
+import NoticesPage from '@/pages/my-page/NoticesPage'
+import SupportPage from '@/pages/my-page/SupportPage'
+import TermsPage from '@/pages/my-page/TermsPage'
 import XpHistoryPage from '@/pages/my-page/XpHistoryPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
@@ -56,6 +60,10 @@ export default function App() {
         <Route path={paths.friends} element={<FriendsPage />} />
         <Route path={paths.achievements} element={<AchievementsPage />} />
         <Route path={paths.xpHistory} element={<XpHistoryPage />} />
+        <Route path={paths.notices} element={<NoticesPage />} />
+        <Route path={paths.noticeDetail} element={<NoticeDetailPage />} />
+        <Route path={paths.support} element={<SupportPage />} />
+        <Route path={paths.terms} element={<TermsPage />} />
         <Route path="*" />
       </Route>
     </Routes>
