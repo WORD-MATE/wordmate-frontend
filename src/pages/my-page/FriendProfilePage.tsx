@@ -46,7 +46,11 @@ export default function FriendProfilePage() {
     <div className="flex flex-col">
       <PageTitle title="프로필" backTo={paths.friends} backLabel="친구 목록으로 돌아가기" />
 
-      <div className="desktop:grid-cols-[1fr_360px] grid grid-cols-1 gap-x-3 gap-y-6">
+      <div
+        className={`grid grid-cols-1 gap-x-3 gap-y-6 ${
+          blocked ? '' : 'desktop:grid-cols-[1fr_360px]'
+        }`}
+      >
         <div className="flex min-w-0 flex-col gap-8">
           <section
             aria-label="프로필"
