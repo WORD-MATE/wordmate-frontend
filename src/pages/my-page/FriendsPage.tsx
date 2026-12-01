@@ -15,6 +15,7 @@ import {
   type FriendTab,
   type Person,
 } from '@/pages/my-page/friendsData'
+import { findFriendProfile } from '@/pages/my-page/friendProfileData'
 import { friendProfilePath, paths } from '@/routes/paths'
 
 function PersonRow({
@@ -137,7 +138,7 @@ export default function FriendsPage() {
                     key={friend.id}
                     name={friend.name}
                     subtitle={friendSubtitle(friend)}
-                    to={friendProfilePath(friend.id)}
+                    to={findFriendProfile(friend.id) ? friendProfilePath(friend.id) : undefined}
                   >
                     <button
                       type="button"
