@@ -24,6 +24,8 @@ import star20 from '@/assets/icons/star-20.svg'
 import translate16 from '@/assets/icons/translate-16.svg'
 import close14 from '@/assets/icons/close-14.svg'
 import graduated14 from '@/assets/icons/graduated-14.svg'
+import graduated16 from '@/assets/icons/graduated-16.svg'
+import trash16 from '@/assets/icons/trash-16.svg'
 import reviewAgain16 from '@/assets/icons/review-again-16.svg'
 import copy16 from '@/assets/icons/copy-16.svg'
 import liveRanking18 from '@/assets/icons/live-ranking-18.svg'
@@ -327,4 +329,12 @@ export function PlusAltIcon() {
 
 export function CompletedIcon() {
   return <img src={completed12} alt="" aria-hidden="true" width={12} height={12} />
+}
+
+export function Graduated16Icon() {
+  return <img src={graduated16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function TrashIcon() {
+  return <img src={trash16} alt="" aria-hidden="true" width={16} height={16} />
 }

@@ -2,17 +2,25 @@ import type { ReactNode } from 'react'
 import { CheckIcon, GraduatedIcon, WrongCountIcon } from '@/components/icons/WordmateIcons'
 import { modeLabel, type WrongNote } from '@/pages/wrong-notes/wrongNotesData'
 
-function ModeBadge({ note }: { note: WrongNote }) {
+function ModeBadge({ note, selected }: { note: WrongNote; selected?: boolean }) {
   return (
-    <span className="bg-background-disabled text-content-secondary flex h-[22px] items-center rounded-xs px-[7px] text-xs leading-[18px] font-semibold">
+    <span
+      className={`text-content-secondary flex h-[22px] items-center rounded-xs px-[7px] text-xs leading-[18px] font-semibold ${
+        selected ? 'bg-background-strong' : 'bg-background-disabled'
+      }`}
+    >
       {modeLabel[note.mode]}
     </span>
   )
 }
 
-function CardFrame({ children }: { children: ReactNode }) {
+function CardFrame({ children, selected }: { children: ReactNode; selected?: boolean }) {
   return (
-    <li className="bg-background-card flex h-[167px] flex-col gap-1.5 rounded-lg p-5">
+    <li
+      className={`flex h-[167px] flex-col gap-1.5 rounded-lg p-5 transition-colors duration-200 motion-reduce:transition-none ${
+        selected ? 'bg-background-disabled' : 'bg-background-card'
+      }`}
+    >
       {children}
     </li>
   )
@@ -31,21 +39,30 @@ function CardBody({ note }: { note: WrongNote }) {
 
 type ReviewCardProps = {
   note: WrongNote
-  onGraduate: (note: WrongNote) => void
+  selected: boolean
+  onToggle: (note: WrongNote) => void
 }
 
-export function ReviewCard({ note, onGraduate }: ReviewCardProps) {
+export function ReviewCard({ note, selected, onToggle }: ReviewCardProps) {
   return (
-    <CardFrame>
+    <CardFrame selected={selected}>
       <div className="flex items-center justify-between pb-1">
-        <ModeBadge note={note} />
+        <ModeBadge note={note} selected={selected} />
         <button
           type="button"
-          onClick={() => onGraduate(note)}
-          aria-label={`${note.word} 졸업시키기`}
-          className="group border-border-input hover:border-brand hover:bg-brand focus-visible:ring-content flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors duration-200 outline-none focus-visible:ring-2 motion-reduce:transition-none"
+          onClick={() => onToggle(note)}
+          role="checkbox"
+          aria-checked={selected}
+          aria-label={`${note.word} 선택`}
+          className={`group focus-visible:ring-content flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors duration-200 outline-none focus-visible:ring-2 motion-reduce:transition-none ${
+            selected ? 'border-brand bg-brand' : 'border-border-input hover:border-brand'
+          }`}
         >
-          <span className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none">
+          <span
+            className={`transition-opacity duration-200 motion-reduce:transition-none ${
+              selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
+            }`}
+          >
             <CheckIcon />
           </span>
         </button>

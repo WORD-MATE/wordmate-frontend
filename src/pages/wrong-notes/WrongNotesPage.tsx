@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import FilterChip from '@/components/controls/FilterChip'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { ReviewAgainIcon } from '@/components/icons/WordmateIcons'
+import SelectionToolbar from '@/pages/wrong-notes/SelectionToolbar'
 import { GraduatedCard, ReviewCard } from '@/pages/wrong-notes/WrongNoteCard'
 import {
   countByMode,
@@ -26,6 +27,7 @@ export default function WrongNotesPage() {
   const [tab, setTab] = useState<WrongNoteTab>('review')
   const [mode, setMode] = useState<QuizMode | 'all'>('all')
   const [sort, setSort] = useState<WrongNoteSort>('recent')
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
 
   const counts = useMemo(() => countByMode(notes), [notes])
   const visibleNotes = useMemo(() => filterAndSort(notes, mode, sort), [notes, mode, sort])
@@ -35,9 +37,25 @@ export default function WrongNotesPage() {
     { id: 'graduated' as const, label: `졸업 ${graduated.length}` },
   ]
 
-  const graduate = (note: WrongNote) => {
-    setNotes((prev) => prev.filter((item) => item.id !== note.id))
-    setGraduated((prev) => [{ ...note, graduatedDate: todayLabel() }, ...prev])
+  const toggleSelected = (note: WrongNote) =>
+    setSelectedIds((prev) =>
+      prev.includes(note.id) ? prev.filter((id) => id !== note.id) : [...prev, note.id],
+    )
+
+  const selectedNotes = notes.filter((note) => selectedIds.includes(note.id))
+
+  const graduateSelected = () => {
+    setNotes((prev) => prev.filter((note) => !selectedIds.includes(note.id)))
+    setGraduated((prev) => [
+      ...selectedNotes.map((note) => ({ ...note, graduatedDate: todayLabel() })),
+      ...prev,
+    ])
+    setSelectedIds([])
+  }
+
+  const deleteSelected = () => {
+    setNotes((prev) => prev.filter((note) => !selectedIds.includes(note.id)))
+    setSelectedIds([])
   }
 
   return (
@@ -50,7 +68,15 @@ export default function WrongNotesPage() {
       </p>
 
       <div className="pt-6">
-        <SegmentedTabs label="오답노트 보기" options={tabOptions} value={tab} onChange={setTab} />
+        <SegmentedTabs
+          label="오답노트 보기"
+          options={tabOptions}
+          value={tab}
+          onChange={(next) => {
+            setTab(next)
+            setSelectedIds([])
+          }}
+        />
       </div>
 
       {tab === 'review' ? (
@@ -86,7 +112,7 @@ export default function WrongNotesPage() {
                 className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
               >
                 <ReviewAgainIcon />
-                전체 다시 풀기
+                {selectedIds.length > 0 ? `${selectedIds.length}개 다시 풀기` : '전체 다시 풀기'}
               </Link>
             </div>
           </div>
@@ -98,9 +124,22 @@ export default function WrongNotesPage() {
           ) : (
             <ul className="desktop:grid-cols-3 grid grid-cols-1 gap-3 pt-5 sm:grid-cols-2">
               {visibleNotes.map((note) => (
-                <ReviewCard key={note.id} note={note} onGraduate={graduate} />
+                <ReviewCard
+                  key={note.id}
+                  note={note}
+                  selected={selectedIds.includes(note.id)}
+                  onToggle={toggleSelected}
+                />
               ))}
             </ul>
+          )}
+
+          {selectedIds.length > 0 && (
+            <SelectionToolbar
+              count={selectedIds.length}
+              onGraduate={graduateSelected}
+              onDelete={deleteSelected}
+            />
           )}
         </>
       ) : (
