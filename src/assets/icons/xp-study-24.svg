@@ -1,0 +1,45 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Wordmate / 12 &#194;&#183; Rewards &#38; Ranking">
+<g id="Component gallery">
+<g id="Icons/XP" clip-path="url(#clip0_306_3)">
+<g id="items" clip-path="url(#clip1_306_3)">
+<g id="Wordmate/Icons/XP/Study">
+<g id="Group">
+<path id="Vector" d="M7.62354 20.1966V6.38703C7.62354 5.49327 8.27825 4.7627 9.07793 4.7627H17.8015C18.6011 4.7627 19.2549 5.49327 19.2549 6.38703V20.1966C19.2549 21.0904 18.6011 21.8209 17.8015 21.8209H9.07793C8.27825 21.8209 7.62354 21.0904 7.62354 20.1966Z" fill-rule="evenodd" clip-rule="evenodd" fill="#DFE3E6"/>
+<g id="Group_2">
+<g id="Mask group">
+<mask id="mask0_306_3" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="3" width="19" height="21">
+<g id="Group_3">
+<g id="Group_4">
+<path id="Vector_2" d="M4.71753 23.0386H22.1646V3.54297H4.71753V23.0386Z" fill="#007FF9"/>
+</g>
+</g>
+</mask>
+<g mask="url(#mask0_306_3)">
+<g id="Group_5">
+<g id="Group_6">
+<path id="Vector_3" d="M12.3506 9.63569H14.5317V7.19922H12.3506V9.63569Z" fill-rule="evenodd" clip-rule="evenodd" fill="#007FF9"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g id="Group_7">
+<path id="Vector_4" d="M5.44336 17.3538V3.54423C5.44336 3.11319 5.596 2.7004 5.8696 2.39608C6.14224 2.0908 6.51185 1.91992 6.89681 1.91992H15.6203C16.0062 1.91992 16.3758 2.0908 16.6485 2.39608C16.9211 2.7004 17.0747 3.11319 17.0747 3.54423V17.3538C17.0747 17.7849 16.9211 18.1977 16.6485 18.503C16.3758 18.8073 16.0062 18.9782 15.6203 18.9782H6.89681C6.51185 18.9782 6.14224 18.8073 5.8696 18.503C5.596 18.1977 5.44336 17.7849 5.44336 17.3538Z" fill-rule="evenodd" clip-rule="evenodd" fill="#3181F5"/>
+<path id="Vector_5" d="M10.1685 6.79486H12.3486V4.35742H10.1685V6.79486Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_306_3">
+<rect width="216" height="64" fill="white" transform="translate(0 -40)"/>
+</clipPath>
+<clipPath id="clip1_306_3">
+<rect width="216" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
