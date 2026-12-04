@@ -67,6 +67,7 @@ export default function SessionDetailPage() {
                 className="border-border-default flex items-center gap-3.5 border-b py-3.5 last:border-b-0"
               >
                 <span
+                  role="img"
                   aria-label={word.correct ? '정답' : '오답'}
                   className={`flex size-6 shrink-0 items-center justify-center rounded-2xl ${
                     word.correct ? 'bg-brand' : 'bg-error'

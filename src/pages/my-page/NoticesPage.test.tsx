@@ -28,7 +28,7 @@ test('공지 목록과 고정·새 공지 표시를 보여준다', () => {
   expect(items).toHaveLength(4)
 
   expect(within(items[0]).getByText('고정')).toBeInTheDocument()
-  expect(within(items[0]).getByLabelText('새 공지')).toBeInTheDocument()
+  expect(within(items[0]).getByText('새 공지')).toBeInTheDocument()
   expect(within(items[0]).getByText('2026.11.02')).toBeInTheDocument()
   expect(within(items[3]).queryByText('고정')).not.toBeInTheDocument()
 })
@@ -58,4 +58,12 @@ test('없는 공지면 안내를 보여준다', () => {
   renderDetail('notice-999')
 
   expect(screen.getByRole('heading', { name: '공지를 찾을 수 없어요' })).toBeInTheDocument()
+})
+
+test('읽은 공지에는 새 공지 표시가 없다', () => {
+  renderList()
+
+  const items = within(screen.getByRole('list', { name: '공지 목록' })).getAllByRole('listitem')
+  expect(within(items[0]).getByText('새 공지')).toBeInTheDocument()
+  expect(within(items[1]).queryByText('새 공지')).not.toBeInTheDocument()
 })

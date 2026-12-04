@@ -85,7 +85,7 @@ export default function ProfileCard() {
 
         <div
           role="progressbar"
-          aria-label="다음 레벨까지 남은 XP"
+          aria-label="레벨 진행률"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={level.progressPercent}
