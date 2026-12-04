@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { podiumOrder } from '@/components/podium/podiumOrder'
 
 export type PodiumEntry = {
   id: string
@@ -35,13 +36,6 @@ const styles: Record<
       rest: 'bg-background-subtle text-content-muted',
     },
   },
-}
-
-export function podiumOrder<T extends { rank: number }>(entries: T[]) {
-  const top = entries.slice(0, 3)
-  return [2, 1, 3]
-    .map((rank) => top.find((entry) => entry.rank === rank))
-    .filter((entry): entry is T => Boolean(entry))
 }
 
 type PodiumProps = {
