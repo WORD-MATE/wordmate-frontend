@@ -20,6 +20,7 @@ import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
 import AchievementsPage from '@/pages/my-page/AchievementsPage'
 import BadgesPage from '@/pages/my-page/BadgesPage'
 import FriendsPage from '@/pages/my-page/FriendsPage'
+import LoginDevicesPage from '@/pages/my-page/LoginDevicesPage'
 import MyPage from '@/pages/my-page/MyPage'
 import NoticeDetailPage from '@/pages/my-page/NoticeDetailPage'
 import NoticesPage from '@/pages/my-page/NoticesPage'
@@ -64,6 +65,7 @@ export default function App() {
         <Route path={paths.noticeDetail} element={<NoticeDetailPage />} />
         <Route path={paths.support} element={<SupportPage />} />
         <Route path={paths.terms} element={<TermsPage />} />
+        <Route path={paths.loginDevices} element={<LoginDevicesPage />} />
         <Route path="*" />
       </Route>
     </Routes>

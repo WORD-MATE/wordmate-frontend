@@ -1,6 +1,8 @@
 import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
 import answer12 from '@/assets/icons/answer-12.svg'
+import desktop24 from '@/assets/icons/desktop-24.svg'
+import mobile24 from '@/assets/icons/mobile-24.svg'
 import arrowRight16Alt2 from '@/assets/icons/arrow-right-16-alt-2.svg'
 import chevronDown18 from '@/assets/icons/chevron-down-18.svg'
 import achievement22 from '@/assets/icons/achievement-22.svg'
@@ -477,4 +479,12 @@ export function ArrowRightAlt2Icon() {
 
 export function ChevronDown18Icon() {
   return <img src={chevronDown18} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function DesktopIcon() {
+  return <img src={desktop24} alt="" aria-hidden="true" width={24} height={24} />
+}
+
+export function MobileIcon() {
+  return <img src={mobile24} alt="" aria-hidden="true" width={24} height={24} />
 }
