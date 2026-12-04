@@ -48,10 +48,14 @@ export default function FinalRankingList({ players, reportedIds, onReport }: Pro
               <span className="shrink-0 pl-1">
                 <button
                   type="button"
-                  onClick={() => onReport(player)}
-                  disabled={reported}
+                  onClick={() => {
+                    if (!reported) onReport(player)
+                  }}
+                  aria-disabled={reported}
                   aria-label={reported ? `${player.name} 신고함` : `${player.name} 신고`}
-                  className="text-content-muted hover:bg-background-subtle flex items-center justify-center rounded-sm px-1.5 py-1 text-xs leading-[18px] font-semibold disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                  className={`text-content-muted flex items-center justify-center rounded-sm px-1.5 py-1 text-xs leading-[18px] font-semibold ${
+                    reported ? 'cursor-not-allowed' : 'hover:bg-background-subtle'
+                  }`}
                 >
                   {reported ? '신고함' : '신고'}
                 </button>
