@@ -70,6 +70,10 @@ export default function BattleResultPage() {
             전체 순위
           </h2>
 
+          <p aria-live="polite" className="sr-only">
+            {reportedIds.length > 0 && `${reportedIds.length}명 신고를 보냈어요.`}
+          </p>
+
           <div className="pt-2">
             <FinalRankingList
               players={ranked}

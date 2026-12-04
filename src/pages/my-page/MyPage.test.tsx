@@ -24,7 +24,10 @@ test('프로필과 레벨 진행을 보여준다', () => {
   expect(within(profile).getByText('Lv.12')).toBeInTheDocument()
   expect(within(profile).getByText('누적 2,340 XP')).toBeInTheDocument()
   expect(within(profile).getByText('다음 레벨까지 160 XP')).toBeInTheDocument()
-  expect(within(profile).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '58')
+  expect(within(profile).getByRole('progressbar', { name: '레벨 진행률' })).toHaveAttribute(
+    'aria-valuenow',
+    '58',
+  )
 })
 
 test('메뉴 항목과 링크를 보여준다', () => {
