@@ -17,6 +17,9 @@ import MultipleChoiceStudyPage from '@/pages/study/multiple-choice/MultipleChoic
 import StudySettingsPage from '@/pages/study/StudySettingsPage'
 import TypingStudyPage from '@/pages/study/typing/TypingStudyPage'
 import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
+import AchievementsPage from '@/pages/my-page/AchievementsPage'
+import BadgesPage from '@/pages/my-page/BadgesPage'
+import FriendsPage from '@/pages/my-page/FriendsPage'
 import MyPage from '@/pages/my-page/MyPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
@@ -48,6 +51,9 @@ export default function App() {
         <Route path={paths.studyLog} element={<StudyLogPage />} />
         <Route path={paths.studyLogSession} element={<SessionDetailPage />} />
         <Route path={paths.myPage} element={<MyPage />} />
+        <Route path={paths.badges} element={<BadgesPage />} />
+        <Route path={paths.friends} element={<FriendsPage />} />
+        <Route path={paths.achievements} element={<AchievementsPage />} />
         <Route path="*" />
       </Route>
     </Routes>

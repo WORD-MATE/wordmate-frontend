@@ -1,6 +1,9 @@
 import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
 import achievement22 from '@/assets/icons/achievement-22.svg'
+import { achievementIcons, type AchievementIconId } from '@/components/icons/achievementIcons'
+import avatar27 from '@/assets/icons/avatar-27.svg'
+import check16 from '@/assets/icons/check-16.svg'
 import badgeBronze28 from '@/assets/icons/badge-bronze-28.svg'
 import badgeGold28 from '@/assets/icons/badge-gold-28.svg'
 import badgeSilver28 from '@/assets/icons/badge-silver-28.svg'
@@ -442,4 +445,16 @@ export function BadgeBronzeIcon() {
 
 export function BadgeTop10Icon() {
   return <img src={badgeTop1028} alt="" aria-hidden="true" width={28} height={28} />
+}
+
+export function AvatarMediumIcon() {
+  return <img src={avatar27} alt="" aria-hidden="true" width={27} height={27} />
+}
+
+export function Check16Icon() {
+  return <img src={check16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function AchievementBadgeIcon({ id }: { id: AchievementIconId }) {
+  return <img src={achievementIcons[id]} alt="" aria-hidden="true" width={28} height={28} />
 }
