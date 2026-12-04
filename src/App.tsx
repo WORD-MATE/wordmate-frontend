@@ -21,6 +21,7 @@ import AchievementsPage from '@/pages/my-page/AchievementsPage'
 import BadgesPage from '@/pages/my-page/BadgesPage'
 import FriendsPage from '@/pages/my-page/FriendsPage'
 import MyPage from '@/pages/my-page/MyPage'
+import XpHistoryPage from '@/pages/my-page/XpHistoryPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
@@ -54,6 +55,7 @@ export default function App() {
         <Route path={paths.badges} element={<BadgesPage />} />
         <Route path={paths.friends} element={<FriendsPage />} />
         <Route path={paths.achievements} element={<AchievementsPage />} />
+        <Route path={paths.xpHistory} element={<XpHistoryPage />} />
         <Route path="*" />
       </Route>
     </Routes>

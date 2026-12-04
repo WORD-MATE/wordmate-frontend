@@ -2,6 +2,7 @@ import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
 import achievement22 from '@/assets/icons/achievement-22.svg'
 import { achievementIcons, type AchievementIconId } from '@/components/icons/achievementIcons'
+import { xpIcons, type XpIconId } from '@/components/icons/xpIcons'
 import avatar27 from '@/assets/icons/avatar-27.svg'
 import check16 from '@/assets/icons/check-16.svg'
 import badgeBronze28 from '@/assets/icons/badge-bronze-28.svg'
@@ -457,4 +458,8 @@ export function Check16Icon() {
 
 export function AchievementBadgeIcon({ id }: { id: AchievementIconId }) {
   return <img src={achievementIcons[id]} alt="" aria-hidden="true" width={28} height={28} />
+}
+
+export function XpCategoryIcon({ id }: { id: XpIconId }) {
+  return <img src={xpIcons[id]} alt="" aria-hidden="true" width={24} height={24} />
 }
