@@ -1,4 +1,7 @@
+import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
+import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
 import history18 from '@/assets/icons/history-18.svg'
+import previousMonth18 from '@/assets/icons/previous-month-18.svg'
 import logout18 from '@/assets/icons/logout-18.svg'
 import plus16 from '@/assets/icons/plus-16.svg'
 import profile18 from '@/assets/icons/profile-18.svg'
@@ -337,4 +340,16 @@ export function Graduated16Icon() {
 
 export function TrashIcon() {
   return <img src={trash16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ArrowRightAlt3Icon() {
+  return <img src={arrowRight16Alt3} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ChevronRightAlt3Icon() {
+  return <img src={chevronRight18Alt3} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function PreviousMonthIcon() {
+  return <img src={previousMonth18} alt="" aria-hidden="true" width={18} height={18} />
 }
