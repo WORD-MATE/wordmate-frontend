@@ -101,3 +101,10 @@ test('꼴찌면 다음 순위까지 진행이 0%다', async () => {
     '0',
   )
 })
+
+test('순위 변동을 글로도 읽어준다', () => {
+  renderPage()
+
+  const card = screen.getByRole('region', { name: '내 순위' })
+  expect(within(card).getByText(/순위 5계단 상승/)).toBeInTheDocument()
+})
