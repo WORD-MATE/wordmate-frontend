@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompletedIcon, PlusAltIcon } from '@/components/icons/WordmateIcons'
-import { DAILY_QUIZ_XP, dailyWords, pastSentences } from '@/pages/daily/dailySentenceData'
+import { DAILY_QUIZ_XP, dailyQuiz, pastSentences } from '@/pages/daily/dailySentenceData'
 import { paths } from '@/routes/paths'
 
 export default function DailySidebar() {
@@ -17,7 +17,7 @@ export default function DailySidebar() {
           오늘의 퀴즈
         </h2>
         <p className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-          빈칸 채우기 · 뜻 맞추기 · 질문형 {dailyWords.length}문제 · +{DAILY_QUIZ_XP} XP
+          빈칸 채우기 · 뜻 맞추기 · 질문형 {dailyQuiz.length}문제 · +{DAILY_QUIZ_XP} XP
         </p>
 
         <Link
