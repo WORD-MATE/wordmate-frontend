@@ -27,10 +27,13 @@ export default function NoticesPage() {
                     {notice.title}
                   </span>
                   {notice.unread && (
-                    <span
-                      aria-label="새 공지"
-                      className="bg-brand size-1.5 shrink-0 rounded-[3px]"
-                    />
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="bg-brand size-1.5 shrink-0 rounded-[3px]"
+                      />
+                      <span className="sr-only">새 공지</span>
+                    </>
                   )}
                 </span>
                 <span className="text-content-muted text-[13px] leading-[19.5px] tracking-[-0.15px]">
