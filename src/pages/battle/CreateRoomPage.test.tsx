@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
@@ -31,6 +31,7 @@ test('단어 10개 미만인 단어팩은 고를 수 없다', () => {
 
   expect(screen.getByRole('radio', { name: /수능 필수 영단어 Day 12/ })).toBeInTheDocument()
   expect(screen.getByRole('radio', { name: /중간고사 대비/ })).toBeInTheDocument()
+  expect(screen.queryByRole('radio', { name: /오늘 외운 단어/ })).not.toBeInTheDocument()
   expect(screen.getByText('단어 10개 이상인 단어팩만 고를 수 있어요')).toBeInTheDocument()
 })
 
@@ -74,6 +75,13 @@ test('인원 슬라이더를 움직이면 인원이 바뀐다', () => {
   expect(slider).toHaveValue('8')
   expect(slider).toHaveAttribute('min', '2')
   expect(slider).toHaveAttribute('max', '30')
+  expect(summaryValue('인원')).toBe('최대 8명')
+
+  fireEvent.change(slider, { target: { value: '16' } })
+
+  expect(slider).toHaveValue('16')
+  expect(screen.getByText('16명')).toBeInTheDocument()
+  expect(summaryValue('인원')).toBe('최대 16명')
 })
 
 test('방 만들기 버튼과 안내를 보여준다', () => {

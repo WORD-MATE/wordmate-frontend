@@ -19,6 +19,7 @@ export const roomPacks: RoomPack[] = [
   { id: 'it-english', name: 'IT 기술 영어', owner: '기본 단어팩', wordCount: 40 },
   { id: 'toeic-verbs', name: '토익 빈출 동사', owner: '기본 단어팩', wordCount: 50 },
   { id: 'midterm', name: '중간고사 대비', owner: '내 단어팩', wordCount: 18 },
+  { id: 'today-words', name: '오늘 외운 단어', owner: '내 단어팩', wordCount: 6 },
 ]
 
 export const selectableRoomPacks = roomPacks.filter((pack) => pack.wordCount >= MIN_PACK_WORDS)
