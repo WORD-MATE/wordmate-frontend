@@ -18,7 +18,8 @@ test('프로필과 업적, 이번 주 랭킹을 보여준다', () => {
 
   const profile = screen.getByRole('region', { name: '프로필' })
   expect(within(profile).getByRole('heading', { name: /조성목/ })).toBeInTheDocument()
-  expect(within(profile).getByRole('button', { name: '친구' })).toBeInTheDocument()
+  expect(within(profile).getAllByText('친구')).toHaveLength(2)
+  expect(within(profile).queryByRole('button', { name: '친구' })).not.toBeInTheDocument()
   expect(within(profile).getByText('1학년 3반 · Lv.23 골드')).toBeInTheDocument()
   expect(within(profile).getByText('9월 월간 금')).toBeInTheDocument()
 
@@ -35,7 +36,7 @@ test('차단하면 업적과 랭킹이 가려지고 안내가 뜬다', async () 
   const user = userEvent.setup()
   renderPage()
 
-  await user.click(screen.getByRole('button', { name: '차단' }))
+  await user.click(screen.getByRole('button', { name: '조성목 차단하기' }))
 
   const dialog = screen.getByRole('dialog')
   expect(
@@ -56,7 +57,7 @@ test('차단을 풀면 원래 화면으로 돌아온다', async () => {
   const user = userEvent.setup()
   renderPage()
 
-  await user.click(screen.getByRole('button', { name: '차단' }))
+  await user.click(screen.getByRole('button', { name: '조성목 차단하기' }))
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '차단' }))
   await user.click(screen.getByRole('button', { name: '차단 해제' }))
 

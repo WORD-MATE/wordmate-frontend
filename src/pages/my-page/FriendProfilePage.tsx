@@ -95,11 +95,16 @@ export default function FriendProfilePage() {
                 </button>
               ) : (
                 <>
-                  <button type="button" className={actionButton}>
+                  <span className={`${actionButton} cursor-default`}>
                     <Check16Icon />
                     친구
-                  </button>
-                  <button type="button" onClick={() => setDialog('block')} className={actionButton}>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDialog('block')}
+                    aria-label={`${profile.name} 차단하기`}
+                    className={actionButton}
+                  >
                     차단
                   </button>
                 </>

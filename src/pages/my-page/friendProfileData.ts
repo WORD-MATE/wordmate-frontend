@@ -1,4 +1,5 @@
 import type { AchievementChipIconId } from '@/components/icons/achievementChipIcons'
+import { friendSubtitle } from '@/pages/my-page/friendsData'
 
 export type ProfileAchievement = {
   id: AchievementChipIconId | string
@@ -106,5 +107,4 @@ export const friendProfiles: FriendProfile[] = [
 export const findFriendProfile = (friendId: string) =>
   friendProfiles.find((profile) => profile.id === friendId) ?? null
 
-export const profileSubtitle = (profile: FriendProfile) =>
-  `${profile.classroom} · Lv.${profile.level} ${profile.tier}`
+export const profileSubtitle = friendSubtitle
