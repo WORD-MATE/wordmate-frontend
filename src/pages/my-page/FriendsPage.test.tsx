@@ -69,7 +69,7 @@ test('친구 버튼을 누르면 차단 모달이 뜬다', async () => {
   renderPage()
 
   const list = screen.getByRole('list', { name: '친구 목록' })
-  await user.click(within(list).getAllByRole('button', { name: '친구' })[0])
+  await user.click(within(list).getByRole('button', { name: '조성목 차단하기' }))
 
   const dialog = screen.getByRole('dialog')
   expect(
@@ -109,4 +109,13 @@ test('프로필이 있는 친구만 프로필로 연결한다', async () => {
   const list = screen.getByRole('list', { name: '친구 목록' })
   expect(within(list).getByText('한지우')).toBeInTheDocument()
   expect(within(list).queryByRole('link', { name: /한지우/ })).not.toBeInTheDocument()
+})
+
+test('친구 버튼은 누구를 차단하는지 이름으로 알려준다', () => {
+  renderPage()
+
+  const list = screen.getByRole('list', { name: '친구 목록' })
+  expect(within(list).getByRole('button', { name: '조성목 차단하기' })).toBeInTheDocument()
+  expect(within(list).getByRole('button', { name: '박지호 차단하기' })).toBeInTheDocument()
+  expect(within(list).queryByRole('button', { name: '친구' })).not.toBeInTheDocument()
 })

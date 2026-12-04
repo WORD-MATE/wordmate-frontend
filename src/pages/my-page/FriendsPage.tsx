@@ -143,6 +143,7 @@ export default function FriendsPage() {
                     <button
                       type="button"
                       onClick={() => setBlockTarget(friend)}
+                      aria-label={`${friend.name} 차단하기`}
                       className={subtleButton}
                     >
                       <Check16Icon />
