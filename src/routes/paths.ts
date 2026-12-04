@@ -16,6 +16,7 @@ export const paths = {
   ranking: '/ranking',
   wrongNotes: '/wrong-notes',
   todaySentence: '/today-sentence',
+  todaySentenceQuiz: '/today-sentence/quiz',
   studyLog: '/study-log',
   myPage: '/my-page',
 } as const
