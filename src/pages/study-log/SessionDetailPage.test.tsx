@@ -39,7 +39,7 @@ test('틀린 단어만 켜면 오답만 남는다', async () => {
   expect(items).toHaveLength(3)
   expect(within(list).getByText('accurate')).toBeInTheDocument()
   expect(within(list).queryByText('abandon')).not.toBeInTheDocument()
-  expect(within(items[0]).getByLabelText('오답')).toBeInTheDocument()
+  expect(within(items[0]).getByRole('img', { name: '오답' })).toBeInTheDocument()
 })
 
 test('결과 카드에 정답률과 다시 풀기 버튼을 보여준다', () => {
@@ -61,7 +61,7 @@ test('다른 세션도 문항 수에 맞는 목록을 보여준다', () => {
 
   const list = wordList()
   expect(within(list).getByRole('heading', { name: '푼 단어 15' })).toBeInTheDocument()
-  expect(within(list).getAllByLabelText('오답')).toHaveLength(6)
+  expect(within(list).getAllByRole('img', { name: '오답' })).toHaveLength(6)
 })
 
 test('없는 기록이면 안내를 보여준다', () => {

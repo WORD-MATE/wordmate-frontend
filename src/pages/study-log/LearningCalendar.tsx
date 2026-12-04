@@ -80,6 +80,7 @@ export default function LearningCalendar() {
           ) : (
             <span
               key={cell.day}
+              role="img"
               aria-label={`${month}월 ${cell.day}일${cell.studied ? ' 학습함' : ''}`}
               className={`relative flex aspect-square items-center justify-center rounded-sm text-xs leading-[18px] tracking-[-0.15px] ${
                 cell.studied
