@@ -80,7 +80,7 @@ test('다시 누르면 선택이 풀린다', async () => {
   expect(screen.getByRole('link', { name: '전체 다시 풀기' })).toBeInTheDocument()
 })
 
-test('선택한 단어를 졸업시키면 졸업 탭으로 넘어간다', async () => {
+test('선택한 단어를 졸업시키면 오답 탭에 남은 채 개수만 줄어든다', async () => {
   const user = userEvent.setup()
   renderPage()
 
@@ -88,10 +88,19 @@ test('선택한 단어를 졸업시키면 졸업 탭으로 넘어간다', async 
   await user.click(screen.getByRole('checkbox', { name: 'apparent 선택' }))
   await user.click(screen.getByRole('button', { name: '졸업' }))
 
-  expect(screen.getByRole('radio', { name: '오답 5' })).toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: '오답 5' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: '졸업 4' })).not.toBeChecked()
   expect(screen.queryByRole('toolbar', { name: '선택한 오답' })).not.toBeInTheDocument()
   expect(screen.queryByText('anticipate')).not.toBeInTheDocument()
+})
 
+test('졸업시킨 단어는 졸업 탭에서 볼 수 있다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('checkbox', { name: 'anticipate 선택' }))
+  await user.click(screen.getByRole('checkbox', { name: 'apparent 선택' }))
+  await user.click(screen.getByRole('button', { name: '졸업' }))
   await user.click(screen.getByRole('radio', { name: '졸업 4' }))
 
   expect(cards()).toHaveLength(4)

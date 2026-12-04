@@ -69,6 +69,9 @@ test('학습 캘린더에서 이전 달로 이동한다', async () => {
   expect(within(calendar).getByText('· 7일 학습')).toBeInTheDocument()
   expect(within(calendar).getByRole('button', { name: '다음 달' })).toBeDisabled()
 
+  expect(within(calendar).getByRole('img', { name: '11월 8일 학습함' })).toBeInTheDocument()
+  expect(within(calendar).getByRole('img', { name: '11월 4일' })).toBeInTheDocument()
+
   await user.click(within(calendar).getByRole('button', { name: '이전 달' }))
 
   expect(within(calendar).getByText('2026년 10월')).toBeInTheDocument()
