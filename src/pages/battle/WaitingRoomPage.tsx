@@ -7,9 +7,11 @@ import {
 } from '@/components/icons/WordmateIcons'
 import InvitationPanel from '@/pages/battle/InvitationPanel'
 import { initialParticipants, inviteLink, waitingRoom } from '@/pages/battle/waitingRoomData'
-import { paths } from '@/routes/paths'
+import { useParams } from 'react-router-dom'
+import { battleLivePath, paths } from '@/routes/paths'
 
 export default function WaitingRoomPage() {
+  const { roomId = waitingRoom.code } = useParams()
   const [participants, setParticipants] = useState(initialParticipants)
 
   const remove = (id: string) =>
@@ -115,13 +117,22 @@ export default function WaitingRoomPage() {
         </section>
 
         <div className="flex justify-center">
-          <button
-            type="button"
-            disabled={participants.length < 2}
-            className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong disabled:bg-background-disabled disabled:text-content-muted h-14 w-full max-w-[480px] rounded-md px-5 text-base leading-6 font-bold disabled:cursor-not-allowed"
-          >
-            {participants.length}명으로 시작하기
-          </button>
+          {participants.length >= 2 ? (
+            <Link
+              to={battleLivePath(roomId)}
+              className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-14 w-full max-w-[480px] items-center justify-center rounded-md px-5 text-base leading-6 font-bold"
+            >
+              {participants.length}명으로 시작하기
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="bg-background-disabled text-content-muted h-14 w-full max-w-[480px] cursor-not-allowed rounded-md px-5 text-base leading-6 font-bold"
+            >
+              {participants.length}명으로 시작하기
+            </button>
+          )}
         </div>
       </div>
     </div>

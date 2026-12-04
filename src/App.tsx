@@ -4,6 +4,7 @@ import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
+import LiveBattlePage from '@/pages/battle/LiveBattlePage'
 import WaitingRoomPage from '@/pages/battle/WaitingRoomPage'
 import HomePage from '@/pages/home/HomePage'
 import FlashcardStudyPage from '@/pages/study/flashcards/FlashcardStudyPage'
@@ -20,6 +21,7 @@ export default function App() {
       <Route path={paths.login} element={<LoginPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
       <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
+      <Route path={paths.battleLive} element={<LiveBattlePage />} />
       <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
       <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route path={paths.typingStudy} element={<TypingStudyPage />} />

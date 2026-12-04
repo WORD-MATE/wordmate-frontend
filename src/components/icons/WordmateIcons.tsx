@@ -18,6 +18,7 @@ import check14 from '@/assets/icons/check-14.svg'
 import chevronRight18Alt2 from '@/assets/icons/chevron-right-18-alt-2.svg'
 import close14 from '@/assets/icons/close-14.svg'
 import copy16 from '@/assets/icons/copy-16.svg'
+import liveRanking18 from '@/assets/icons/live-ranking-18.svg'
 import participant32 from '@/assets/icons/participant-32.svg'
 import removeParticipant16 from '@/assets/icons/remove-participant-16.svg'
 import share16 from '@/assets/icons/share-16.svg'
@@ -242,4 +243,8 @@ export function ParticipantIcon() {
 
 export function RemoveParticipantIcon() {
   return <img src={removeParticipant16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function LiveRankingIcon() {
+  return <img src={liveRanking18} alt="" aria-hidden="true" width={18} height={18} />
 }

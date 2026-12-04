@@ -67,7 +67,10 @@ test('참가자를 내보내면 인원수와 버튼이 바뀐다', async () => {
   const user = userEvent.setup()
   renderPage()
 
-  expect(screen.getByRole('button', { name: '2명으로 시작하기' })).toBeEnabled()
+  expect(screen.getByRole('link', { name: '2명으로 시작하기' })).toHaveAttribute(
+    'href',
+    '/battle/rooms/K7Q2MX/live',
+  )
 
   await user.click(screen.getByRole('button', { name: '안율 내보내기' }))
 
