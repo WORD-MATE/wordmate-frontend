@@ -61,15 +61,68 @@ test('내 줄에는 신고 버튼이 없다', () => {
   expect(screen.getByRole('button', { name: '옥물결 신고' })).toBeInTheDocument()
 })
 
-test('신고를 누르면 신고함으로 바뀐다', async () => {
+test('신고를 누르면 신고 모달이 열린다', async () => {
   const user = userEvent.setup()
   renderPage()
 
   await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
 
+  expect(screen.getByRole('dialog', { name: '옥물결님을 신고할까요?' })).toBeInTheDocument()
+})
+
+test('모달에서 신고를 보내면 그 참가자만 신고함으로 바뀐다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
+  await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
+  await user.click(screen.getByRole('button', { name: '신고하기' }))
+
   const reported = screen.getByRole('button', { name: '옥물결 신고함' })
-  expect(reported).toBeDisabled()
-  expect(screen.getByRole('button', { name: '안율 신고' })).toBeEnabled()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(reported).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('button', { name: '안율 신고' })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+})
+
+test('신고를 보낸 뒤에도 포커스가 그 버튼에 남는다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
+  await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
+  await user.click(screen.getByRole('button', { name: '신고하기' }))
+
+  expect(screen.getByRole('button', { name: '옥물결 신고함' })).toHaveFocus()
+  expect(document.body).not.toHaveFocus()
+})
+
+test('이미 신고한 참가자는 다시 눌러도 모달이 열리지 않는다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
+  await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
+  await user.click(screen.getByRole('button', { name: '신고하기' }))
+  await user.click(screen.getByRole('button', { name: '옥물결 신고함' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('모달을 취소하면 신고 상태가 그대로다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
+  await user.click(screen.getByRole('button', { name: '취소' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '옥물결 신고' })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
 })
 
 test('틀린 단어와 오답노트 링크를 보여준다', () => {

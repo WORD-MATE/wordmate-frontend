@@ -6,6 +6,7 @@ import {
   RemoveParticipantAltIcon,
 } from '@/components/icons/WordmateIcons'
 import FinalRankingList from '@/pages/battle/FinalRankingList'
+import ReportDialog from '@/pages/battle/ReportDialog'
 import ResultPodium from '@/pages/battle/ResultPodium'
 import ResultScoreCard from '@/pages/battle/ResultScoreCard'
 import {
@@ -23,6 +24,7 @@ export default function BattleResultPage() {
   const myScore = readMyScore(state)
   const result = withMyScore(battleResult, myScore)
   const [reportedIds, setReportedIds] = useState<string[]>([])
+  const [reportTarget, setReportTarget] = useState<{ id: string; name: string } | null>(null)
 
   const ranked = rankResultPlayers(result.players)
   const me = ranked.find((player) => player.me)
@@ -68,11 +70,15 @@ export default function BattleResultPage() {
             전체 순위
           </h2>
 
+          <p aria-live="polite" className="sr-only">
+            {reportedIds.length > 0 && `${reportedIds.length}명 신고를 보냈어요.`}
+          </p>
+
           <div className="pt-2">
             <FinalRankingList
               players={ranked}
               reportedIds={reportedIds}
-              onReport={(player) => setReportedIds((prev) => [...prev, player.id])}
+              onReport={(player) => setReportTarget({ id: player.id, name: player.name })}
             />
           </div>
 
@@ -117,6 +123,17 @@ export default function BattleResultPage() {
           </ul>
         </section>
       </div>
+
+      {reportTarget && (
+        <ReportDialog
+          playerName={reportTarget.name}
+          onClose={() => setReportTarget(null)}
+          onSubmit={() => {
+            setReportedIds((prev) => [...prev, reportTarget.id])
+            setReportTarget(null)
+          }}
+        />
+      )}
     </div>
   )
 }
