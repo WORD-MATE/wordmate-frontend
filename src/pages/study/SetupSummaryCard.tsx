@@ -1,35 +1,15 @@
-import { useId } from 'react'
 import { Link } from 'react-router-dom'
+import SummaryCard, { type SummaryRow } from '@/components/cards/SummaryCard'
 
 type SetupSummaryCardProps = {
-  rows: { term: string; description: string }[]
+  rows: SummaryRow[]
   questionCount: number
   startTo?: string
 }
 
 export default function SetupSummaryCard({ rows, questionCount, startTo }: SetupSummaryCardProps) {
-  const titleId = useId()
-
   return (
-    <section
-      aria-labelledby={titleId}
-      className="bg-background-card flex flex-col gap-3 rounded-lg p-5"
-    >
-      <p id={titleId} className="text-content text-base leading-6 font-bold tracking-[-0.15px]">
-        이렇게 시작해요
-      </p>
-
-      <dl className="flex flex-col gap-2.5 pt-[19px] pb-[23px]">
-        {rows.map(({ term, description }) => (
-          <div key={term} className="flex items-start justify-between gap-3">
-            <dt className="text-content-muted text-sm leading-[21px] tracking-[-0.15px]">{term}</dt>
-            <dd className="text-content pl-10 text-sm leading-[21px] font-semibold tracking-[-0.15px]">
-              {description}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
+    <SummaryCard title="이렇게 시작해요" rows={rows}>
       {startTo ? (
         <Link
           to={startTo}
@@ -47,6 +27,6 @@ export default function SetupSummaryCard({ rows, questionCount, startTo }: Setup
           {questionCount}문항 시작하기
         </button>
       )}
-    </section>
+    </SummaryCard>
   )
 }
