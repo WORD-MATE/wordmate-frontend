@@ -1,6 +1,24 @@
 import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
+import achievement22 from '@/assets/icons/achievement-22.svg'
+import badgeBronze28 from '@/assets/icons/badge-bronze-28.svg'
+import badgeGold28 from '@/assets/icons/badge-gold-28.svg'
+import badgeSilver28 from '@/assets/icons/badge-silver-28.svg'
+import badgeTop1028 from '@/assets/icons/badge-top10-28.svg'
+import chevronRight18Alt4 from '@/assets/icons/chevron-right-18-alt-4.svg'
+import deleteAccount22 from '@/assets/icons/delete-account-22.svg'
+import devices22 from '@/assets/icons/devices-22.svg'
+import editProfile14 from '@/assets/icons/edit-profile-14.svg'
+import friends22 from '@/assets/icons/friends-22.svg'
 import history18 from '@/assets/icons/history-18.svg'
+import logout22 from '@/assets/icons/logout-22.svg'
+import notice22 from '@/assets/icons/notice-22.svg'
+import profileAvatar54 from '@/assets/icons/profile-avatar-54.svg'
+import rankingPublic22 from '@/assets/icons/ranking-public-22.svg'
+import support22 from '@/assets/icons/support-22.svg'
+import terms22 from '@/assets/icons/terms-22.svg'
+import themeMode22 from '@/assets/icons/theme-mode-22.svg'
+import xpHistory22 from '@/assets/icons/xp-history-22.svg'
 import previousMonth18 from '@/assets/icons/previous-month-18.svg'
 import logout18 from '@/assets/icons/logout-18.svg'
 import plus16 from '@/assets/icons/plus-16.svg'
@@ -352,4 +370,76 @@ export function ChevronRightAlt3Icon() {
 
 export function PreviousMonthIcon() {
   return <img src={previousMonth18} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function ProfileAvatarLargeIcon() {
+  return <img src={profileAvatar54} alt="" aria-hidden="true" width={54} height={54} />
+}
+
+export function EditProfileIcon() {
+  return <img src={editProfile14} alt="" aria-hidden="true" width={14} height={14} />
+}
+
+export function FriendsIcon() {
+  return <img src={friends22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function AchievementIcon() {
+  return <img src={achievement22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function XpHistoryIcon() {
+  return <img src={xpHistory22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function RankingPublicIcon() {
+  return <img src={rankingPublic22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function ThemeModeIcon() {
+  return <img src={themeMode22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function DevicesIcon() {
+  return <img src={devices22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function Logout22Icon() {
+  return <img src={logout22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function DeleteAccountIcon() {
+  return <img src={deleteAccount22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function NoticeIcon() {
+  return <img src={notice22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function SupportIcon() {
+  return <img src={support22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function TermsIcon() {
+  return <img src={terms22} alt="" aria-hidden="true" width={22} height={22} />
+}
+
+export function MenuChevronIcon() {
+  return <img src={chevronRight18Alt4} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function BadgeGoldIcon() {
+  return <img src={badgeGold28} alt="" aria-hidden="true" width={28} height={28} />
+}
+
+export function BadgeSilverIcon() {
+  return <img src={badgeSilver28} alt="" aria-hidden="true" width={28} height={28} />
+}
+
+export function BadgeBronzeIcon() {
+  return <img src={badgeBronze28} alt="" aria-hidden="true" width={28} height={28} />
+}
+
+export function BadgeTop10Icon() {
+  return <img src={badgeTop1028} alt="" aria-hidden="true" width={28} height={28} />
 }

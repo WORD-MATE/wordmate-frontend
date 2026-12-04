@@ -17,6 +17,7 @@ import MultipleChoiceStudyPage from '@/pages/study/multiple-choice/MultipleChoic
 import StudySettingsPage from '@/pages/study/StudySettingsPage'
 import TypingStudyPage from '@/pages/study/typing/TypingStudyPage'
 import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
+import MyPage from '@/pages/my-page/MyPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
@@ -46,6 +47,7 @@ export default function App() {
         <Route path={paths.todaySentence} element={<DailySentencePage />} />
         <Route path={paths.studyLog} element={<StudyLogPage />} />
         <Route path={paths.studyLogSession} element={<SessionDetailPage />} />
+        <Route path={paths.myPage} element={<MyPage />} />
         <Route path="*" />
       </Route>
     </Routes>

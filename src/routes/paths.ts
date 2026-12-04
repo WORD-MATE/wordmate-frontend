@@ -20,6 +20,14 @@ export const paths = {
   studyLog: '/study-log',
   studyLogSession: '/study-log/:sessionId',
   myPage: '/my-page',
+  badges: '/my-page/badges',
+  friends: '/my-page/friends',
+  achievements: '/my-page/achievements',
+  xpHistory: '/my-page/xp-history',
+  loginDevices: '/my-page/devices',
+  notices: '/my-page/notices',
+  support: '/my-page/support',
+  terms: '/my-page/terms',
 } as const
 
 export const wordPackDetailPath = (packId: string) => `/word-packs/${packId}`
