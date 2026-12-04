@@ -1,5 +1,8 @@
 import arrowRight16Alt3 from '@/assets/icons/arrow-right-16-alt-3.svg'
 import chevronRight18Alt3 from '@/assets/icons/chevron-right-18-alt-3.svg'
+import answer12 from '@/assets/icons/answer-12.svg'
+import arrowRight16Alt2 from '@/assets/icons/arrow-right-16-alt-2.svg'
+import chevronDown18 from '@/assets/icons/chevron-down-18.svg'
 import achievement22 from '@/assets/icons/achievement-22.svg'
 import { achievementIcons, type AchievementIconId } from '@/components/icons/achievementIcons'
 import { xpIcons, type XpIconId } from '@/components/icons/xpIcons'
@@ -462,4 +465,16 @@ export function AchievementBadgeIcon({ id }: { id: AchievementIconId }) {
 
 export function XpCategoryIcon({ id }: { id: XpIconId }) {
   return <img src={xpIcons[id]} alt="" aria-hidden="true" width={24} height={24} />
+}
+
+export function AnswerIcon() {
+  return <img src={answer12} alt="" aria-hidden="true" width={12} height={18} />
+}
+
+export function ArrowRightAlt2Icon() {
+  return <img src={arrowRight16Alt2} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ChevronDown18Icon() {
+  return <img src={chevronDown18} alt="" aria-hidden="true" width={18} height={18} />
 }
