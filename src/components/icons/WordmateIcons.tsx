@@ -17,6 +17,10 @@ import avatar19 from '@/assets/icons/avatar-19.svg'
 import check14 from '@/assets/icons/check-14.svg'
 import chevronRight18Alt2 from '@/assets/icons/chevron-right-18-alt-2.svg'
 import close14 from '@/assets/icons/close-14.svg'
+import copy16 from '@/assets/icons/copy-16.svg'
+import participant32 from '@/assets/icons/participant-32.svg'
+import removeParticipant16 from '@/assets/icons/remove-participant-16.svg'
+import share16 from '@/assets/icons/share-16.svg'
 import close22 from '@/assets/icons/close-22.svg'
 import createRoom22 from '@/assets/icons/create-room-22.svg'
 import joinCode22 from '@/assets/icons/join-code-22.svg'
@@ -222,4 +226,20 @@ export function ChevronRightAlt2Icon() {
 
 export function PracticeIcon() {
   return <img src={multipleChoice24} alt="" aria-hidden="true" width={24} height={24} />
+}
+
+export function CopyIcon() {
+  return <img src={copy16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ShareIcon() {
+  return <img src={share16} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ParticipantIcon() {
+  return <img src={participant32} alt="" aria-hidden="true" width={32} height={32} />
+}
+
+export function RemoveParticipantIcon() {
+  return <img src={removeParticipant16} alt="" aria-hidden="true" width={16} height={16} />
 }

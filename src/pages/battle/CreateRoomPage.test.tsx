@@ -87,7 +87,10 @@ test('인원 슬라이더를 움직이면 인원이 바뀐다', () => {
 test('방 만들기 버튼과 안내를 보여준다', () => {
   renderPage()
 
-  expect(screen.getByRole('button', { name: '방 만들기' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '방 만들기' })).toHaveAttribute(
+    'href',
+    '/battle/rooms/K7Q2MX',
+  )
   expect(
     screen.getByText('만들면 초대 코드가 생겨요. 친구에게 코드를 알려 주세요.'),
   ).toBeInTheDocument()
