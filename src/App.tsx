@@ -5,6 +5,7 @@ import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
+import RankingPage from '@/pages/ranking/RankingPage'
 import LiveBattlePage from '@/pages/battle/LiveBattlePage'
 import WaitingRoomPage from '@/pages/battle/WaitingRoomPage'
 import HomePage from '@/pages/home/HomePage'
@@ -34,6 +35,7 @@ export default function App() {
         <Route path={paths.studySettings} element={<StudySettingsPage />} />
         <Route path={paths.battle} element={<BattlePage />} />
         <Route path={paths.battleCreateRoom} element={<CreateRoomPage />} />
+        <Route path={paths.ranking} element={<RankingPage />} />
         <Route path="*" />
       </Route>
     </Routes>
