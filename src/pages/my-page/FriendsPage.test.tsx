@@ -93,6 +93,24 @@ test('친구 찾기 입력에 글자를 적을 수 있다', async () => {
   expect(input).toHaveValue('2201')
 })
 
+test('프로필이 있는 친구만 프로필로 연결한다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  expect(screen.getByRole('link', { name: /조성목/ })).toHaveAttribute(
+    'href',
+    '/my-page/friends/f-1',
+  )
+
+  await user.click(screen.getByRole('radio', { name: '받은 요청 2' }))
+  await user.click(screen.getAllByRole('button', { name: '수락' })[0])
+  await user.click(screen.getByRole('radio', { name: '친구 6' }))
+
+  const list = screen.getByRole('list', { name: '친구 목록' })
+  expect(within(list).getByText('한지우')).toBeInTheDocument()
+  expect(within(list).queryByRole('link', { name: /한지우/ })).not.toBeInTheDocument()
+})
+
 test('친구 버튼은 누구를 차단하는지 이름으로 알려준다', () => {
   renderPage()
 

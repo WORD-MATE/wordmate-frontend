@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { AvatarMediumIcon, Check16Icon, SearchIcon } from '@/components/icons/WordmateIcons'
 import PageTitle from '@/components/layout/PageTitle'
@@ -14,24 +15,27 @@ import {
   type FriendTab,
   type Person,
 } from '@/pages/my-page/friendsData'
-import { paths } from '@/routes/paths'
+import { findFriendProfile } from '@/pages/my-page/friendProfileData'
+import { friendProfilePath, paths } from '@/routes/paths'
 
 function PersonRow({
   name,
   subtitle,
+  to,
   children,
 }: {
   name: string
   subtitle: string
+  to?: string
   children: ReactNode
 }) {
-  return (
-    <li className="border-border-default flex items-center gap-3 border-b py-3.5 last:border-b-0">
+  const body = (
+    <>
       <span className="bg-background-icon flex size-11 shrink-0 items-center justify-center rounded-md">
         <AvatarMediumIcon />
       </span>
 
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="text-content truncate text-[15px] leading-[22.5px] font-bold tracking-[-0.15px]">
           {name}
         </span>
@@ -39,6 +43,18 @@ function PersonRow({
           {subtitle}
         </span>
       </span>
+    </>
+  )
+
+  return (
+    <li className="border-border-default flex items-center gap-3 border-b py-3.5 last:border-b-0">
+      {to ? (
+        <Link to={to} className="flex min-w-0 flex-1 items-center gap-3">
+          {body}
+        </Link>
+      ) : (
+        <span className="flex min-w-0 flex-1 items-center gap-3">{body}</span>
+      )}
 
       <span className="flex shrink-0 items-center gap-1.5">{children}</span>
     </li>
@@ -118,7 +134,12 @@ export default function FriendsPage() {
             ) : (
               <ul aria-label="친구 목록" className="bg-background-card rounded-lg px-4 py-1">
                 {friends.map((friend) => (
-                  <PersonRow key={friend.id} name={friend.name} subtitle={friendSubtitle(friend)}>
+                  <PersonRow
+                    key={friend.id}
+                    name={friend.name}
+                    subtitle={friendSubtitle(friend)}
+                    to={findFriendProfile(friend.id) ? friendProfilePath(friend.id) : undefined}
+                  >
                     <button
                       type="button"
                       onClick={() => setBlockTarget(friend)}

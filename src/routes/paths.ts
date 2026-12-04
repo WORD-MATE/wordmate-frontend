@@ -22,6 +22,7 @@ export const paths = {
   myPage: '/my-page',
   badges: '/my-page/badges',
   friends: '/my-page/friends',
+  friendProfile: '/my-page/friends/:friendId',
   achievements: '/my-page/achievements',
   xpHistory: '/my-page/xp-history',
   loginDevices: '/my-page/devices',
@@ -51,3 +52,5 @@ export const battleResultPath = (roomId: string) => `/battle/rooms/${roomId}/res
 export const studyLogSessionPath = (sessionId: string) => `/study-log/${sessionId}`
 
 export const noticeDetailPath = (noticeId: string) => `/my-page/notices/${noticeId}`
+
+export const friendProfilePath = (friendId: string) => `/my-page/friends/${friendId}`
