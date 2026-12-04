@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import AnswerChoices from '@/pages/study/multiple-choice/AnswerChoices'
 import { buildQuestions } from '@/pages/study/multiple-choice/multipleChoiceQuiz'
 import { buildSessionWords } from '@/pages/study/studySession'
@@ -12,10 +12,12 @@ import {
   myRank,
   reactions,
 } from '@/pages/battle/liveBattleData'
+import { waitingRoom } from '@/pages/battle/waitingRoomData'
 import { words } from '@/pages/word-packs/wordPackDetailData'
-import { paths } from '@/routes/paths'
+import { battleResultPath } from '@/routes/paths'
 
 export default function LiveBattlePage() {
+  const { roomId = waitingRoom.code } = useParams()
   const questions = useMemo(
     () =>
       buildQuestions(
@@ -31,6 +33,7 @@ export default function LiveBattlePage() {
   const [seconds, setSeconds] = useState(BATTLE_SECONDS_PER_QUESTION)
   const [players, setPlayers] = useState(initialPlayers)
   const [sentReaction, setSentReaction] = useState<string | null>(null)
+  const [correctCount, setCorrectCount] = useState(0)
 
   const current = questions[index]
   const finished = index >= questions.length || !current
@@ -52,12 +55,13 @@ export default function LiveBattlePage() {
     if (finished || seconds > 0) return
     const timer = window.setTimeout(goNext, 600)
     return () => window.clearTimeout(timer)
-  }, [finished, goNext, seconds])
+  }, [finished, goNext, index, seconds])
 
   const pick = (choice: string) => {
     if (picked !== null || !current) return
     setPicked(choice)
     if (choice === current.answer) {
+      setCorrectCount((prev) => prev + 1)
       setPlayers((prev) =>
         prev.map((player) =>
           player.me ? { ...player, score: player.score + BATTLE_POINTS_PER_CORRECT } : player,
@@ -69,22 +73,11 @@ export default function LiveBattlePage() {
 
   if (finished) {
     return (
-      <div className="bg-background min-h-dvh">
-        <section className="mx-auto flex w-full max-w-[1080px] flex-col items-center gap-3 px-5 py-20 text-center">
-          <h1 className="text-content text-[28px] leading-[42px] font-extrabold tracking-[-0.84px]">
-            대결이 끝났어요
-          </h1>
-          <p className="text-content-secondary text-sm">
-            {me?.score ?? 0}점으로 {myRank(players)}위예요
-          </p>
-          <Link
-            to={paths.battle}
-            className="bg-brand text-content-on-accent hover:bg-brand-strong mt-4 flex h-12 items-center justify-center rounded-md px-6 text-[15px] font-bold"
-          >
-            대결로 돌아가기
-          </Link>
-        </section>
-      </div>
+      <Navigate
+        to={battleResultPath(roomId)}
+        replace
+        state={{ score: me?.score ?? 0, correct: correctCount }}
+      />
     )
   }
 

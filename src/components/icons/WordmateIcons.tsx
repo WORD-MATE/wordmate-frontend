@@ -19,7 +19,9 @@ import chevronRight18Alt2 from '@/assets/icons/chevron-right-18-alt-2.svg'
 import close14 from '@/assets/icons/close-14.svg'
 import copy16 from '@/assets/icons/copy-16.svg'
 import liveRanking18 from '@/assets/icons/live-ranking-18.svg'
+import participant20 from '@/assets/icons/participant-20.svg'
 import participant32 from '@/assets/icons/participant-32.svg'
+import removeParticipant16Alt from '@/assets/icons/remove-participant-16-alt.svg'
 import removeParticipant16 from '@/assets/icons/remove-participant-16.svg'
 import share16 from '@/assets/icons/share-16.svg'
 import close22 from '@/assets/icons/close-22.svg'
@@ -31,6 +33,7 @@ import flashcards24 from '@/assets/icons/flashcards-24.svg'
 import keyboard24 from '@/assets/icons/keyboard-24.svg'
 import multipleChoice24 from '@/assets/icons/multiple-choice-24.svg'
 import chevronDown16 from '@/assets/icons/chevron-down-16.svg'
+import chevronRight16 from '@/assets/icons/chevron-right-16.svg'
 import chevronRight18Alt from '@/assets/icons/chevron-right-18-alt.svg'
 import chevronRight18 from '@/assets/icons/chevron-right-18.svg'
 import chevronRight20 from '@/assets/icons/chevron-right-20.svg'
@@ -44,6 +47,7 @@ import wrongNotes24 from '@/assets/icons/wrong-notes-24.svg'
 import streakFire from '@/assets/streak-fire.png'
 import trophy22 from '@/assets/icons/trophy-22.svg'
 import vocabularyBook22 from '@/assets/icons/vocabulary-book-22.svg'
+import winner40 from '@/assets/icons/winner-40.svg'
 import volume18 from '@/assets/icons/volume-18.svg'
 
 function BoxedIcon({ src, size }: { src: string; size: number }) {
@@ -247,4 +251,20 @@ export function RemoveParticipantIcon() {
 
 export function LiveRankingIcon() {
   return <img src={liveRanking18} alt="" aria-hidden="true" width={18} height={18} />
+}
+
+export function ParticipantSmallIcon() {
+  return <img src={participant20} alt="" aria-hidden="true" width={20} height={20} />
+}
+
+export function WinnerIcon() {
+  return <img src={winner40} alt="" aria-hidden="true" width={40} height={40} />
+}
+
+export function RemoveParticipantAltIcon() {
+  return <img src={removeParticipant16Alt} alt="" aria-hidden="true" width={16} height={16} />
+}
+
+export function ChevronRight16Icon() {
+  return <img src={chevronRight16} alt="" aria-hidden="true" width={16} height={16} />
 }

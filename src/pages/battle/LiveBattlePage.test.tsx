@@ -1,12 +1,22 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import LiveBattlePage from '@/pages/battle/LiveBattlePage'
+import { paths } from '@/routes/paths'
+
+function ResultStub() {
+  const { state } = useLocation()
+  const { score, correct } = (state ?? {}) as { score?: number; correct?: number }
+  return <p>{`결과 화면 ${score}점 ${correct}개`}</p>
+}
 
 const renderPage = () =>
   render(
-    <MemoryRouter>
-      <LiveBattlePage />
+    <MemoryRouter initialEntries={['/battle/rooms/K7Q2MX/live']}>
+      <Routes>
+        <Route path={paths.battleLive} element={<LiveBattlePage />} />
+        <Route path={paths.battleResult} element={<ResultStub />} />
+      </Routes>
     </MemoryRouter>,
   )
 
@@ -97,7 +107,7 @@ test('리액션을 누르면 눌린 상태로 표시한다', async () => {
   expect(fire).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('마지막 문항까지 끝나면 결과 안내를 보여준다', () => {
+test('마지막 문항까지 끝나면 결과 화면으로 넘어간다', () => {
   vi.useFakeTimers()
   renderPage()
 
@@ -106,6 +116,26 @@ test('마지막 문항까지 끝나면 결과 안내를 보여준다', () => {
     tick(1)
   }
 
-  expect(screen.getByRole('heading', { name: '대결이 끝났어요' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '대결로 돌아가기' })).toBeInTheDocument()
+  expect(screen.getByText('결과 화면 0점 0개')).toBeInTheDocument()
+})
+
+test('맞힌 문항 수와 점수를 결과 화면으로 넘긴다', () => {
+  vi.useFakeTimers()
+  renderPage()
+
+  const answer = screen
+    .getAllByRole('button', { name: /^\d/ })
+    .find((button) => button.textContent?.includes('abandon'))
+  if (!answer) throw new Error('정답 보기를 찾지 못했습니다')
+
+  act(() => {
+    fireEvent.click(answer)
+  })
+
+  for (let i = 0; i < 10; i += 1) {
+    tick(10)
+    tick(1)
+  }
+
+  expect(screen.getByText('결과 화면 100점 1개')).toBeInTheDocument()
 })
