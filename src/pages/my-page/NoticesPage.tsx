@@ -1,13 +1,34 @@
 import { Link } from 'react-router-dom'
 import { ChevronRightIcon } from '@/components/icons/WordmateIcons'
 import PageTitle from '@/components/layout/PageTitle'
-import { notices } from '@/pages/my-page/noticesData'
+import { getNotices } from '@/api/support'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { toNoticeListItem } from '@/pages/my-page/noticesData'
 import { noticeDetailPath, paths } from '@/routes/paths'
 
 export default function NoticesPage() {
+  const query = useApiQuery('notices', () => getNotices({ size: 50 }))
+  const notices = (query.data?.items ?? []).map(toNoticeListItem)
+
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col">
       <PageTitle title="공지사항" backTo={paths.myPage} backLabel="마이페이지로 돌아가기" />
+
+      {query.loading && (
+        <p className="text-content-muted text-sm leading-[21px]">공지를 불러오고 있어요</p>
+      )}
+
+      {query.error && (
+        <p role="status" className="text-content-muted text-sm leading-[21px]">
+          공지를 불러오지 못했어요
+        </p>
+      )}
+
+      {!query.loading && !query.error && notices.length === 0 && (
+        <p className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
+          등록된 공지가 없어요.
+        </p>
+      )}
 
       <ul aria-label="공지 목록" className="bg-background-card flex flex-col rounded-lg px-5 py-1">
         {notices.map((notice) => (
