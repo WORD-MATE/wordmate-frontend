@@ -1,6 +1,7 @@
 export const paths = {
   login: '/login',
   signUpTerms: '/sign-up/terms',
+  authCallback: '/auth/callback',
   home: '/',
   wordPacks: '/word-packs',
   wordPackDetail: '/word-packs/:packId',

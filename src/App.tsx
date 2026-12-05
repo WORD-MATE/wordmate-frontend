@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
+import AuthCallbackPage from '@/pages/auth/AuthCallbackPage'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
@@ -37,6 +38,7 @@ export default function App() {
   return (
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
+      <Route path={paths.authCallback} element={<AuthCallbackPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
       <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
       <Route path={paths.battleLive} element={<LiveBattlePage />} />

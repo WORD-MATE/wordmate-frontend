@@ -46,7 +46,12 @@ export const getMornings = (params?: CursorParams) =>
 export const completeMorningQuiz = (
   date: string,
   body: { answers: { index: number; answer: string }[] },
-) => request<{ correctCount: number }>({ method: 'POST', url: `/morning/${date}/quiz/complete`, data: body })
+) =>
+  request<{ correctCount: number }>({
+    method: 'POST',
+    url: `/morning/${date}/quiz/complete`,
+    data: body,
+  })
 
 export const saveMorningWords = (date: string) =>
   request<{ packId: string; savedCount: number }>({

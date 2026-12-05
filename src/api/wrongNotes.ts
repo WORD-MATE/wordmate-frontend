@@ -2,10 +2,7 @@ import { request } from '@/lib/api'
 import type { CursorPage, CursorParams, MemoryStatus } from '@/api/types'
 
 export type WrongNoteQuestionType =
-  | 'EN_TO_KO_CHOICE'
-  | 'KO_TO_EN_CHOICE'
-  | 'EN_TO_KO_TYPING'
-  | 'KO_TO_EN_TYPING'
+  'EN_TO_KO_CHOICE' | 'KO_TO_EN_CHOICE' | 'EN_TO_KO_TYPING' | 'KO_TO_EN_TYPING'
 
 export type WrongNoteSource = 'STUDY' | 'BATTLE' | 'MORNING'
 

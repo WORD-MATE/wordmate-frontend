@@ -12,11 +12,7 @@ export type XpSource =
   | 'ADMIN_ADJUST'
 
 export type XpBlockedReason =
-  | 'DAILY_CAP'
-  | 'REPEAT_LIMIT'
-  | 'FORFEIT'
-  | 'TOO_FAST'
-  | 'NOT_COMPLETED'
+  'DAILY_CAP' | 'REPEAT_LIMIT' | 'FORFEIT' | 'TOO_FAST' | 'NOT_COMPLETED'
 
 export type XpLog = {
   xpLogId: string

@@ -11,4 +11,8 @@ export type Policy = {
 }
 
 export const getPolicy = (type: PolicyType, version?: string) =>
-  request<Policy>({ method: 'GET', url: `/policies/${type}`, params: version ? { version } : undefined })
+  request<Policy>({
+    method: 'GET',
+    url: `/policies/${type}`,
+    params: version ? { version } : undefined,
+  })

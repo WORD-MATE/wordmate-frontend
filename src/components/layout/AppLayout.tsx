@@ -1,4 +1,10 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { logout } from '@/api/auth'
+import { getNotifications, readAllNotifications, readNotification } from '@/api/notifications'
+import { getMe } from '@/api/users'
+import { getWrongNotes } from '@/api/wrongNotes'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import {
   BattleNavIcon,
   HomeNavIcon,
@@ -17,31 +23,50 @@ const bottomNavItems = [
   { to: paths.myPage, label: '마이', Icon: MyPageNavIcon },
 ]
 
-const sampleUser = {
-  name: '한국',
-  caption: '2학년 2반 · Lv.12 실버',
-}
-
-const sampleNotifications = [
-  {
-    id: '1',
-    title: '대결 초대',
-    body: '양지우님이 대결방에 초대했어요. 코드 K7Q2MX',
-    time: '55분 전',
-    read: false,
-  },
-]
+const userCaptionOf = (grade: number | null, classNo: number | null, level: number, tier: string) =>
+  [grade !== null && classNo !== null ? `${grade}학년 ${classNo}반` : null, `Lv.${level} ${tier}`]
+    .filter(Boolean)
+    .join(' · ')
 
 export default function AppLayout() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  const me = useApiQuery('me', getMe)
+  const notifications = useApiQuery('notifications', () => getNotifications({ size: 20 }))
+  const wrongNotes = useApiQuery('wrong-notes/active', () =>
+    getWrongNotes({ status: 'ACTIVE', size: 100 }),
+  )
+
+  const readAll = useApiMutation(readAllNotifications)
+  const readOne = useApiMutation(readNotification)
+  const signOut = useApiMutation(logout)
+
+  const items = notifications.data?.items ?? []
 
   return (
     <div className="bg-background min-h-dvh">
       <Header
-        userName={sampleUser.name}
-        userCaption={sampleUser.caption}
-        notifications={sampleNotifications}
-        wrongNoteCount={7}
+        userName={me.data?.name ?? ''}
+        userCaption={
+          me.data
+            ? userCaptionOf(me.data.grade, me.data.classNo, me.data.level.level, me.data.level.tier)
+            : ''
+        }
+        notifications={items}
+        wrongNoteCount={wrongNotes.data?.items.length ?? 0}
+        onReadAll={async () => {
+          await readAll.run()
+          notifications.reload()
+        }}
+        onReadNotification={async (notificationId) => {
+          await readOne.run(notificationId)
+          notifications.reload()
+        }}
+        onLogout={async () => {
+          await signOut.run()
+          navigate(paths.login, { replace: true })
+        }}
       />
       <main className="desktop:px-10 desktop:pb-16 mx-auto w-full max-w-[1240px] px-5 pt-4 pb-[92px] sm:px-6 sm:pt-8">
         <div key={pathname} className="animate-page-enter">
