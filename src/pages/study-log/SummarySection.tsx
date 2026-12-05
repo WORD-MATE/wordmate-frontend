@@ -1,5 +1,7 @@
+import type { StatsSummary } from '@/api/stats'
+import type { StatsPeriod } from '@/api/types'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
-import { periodOptions, summaryByPeriod, type StudyPeriod } from '@/pages/study-log/studyLogData'
+import { periodOptions } from '@/pages/study-log/studyLogData'
 
 function Metric({ term, value, unit }: { term: string; value: string; unit: string }) {
   return (
@@ -17,13 +19,14 @@ function Metric({ term, value, unit }: { term: string; value: string; unit: stri
   )
 }
 
-type Props = {
-  period: StudyPeriod
-  onChange: (period: StudyPeriod) => void
+type SummarySectionProps = {
+  period: StatsPeriod
+  summary: StatsSummary | null
+  onChange: (period: StatsPeriod) => void
 }
 
-export default function SummarySection({ period, onChange }: Props) {
-  const summary = summaryByPeriod[period]
+export default function SummarySection({ period, summary, onChange }: SummarySectionProps) {
+  const dash = '-'
 
   return (
     <section
@@ -41,9 +44,21 @@ export default function SummarySection({ period, onChange }: Props) {
       </div>
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <Metric term="학습한 단어" value={summary.words.toLocaleString()} unit="개" />
-        <Metric term="푼 문제" value={summary.answers.toLocaleString()} unit="문제" />
-        <Metric term="정답률" value={summary.accuracy.toFixed(1)} unit="%" />
+        <Metric
+          term="학습한 단어"
+          value={summary === null ? dash : summary.studiedWordCount.toLocaleString()}
+          unit="개"
+        />
+        <Metric
+          term="푼 문제"
+          value={summary === null ? dash : summary.solvedCount.toLocaleString()}
+          unit="문제"
+        />
+        <Metric
+          term="정답률"
+          value={summary === null || summary.accuracy === null ? dash : summary.accuracy.toFixed(1)}
+          unit="%"
+        />
       </dl>
     </section>
   )

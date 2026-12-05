@@ -24,8 +24,8 @@ export type RecordItem = {
 }
 
 export type RecordDetail = RecordSummary & {
-  knownCount: number
-  unknownCount: number
+  knownCount: number | null
+  unknownCount: number | null
   items: RecordItem[]
 }
 
