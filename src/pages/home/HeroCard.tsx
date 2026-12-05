@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { ChevronRightAltIcon, StreakFire } from '@/components/icons/WordmateIcons'
+import { paths } from '@/routes/paths'
 
 const wordCards = [
   { word: 'repeat', rotation: '-rotate-9', tone: 'border-white/60 bg-white/35', left: 70, top: 0 },
@@ -38,19 +40,19 @@ export default function HeroCard() {
         </h1>
 
         <div className="flex gap-2 pt-[22px]">
-          <button
-            type="button"
+          <Link
+            to={paths.wordPacks}
             className="desktop:flex-none desktop:px-5 flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#0b0c0e] px-3 text-[15px] leading-[22.5px] font-bold tracking-[-0.15px] text-white"
           >
             학습하기
             <ChevronRightAltIcon />
-          </button>
-          <button
-            type="button"
+          </Link>
+          <Link
+            to={paths.battle}
             className="desktop:flex-none desktop:px-5 flex h-12 flex-1 items-center justify-center rounded-md bg-white/50 px-3 text-[15px] leading-[22.5px] font-bold tracking-[-0.15px] text-[#0b0c0e]"
           >
             대결하기
-          </button>
+          </Link>
         </div>
       </div>
 

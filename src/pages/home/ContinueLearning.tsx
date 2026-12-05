@@ -1,6 +1,6 @@
 import { ArrowRightAltIcon, ChevronRight20Icon } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
-import { paths } from '@/routes/paths'
+import { multipleChoiceStudyPath, paths } from '@/routes/paths'
 
 export default function ContinueLearning() {
   return (
@@ -18,8 +18,8 @@ export default function ContinueLearning() {
       </div>
 
       <div className="pt-3.5">
-        <button
-          type="button"
+        <Link
+          to={multipleChoiceStudyPath('suneung-12')}
           className="bg-background-card flex w-full flex-col gap-4 rounded-lg p-5 text-left"
         >
           <span className="flex w-full items-center gap-3">
@@ -42,7 +42,7 @@ export default function ContinueLearning() {
               14<span className="text-content-muted font-normal"> / 24</span>
             </span>
           </span>
-        </button>
+        </Link>
       </div>
     </section>
   )
