@@ -1,5 +1,5 @@
 import { request } from '@/lib/api'
-import type { CursorPage, CursorParams } from '@/api/types'
+import type { CursorPage, CursorParams, XpResult } from '@/api/types'
 
 export type MorningKeyword = {
   index: number
@@ -9,11 +9,13 @@ export type MorningKeyword = {
   highlight: { start: number; end: number } | null
 }
 
+export type MorningQuizType = 'FILL_BLANK' | 'MEANING' | 'QUESTION'
+
 export type MorningQuiz = {
   index: number
-  type: 'FILL_BLANK' | 'MEANING' | 'QUESTION'
+  type: MorningQuizType
   question: string
-  choices: string[]
+  choices: string[] | null
   answers: string[]
   explanation: string | null
 }
@@ -35,6 +37,21 @@ export type MorningListItem = {
   completed: boolean
 }
 
+export type MorningQuizResult = {
+  correctCount: number
+  total: number
+  results: { index: number; correct: boolean }[]
+  xp: XpResult
+  alreadyCompletedToday: boolean
+  streak: { current: number; increased: boolean } | null
+}
+
+export type SaveMorningWordsResult = {
+  packId: string
+  saved: number
+  skipped: number
+}
+
 export const getTodayMorning = () => request<Morning>({ method: 'GET', url: '/morning/today' })
 
 export const getMorningByDate = (date: string) =>
@@ -43,18 +60,19 @@ export const getMorningByDate = (date: string) =>
 export const getMornings = (params?: CursorParams) =>
   request<CursorPage<MorningListItem>>({ method: 'GET', url: '/morning', params })
 
-export const completeMorningQuiz = (
-  date: string,
-  body: { answers: { index: number; answer: string }[] },
-) =>
-  request<{ correctCount: number }>({
+export const completeMorningQuiz = (date: string, answers: { index: number; answer: string }[]) =>
+  request<MorningQuizResult>({
     method: 'POST',
     url: `/morning/${date}/quiz/complete`,
-    data: body,
+    data: { answers },
   })
 
-export const saveMorningWords = (date: string) =>
-  request<{ packId: string; savedCount: number }>({
+export const saveMorningWords = (
+  date: string,
+  body: { keywordIndexes?: number[]; packId?: string; newPackName?: string } = {},
+) =>
+  request<SaveMorningWordsResult>({
     method: 'POST',
     url: `/morning/${date}/save-words`,
+    data: body,
   })

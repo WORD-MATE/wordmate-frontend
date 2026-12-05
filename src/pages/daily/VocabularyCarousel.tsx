@@ -1,29 +1,35 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { MorningKeyword } from '@/api/morning'
 import {
   ArrowRightAltIcon,
   ChevronLeft16Icon,
-  Star20Icon,
-  StarFilledIcon,
   Volume20Icon,
 } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
-import { dailyWords } from '@/pages/daily/dailySentenceData'
+import { keywordMeaning } from '@/pages/daily/dailySentenceData'
 import { paths } from '@/routes/paths'
 
-export default function VocabularyCarousel() {
+export default function VocabularyCarousel({ keywords }: { keywords: MorningKeyword[] }) {
   const { speak, canSpeak, unavailableTitle } = useSpeakEnglish()
   const [index, setIndex] = useState(0)
-  const [favorites, setFavorites] = useState<string[]>([])
 
-  const word = dailyWords[index]
-  const last = index === dailyWords.length - 1
-  const favorite = favorites.includes(word.id)
+  const word = keywords[Math.min(index, keywords.length - 1)]
 
-  const toggleFavorite = () =>
-    setFavorites((prev) =>
-      prev.includes(word.id) ? prev.filter((id) => id !== word.id) : [...prev, word.id],
+  if (!word) {
+    return (
+      <section aria-label="핵심 어휘" className="flex flex-col">
+        <h2 className="text-content text-lg leading-[27px] font-bold tracking-[-0.36px]">
+          핵심 어휘
+        </h2>
+        <p role="status" className="text-content-muted pt-3 text-sm">
+          오늘은 핵심 어휘가 없어요
+        </p>
+      </section>
     )
+  }
+
+  const last = index === keywords.length - 1
 
   return (
     <section aria-label="핵심 어휘" className="flex flex-col">
@@ -31,7 +37,7 @@ export default function VocabularyCarousel() {
         핵심 어휘
       </h2>
       <p className="text-content-secondary pt-0.5 text-[13px] leading-[19.5px] tracking-[-0.15px]">
-        {index + 1} / {dailyWords.length}
+        {index + 1} / {keywords.length}
       </p>
 
       <div className="bg-background-card mt-3.5 flex min-h-50 flex-col gap-1 rounded-lg px-6 pt-5 pb-6">
@@ -40,38 +46,29 @@ export default function VocabularyCarousel() {
             {String(index + 1).padStart(2, '0')}
           </span>
 
-          <span className="flex items-center">
-            <button
-              type="button"
-              onClick={() => speak(word.word)}
-              disabled={!canSpeak}
-              title={unavailableTitle}
-              aria-label={`${word.word} 발음 듣기`}
-              className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Volume20Icon />
-            </button>
-            <button
-              type="button"
-              onClick={toggleFavorite}
-              aria-pressed={favorite}
-              aria-label={`${word.word} 즐겨찾기`}
-              className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md"
-            >
-              {favorite ? <StarFilledIcon /> : <Star20Icon />}
-            </button>
-          </span>
+          <button
+            type="button"
+            onClick={() => speak(word.english)}
+            disabled={!canSpeak}
+            title={unavailableTitle}
+            aria-label={`${word.english} 발음 듣기`}
+            className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Volume20Icon />
+          </button>
         </div>
 
         <p className="text-content text-[36px] leading-[41.4px] font-extrabold tracking-[-1.08px]">
-          {word.word}
+          {word.english}
         </p>
         <p className="text-content-secondary text-lg leading-[27px] font-bold tracking-[-0.15px]">
-          {word.meaning}
+          {keywordMeaning(word)}
         </p>
-        <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
-          {word.example}
-        </p>
+        {word.example !== null && (
+          <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
+            {word.example}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center justify-between pt-3">
@@ -86,9 +83,9 @@ export default function VocabularyCarousel() {
         </button>
 
         <span className="flex items-center gap-1.5" aria-hidden="true">
-          {dailyWords.map((item, dot) => (
+          {keywords.map((item, dot) => (
             <span
-              key={item.id}
+              key={item.index}
               className={`h-1.5 rounded-[3px] transition-[width,background-color] duration-200 motion-reduce:transition-none ${
                 dot === index ? 'bg-brand w-[18px]' : 'bg-background-disabled w-1.5'
               }`}
@@ -107,7 +104,7 @@ export default function VocabularyCarousel() {
         ) : (
           <button
             type="button"
-            onClick={() => setIndex((prev) => Math.min(dailyWords.length - 1, prev + 1))}
+            onClick={() => setIndex((prev) => Math.min(keywords.length - 1, prev + 1))}
             className="bg-background-subtle text-content hover:bg-background-disabled flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
           >
             다음

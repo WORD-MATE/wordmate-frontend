@@ -3,6 +3,7 @@ import { asApiError, type ApiError } from '@/lib/apiError'
 
 export type ApiMutationResult<TArgs extends unknown[], TResult> = {
   run: (...args: TArgs) => Promise<TResult | null>
+  data: TResult | null
   pending: boolean
   error: ApiError | null
   reset: () => void
@@ -18,6 +19,7 @@ export function useApiMutation<TArgs extends unknown[], TResult>(
   })
 
   const [pending, setPending] = useState(false)
+  const [data, setData] = useState<TResult | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
 
   const run = useCallback(async (...args: TArgs) => {
@@ -25,7 +27,9 @@ export function useApiMutation<TArgs extends unknown[], TResult>(
     setError(null)
 
     try {
-      return await mutateRef.current(...args)
+      const result = await mutateRef.current(...args)
+      setData(result)
+      return result
     } catch (caught: unknown) {
       setError(asApiError(caught))
       return null
@@ -34,7 +38,10 @@ export function useApiMutation<TArgs extends unknown[], TResult>(
     }
   }, [])
 
-  const reset = useCallback(() => setError(null), [])
+  const reset = useCallback(() => {
+    setError(null)
+    setData(null)
+  }, [])
 
-  return { run, pending, error, reset }
+  return { run, data, pending, error, reset }
 }

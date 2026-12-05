@@ -1,35 +1,59 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { completeMorningQuiz, getTodayMorning } from '@/api/morning'
 import DailyQuizPage from '@/pages/daily/DailyQuizPage'
+import { morningFixture } from '@/pages/daily/dailyTestFixtures'
 
-const renderPage = () =>
+vi.mock('@/api/morning', () => ({
+  getTodayMorning: vi.fn(),
+  completeMorningQuiz: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(getTodayMorning).mockResolvedValue(morningFixture)
+  vi.mocked(completeMorningQuiz).mockResolvedValue({
+    correctCount: 3,
+    total: 3,
+    results: [
+      { index: 0, correct: true },
+      { index: 1, correct: true },
+      { index: 2, correct: true },
+    ],
+    xp: { earned: 10, blockedReason: null, todayTotal: 10 },
+    alreadyCompletedToday: false,
+    streak: { current: 7, increased: true },
+  })
+})
+
+const renderPage = async () => {
   render(
     <MemoryRouter>
       <DailyQuizPage />
     </MemoryRouter>,
   )
+  await screen.findByText('빈칸 채우기')
+}
 
-const answer = (label: string) => screen.getByRole('button', { name: new RegExp(label) })
+const choices = () => screen.getAllByRole('button', { name: /^\d/ })
 
-test('첫 문항과 진행률을 보여준다', () => {
-  renderPage()
+test('첫 문항과 진행률을 보여준다', async () => {
+  await renderPage()
 
-  expect(screen.getByText('빈칸 채우기')).toBeInTheDocument()
+  expect(screen.getByText('1/3')).toBeInTheDocument()
   expect(
     screen.getByRole('heading', {
       name: 'Small ______, repeated every day, quietly shape who we become.',
     }),
   ).toBeInTheDocument()
-  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
-  expect(screen.getByText('1/3')).toBeInTheDocument()
+  expect(choices()).toHaveLength(4)
 })
 
 test('정답을 고르면 해설과 다음 버튼을 보여준다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
-  await user.click(answer('habits'))
+  await user.click(choices()[0])
 
   expect(screen.getByText('정답이에요')).toBeInTheDocument()
   expect(
@@ -40,43 +64,74 @@ test('정답을 고르면 해설과 다음 버튼을 보여준다', async () => 
 
 test('오답을 고르면 오답 안내를 보여준다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
-  await user.click(answer('dreams'))
+  await user.click(choices()[1])
 
   expect(screen.getByText('오답이에요')).toBeInTheDocument()
 })
 
 test('다음을 누르면 두 번째 문항으로 넘어간다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
-  await user.click(answer('habits'))
+  await user.click(choices()[0])
   await user.click(screen.getByRole('button', { name: '다음' }))
 
-  expect(screen.getByText('뜻 맞추기')).toBeInTheDocument()
   expect(screen.getByText('2/3')).toBeInTheDocument()
-  expect(screen.queryByText('정답이에요')).not.toBeInTheDocument()
+  expect(screen.getByText('뜻 맞추기')).toBeInTheDocument()
 })
 
-test('세 문항을 다 풀면 결과를 보여준다', async () => {
+test('세 문항을 다 풀면 서버에 답안을 보내고 결과를 보여준다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
-  await user.click(answer('habits'))
+  await user.click(choices()[0])
   await user.click(screen.getByRole('button', { name: '다음' }))
-  await user.click(answer('형성하다'))
+  await user.click(choices()[1])
   await user.click(screen.getByRole('button', { name: '다음' }))
-  await user.click(answer('한 번의 큰 결심으로'))
+  await user.click(choices()[0])
   await user.click(screen.getByRole('button', { name: '결과 보기' }))
 
-  const result = screen.getByRole('region', { name: '퀴즈 결과' })
-  expect(within(result).getByRole('heading', { name: '오늘의 문장 완료!' })).toBeInTheDocument()
-  expect(within(result).getByText('3문제 중 2문제를 맞혔어요')).toBeInTheDocument()
-  expect(within(result).getByText('+10 XP')).toBeInTheDocument()
+  expect(completeMorningQuiz).toHaveBeenCalledWith('2026-11-08', [
+    { index: 0, answer: 'habits' },
+    { index: 1, answer: '형성하다' },
+    { index: 2, answer: '작은 습관이 쌓이면서 조용히' },
+  ])
+
+  const result = await screen.findByRole('region', { name: '퀴즈 결과' })
+  expect(result).toHaveTextContent('3문제 중 3문제를 맞혔어요')
+  expect(result).toHaveTextContent('+10 XP')
+  expect(result).toHaveTextContent('7일 연속 참여 중이에요')
   expect(within(result).getByRole('link', { name: '홈으로' })).toHaveAttribute('href', '/')
-  expect(within(result).getByRole('link', { name: '문장 다시 보기' })).toHaveAttribute(
-    'href',
-    '/today-sentence',
+})
+
+test('결과를 저장하지 못하면 안내를 보여준다', async () => {
+  const user = userEvent.setup()
+  vi.mocked(completeMorningQuiz).mockRejectedValue(new Error('boom'))
+  await renderPage()
+
+  await user.click(choices()[0])
+  await user.click(screen.getByRole('button', { name: '다음' }))
+  await user.click(choices()[1])
+  await user.click(screen.getByRole('button', { name: '다음' }))
+  await user.click(choices()[0])
+  await user.click(screen.getByRole('button', { name: '결과 보기' }))
+
+  expect(
+    await screen.findByText('결과를 저장하지 못했어요. 다시 시도해주세요.'),
+  ).toBeInTheDocument()
+})
+
+test('퀴즈가 없으면 안내를 보여준다', async () => {
+  vi.mocked(getTodayMorning).mockResolvedValue({ ...morningFixture, quizzes: [] })
+  render(
+    <MemoryRouter>
+      <DailyQuizPage />
+    </MemoryRouter>,
   )
+
+  expect(
+    await screen.findByRole('heading', { name: '풀 수 있는 퀴즈가 없어요' }),
+  ).toBeInTheDocument()
 })
