@@ -8,26 +8,41 @@ import { GraduatedCard, ReviewCard } from '@/pages/wrong-notes/WrongNoteCard'
 import {
   countByMode,
   filterAndSort,
-  initialGraduatedNotes,
-  initialWrongNotes,
   modeLabel,
   sortOptions,
-  toIsoDate,
+  toGraduatedNote,
+  toWrongNote,
   type QuizMode,
   type WrongNote,
   type WrongNoteSort,
   type WrongNoteTab,
 } from '@/pages/wrong-notes/wrongNotesData'
-import { wordPackDetail } from '@/pages/word-packs/wordPackDetailData'
-import { multipleChoiceStudyPath } from '@/routes/paths'
+import { deleteWrongNotes, getWrongNotes, graduateWrongNotes } from '@/api/wrongNotes'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { paths } from '@/routes/paths'
 
 export default function WrongNotesPage() {
-  const [notes, setNotes] = useState<WrongNote[]>(initialWrongNotes)
-  const [graduated, setGraduated] = useState<WrongNote[]>(initialGraduatedNotes)
   const [tab, setTab] = useState<WrongNoteTab>('review')
   const [mode, setMode] = useState<QuizMode | 'all'>('all')
   const [sort, setSort] = useState<WrongNoteSort>('recent')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+
+  const activeQuery = useApiQuery(`wrong-notes/active/${sort}`, () =>
+    getWrongNotes({ status: 'ACTIVE', sort: sort === 'most' ? 'MOST_WRONG' : 'RECENT', size: 100 }),
+  )
+  const graduatedQuery = useApiQuery('wrong-notes/graduated', () =>
+    getWrongNotes({ status: 'GRADUATED', size: 100 }),
+  )
+
+  const graduate = useApiMutation(graduateWrongNotes)
+  const remove = useApiMutation(deleteWrongNotes)
+
+  const notes = useMemo(() => (activeQuery.data?.items ?? []).map(toWrongNote), [activeQuery.data])
+  const graduated = useMemo(
+    () => (graduatedQuery.data?.items ?? []).map(toGraduatedNote),
+    [graduatedQuery.data],
+  )
 
   const counts = useMemo(() => countByMode(notes), [notes])
   const visibleNotes = useMemo(() => filterAndSort(notes, mode, sort), [notes, mode, sort])
@@ -42,15 +57,14 @@ export default function WrongNotesPage() {
       prev.includes(note.id) ? prev.filter((id) => id !== note.id) : [...prev, note.id],
     )
 
-  const selectedNotes = notes.filter((note) => selectedIds.includes(note.id))
-
-  const graduateSelected = () => {
-    setNotes((prev) => prev.filter((note) => !selectedIds.includes(note.id)))
-    setGraduated((prev) => [
-      ...selectedNotes.map((note) => ({ ...note, graduatedAt: toIsoDate() })),
-      ...prev,
-    ])
+  const graduateSelected = async () => {
+    const result = await graduate.run(selectedIds)
     setSelectedIds([])
+
+    if (result) {
+      activeQuery.reload()
+      graduatedQuery.reload()
+    }
   }
 
   const changeMode = (next: QuizMode | 'all') => {
@@ -63,9 +77,11 @@ export default function WrongNotesPage() {
     setSelectedIds([])
   }
 
-  const deleteSelected = () => {
-    setNotes((prev) => prev.filter((note) => !selectedIds.includes(note.id)))
+  const deleteSelected = async () => {
+    const result = await remove.run(selectedIds)
     setSelectedIds([])
+
+    if (result) activeQuery.reload()
   }
 
   return (
@@ -118,7 +134,7 @@ export default function WrongNotesPage() {
                 onChange={changeSort}
               />
               <Link
-                to={multipleChoiceStudyPath(wordPackDetail.id)}
+                to={paths.wordPacks}
                 className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
               >
                 <ReviewAgainIcon />
@@ -127,7 +143,9 @@ export default function WrongNotesPage() {
             </div>
           </div>
 
-          {visibleNotes.length === 0 ? (
+          {activeQuery.loading ? (
+            <p className="text-content-muted pt-5 text-sm leading-[21px]">오답을 불러오고 있어요</p>
+          ) : visibleNotes.length === 0 ? (
             <p className="bg-background-card text-content-secondary mt-5 rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
               이 유형에는 틀린 단어가 없어요.
             </p>
