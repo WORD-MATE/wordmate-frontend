@@ -1,12 +1,28 @@
 import { LevelBadgeIcon, StreakFire } from '@/components/icons/WordmateIcons'
+import { useTodayXp } from '@/pages/home/useTodayXp'
 
-const tiles = [
-  { title: '연속 학습', value: '7일', progress: null },
-  { title: '실버', value: null, progress: 47 },
-  { title: '오늘 XP', value: '86/500', progress: 17 },
-]
+type TodayStatusTilesProps = {
+  streakDays: number
+  level: number
+  tier: string
+  levelProgressPercent: number
+}
 
-export default function TodayStatusTiles() {
+export default function TodayStatusTiles({
+  streakDays,
+  level,
+  tier,
+  levelProgressPercent,
+}: TodayStatusTilesProps) {
+  const todayXp = useTodayXp()
+  const xpPercent = Math.min(100, Math.round((todayXp.earned / todayXp.cap) * 100))
+
+  const tiles = [
+    { title: '연속 학습', value: `${streakDays}일`, progress: null },
+    { title: tier, value: null, progress: levelProgressPercent },
+    { title: '오늘 XP', value: `${todayXp.earned}/${todayXp.cap}`, progress: xpPercent },
+  ]
+
   return (
     <section aria-label="오늘 상태" className="grid grid-cols-3 gap-2">
       {tiles.map((tile, index) => (
@@ -25,7 +41,7 @@ export default function TodayStatusTiles() {
             </strong>
           ) : (
             <span className="text-content text-[18px] leading-5 font-extrabold tracking-tight">
-              Lv.12
+              Lv.{level}
             </span>
           )}
           {tile.progress !== null && (

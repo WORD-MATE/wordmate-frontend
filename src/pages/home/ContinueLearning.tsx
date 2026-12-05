@@ -1,8 +1,43 @@
 import { ArrowRightAltIcon, ChevronRight20Icon } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
-import { multipleChoiceStudyPath, paths } from '@/routes/paths'
+import type { HomeContinueStudy } from '@/api/home'
+import type { PackSummary } from '@/api/types'
+import { multipleChoiceStudyPath, paths, wordPackDetailPath } from '@/routes/paths'
 
-export default function ContinueLearning() {
+type ContinueLearningProps = {
+  continueStudy: HomeContinueStudy | null
+  recommendedPack: PackSummary | null
+}
+
+export default function ContinueLearning({
+  continueStudy,
+  recommendedPack,
+}: ContinueLearningProps) {
+  const card = continueStudy
+    ? {
+        name: continueStudy.packName,
+        caption: `이어서 학습 · ${continueStudy.answered + 1}번부터`,
+        done: continueStudy.answered,
+        total: continueStudy.total,
+        to:
+          continueStudy.packId === null
+            ? paths.wordPacks
+            : multipleChoiceStudyPath(continueStudy.packId),
+      }
+    : recommendedPack
+      ? {
+          name: recommendedPack.name,
+          caption: recommendedPack.description ?? `단어 ${recommendedPack.wordCount}개`,
+          done: recommendedPack.progress.studied,
+          total: recommendedPack.progress.total,
+          to: wordPackDetailPath(recommendedPack.packId),
+        }
+      : null
+
+  if (!card) return null
+
+  const percent = card.total > 0 ? Math.round((card.done / card.total) * 100) : 0
+
   return (
     <section>
       <div className="flex items-end justify-between">
@@ -19,16 +54,16 @@ export default function ContinueLearning() {
 
       <div className="pt-3.5">
         <Link
-          to={multipleChoiceStudyPath('suneung-12')}
+          to={card.to}
           className="bg-background-card flex w-full flex-col gap-4 rounded-lg p-5 text-left"
         >
           <span className="flex w-full items-center gap-3">
             <span className="flex flex-1 flex-col gap-1">
               <span className="text-content text-[18px] leading-[27px] font-extrabold tracking-[-0.36px]">
-                수능 필수 영단어 Day 12
+                {card.name}
               </span>
               <span className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-                기본 단어팩 · 4지선다 · 영→한 · 12번부터
+                {card.caption}
               </span>
             </span>
             <ChevronRight20Icon />
@@ -36,10 +71,11 @@ export default function ContinueLearning() {
 
           <span className="flex w-full items-center gap-3">
             <span className="bg-background-disabled h-1 flex-1 overflow-clip rounded-xs">
-              <span className="bg-brand block h-1" style={{ width: '58%' }} />
+              <span className="bg-brand block h-1" style={{ width: `${percent}%` }} />
             </span>
             <span className="text-content text-[13px] leading-[19.5px] font-bold tracking-[-0.15px]">
-              14<span className="text-content-muted font-normal"> / 24</span>
+              {card.done}
+              <span className="text-content-muted font-normal"> / {card.total}</span>
             </span>
           </span>
         </Link>

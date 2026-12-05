@@ -1,16 +1,20 @@
 import { Link } from 'react-router-dom'
 import { ArrowRightIcon } from '@/components/icons/WordmateIcons'
+import type { HomeMorning } from '@/api/home'
+import { shortDate } from '@/lib/datetime'
 import { paths } from '@/routes/paths'
 
-export default function DailySentenceCard() {
+export default function DailySentenceCard({ morning }: { morning: HomeMorning | null }) {
+  if (!morning) return null
+
   return (
     <section className="bg-background-card desktop:px-8 desktop:py-7 flex flex-col rounded-lg px-5 py-5">
       <p className="text-content-muted text-[13px] leading-[19.5px] font-semibold tracking-[-0.15px]">
-        오늘의 문장 · 11월 8일
+        오늘의 문장 · {shortDate(morning.date)}
       </p>
 
       <p className="text-content flex-1 pt-3 pb-5 text-[26px] leading-[36.4px] font-extrabold tracking-[-0.52px]">
-        Small <u>habits</u>, <u>repeated</u> every day, quietly <u>shape</u> who we become.
+        {morning.sentence}
       </p>
 
       <div className="flex justify-end">
