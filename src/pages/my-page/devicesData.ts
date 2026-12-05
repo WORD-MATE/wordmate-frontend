@@ -1,3 +1,6 @@
+import type { Device } from '@/api/devices'
+import { relativeTime } from '@/lib/datetime'
+
 export type DeviceKind = 'desktop' | 'mobile'
 
 export type LoginDevice = {
@@ -8,19 +11,20 @@ export type LoginDevice = {
   current: boolean
 }
 
-export const loginDevices: LoginDevice[] = [
-  {
-    id: 'device-1',
-    kind: 'desktop',
-    name: 'Windows · Chrome',
-    detail: '웹 · 지금 사용 중',
-    current: true,
-  },
-  {
-    id: 'device-2',
-    kind: 'mobile',
-    name: 'iPhone 16PRO · WORD MATE 앱',
-    detail: 'iOS · 마지막 접속 10시간 전',
-    current: false,
-  },
-]
+const platformLabel = { WEB: '웹', IOS: 'iOS', ANDROID: 'Android' } as const
+
+const defaultName = { WEB: '웹 브라우저', IOS: 'iOS 기기', ANDROID: 'Android 기기' } as const
+
+export function toLoginDevice(device: Device): LoginDevice {
+  const platform = platformLabel[device.platform]
+
+  return {
+    id: device.deviceId,
+    kind: device.platform === 'WEB' ? 'desktop' : 'mobile',
+    name: device.deviceName ?? defaultName[device.platform],
+    detail: device.current
+      ? `${platform} · 지금 사용 중`
+      : `${platform} · 마지막 접속 ${relativeTime(device.lastActiveAt)}`,
+    current: device.current,
+  }
+}

@@ -53,3 +53,17 @@ export const blockUser = (userId: string) =>
 
 export const unblockUser = (userId: string) =>
   request<void>({ method: 'DELETE', url: `/blocks/${userId}` })
+
+export type ReportReason = 'INAPPROPRIATE_CONTENT' | 'OFFENSIVE_REACTION' | 'CHEATING' | 'OTHER'
+
+export const reportUser = (body: {
+  targetId: string
+  reason: ReportReason
+  detail?: string
+  battleId?: string
+}) =>
+  request<{ reportId: string }>({
+    method: 'POST',
+    url: '/reports',
+    data: { targetType: 'USER', ...body },
+  })
