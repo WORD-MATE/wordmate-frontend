@@ -3,10 +3,17 @@ import {
   ReviewBookIcon,
   WrongNotesIcon,
 } from '@/components/icons/WordmateIcons'
+import { Link } from 'react-router-dom'
+import { paths, studySettingsPath } from '@/routes/paths'
 
 const tasks = [
-  { Icon: ReviewBookIcon, label: '오늘의 복습', count: 12 },
-  { Icon: WrongNotesIcon, label: '오답노트', count: 7 },
+  {
+    Icon: ReviewBookIcon,
+    label: '오늘의 복습',
+    count: 12,
+    to: studySettingsPath('suneung-12'),
+  },
+  { Icon: WrongNotesIcon, label: '오답노트', count: 7, to: paths.wrongNotes },
 ]
 
 export default function TodayTasks() {
@@ -17,10 +24,10 @@ export default function TodayTasks() {
       </h2>
 
       <div className="grid grid-cols-2 gap-2 pt-3.5">
-        {tasks.map(({ Icon, label, count }) => (
-          <button
+        {tasks.map(({ Icon, label, count, to }) => (
+          <Link
             key={label}
-            type="button"
+            to={to}
             className="bg-background-card relative flex min-h-[148px] flex-col items-start gap-3 rounded-lg p-4 text-left lg:min-h-0 lg:flex-row lg:items-center lg:gap-3.5 lg:p-5"
           >
             <span className="bg-content/7 flex size-11 items-center justify-center rounded-md">
@@ -42,7 +49,7 @@ export default function TodayTasks() {
             <span className="absolute top-4 right-3 lg:static lg:ml-auto">
               <ChevronRight20Icon />
             </span>
-          </button>
+          </Link>
         ))}
       </div>
     </section>
