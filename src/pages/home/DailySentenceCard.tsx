@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { ArrowRightIcon } from '@/components/icons/WordmateIcons'
+import { paths } from '@/routes/paths'
 
 export default function DailySentenceCard() {
   return (
@@ -12,13 +14,13 @@ export default function DailySentenceCard() {
       </p>
 
       <div className="flex justify-end">
-        <button
-          type="button"
+        <Link
+          to={paths.todaySentenceQuiz}
           className="bg-brand flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold tracking-[-0.15px] text-[#0b0c0e]"
         >
           퀴즈 풀기
           <ArrowRightIcon />
-        </button>
+        </Link>
       </div>
     </section>
   )

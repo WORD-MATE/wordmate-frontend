@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { ArrowRightAltIcon, AvatarSmallIcon, RankUpIcon } from '@/components/icons/WordmateIcons'
+import { paths } from '@/routes/paths'
 
 const rows = [
   { rank: 22, name: '양지우', xp: '450 XP', delta: '+38', me: false },
@@ -19,12 +21,12 @@ export default function MyRankingCard() {
             <span className="text-info text-xs leading-[14.4px] font-bold">5</span>
           </p>
         </div>
-        <button type="button" className="flex items-center gap-0.5">
+        <Link to={paths.ranking} className="flex items-center gap-0.5">
           <span className="text-content-muted text-[13px] leading-[19.5px] font-semibold tracking-[-0.15px]">
             전체 랭킹
           </span>
           <ArrowRightAltIcon />
-        </button>
+        </Link>
       </div>
 
       <ol className="flex flex-col gap-0.5">
