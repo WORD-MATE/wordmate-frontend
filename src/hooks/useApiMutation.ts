@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { asApiError, type ApiError } from '@/lib/apiError'
 
 export type ApiMutationResult<TArgs extends unknown[], TResult> = {
@@ -12,7 +12,10 @@ export function useApiMutation<TArgs extends unknown[], TResult>(
   mutate: (...args: TArgs) => Promise<TResult>,
 ): ApiMutationResult<TArgs, TResult> {
   const mutateRef = useRef(mutate)
-  mutateRef.current = mutate
+
+  useEffect(() => {
+    mutateRef.current = mutate
+  })
 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)

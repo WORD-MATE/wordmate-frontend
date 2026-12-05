@@ -8,28 +8,33 @@ export type ApiQueryResult<T> = {
   reload: () => void
 }
 
+type Settled<T> = {
+  key: string
+  nonce: number
+  data: T | null
+  error: ApiError | null
+}
+
 export function useApiQuery<T>(key: string, fetcher: () => Promise<T>): ApiQueryResult<T> {
   const fetcherRef = useRef(fetcher)
-  fetcherRef.current = fetcher
+
+  useEffect(() => {
+    fetcherRef.current = fetcher
+  })
 
   const [nonce, setNonce] = useState(0)
-  const [state, setState] = useState<{ data: T | null; error: ApiError | null; loading: boolean }>({
-    data: null,
-    error: null,
-    loading: true,
-  })
+  const [settled, setSettled] = useState<Settled<T> | null>(null)
 
   useEffect(() => {
     let active = true
-    setState((previous) => ({ ...previous, loading: true, error: null }))
 
     fetcherRef
       .current()
       .then((data) => {
-        if (active) setState({ data, error: null, loading: false })
+        if (active) setSettled({ key, nonce, data, error: null })
       })
-      .catch((error: unknown) => {
-        if (active) setState({ data: null, error: asApiError(error), loading: false })
+      .catch((caught: unknown) => {
+        if (active) setSettled({ key, nonce, data: null, error: asApiError(caught) })
       })
 
     return () => {
@@ -38,6 +43,12 @@ export function useApiQuery<T>(key: string, fetcher: () => Promise<T>): ApiQuery
   }, [key, nonce])
 
   const reload = useCallback(() => setNonce((value) => value + 1), [])
+  const fresh = settled !== null && settled.key === key && settled.nonce === nonce
 
-  return { ...state, reload }
+  return {
+    data: fresh ? settled.data : null,
+    error: fresh ? settled.error : null,
+    loading: !fresh,
+    reload,
+  }
 }

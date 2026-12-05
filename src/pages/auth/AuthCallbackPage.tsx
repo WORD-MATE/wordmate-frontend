@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { loginWithDataGsm } from '@/api/auth'
 import { takeCodeVerifier } from '@/lib/pkce'
@@ -8,32 +8,37 @@ import { paths } from '@/routes/paths'
 export default function AuthCallbackPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [error, setError] = useState<string | null>(null)
-  const started = useRef(false)
+  const [codeVerifier] = useState(takeCodeVerifier)
+  const [exchangeFailed, setExchangeFailed] = useState(false)
 
   const code = params.get('code')
-  const deniedReason = params.get('error')
+  const denied = params.get('error') !== null
+
+  const error = denied
+    ? 'DataGSM 로그인이 취소됐어요.'
+    : code === null || codeVerifier === null
+      ? '로그인 정보가 없어 처음부터 다시 로그인해야 해요.'
+      : exchangeFailed
+        ? '로그인에 실패했어요. 다시 시도해 주세요.'
+        : null
 
   useEffect(() => {
-    if (started.current) return
-    started.current = true
+    if (denied || code === null || codeVerifier === null) return
 
-    if (deniedReason !== null) {
-      setError('DataGSM 로그인이 취소됐어요.')
-      return
-    }
-
-    const codeVerifier = takeCodeVerifier()
-
-    if (code === null || codeVerifier === null) {
-      setError('로그인 정보가 없어 처음부터 다시 로그인해야 해요.')
-      return
-    }
+    let active = true
 
     loginWithDataGsm({ code, codeVerifier, redirectUri: dataGsmRedirectUri() })
-      .then((result) => navigate(pathAfterLogin(result.nextStep), { replace: true }))
-      .catch(() => setError('로그인에 실패했어요. 다시 시도해 주세요.'))
-  }, [code, deniedReason, navigate])
+      .then((result) => {
+        if (active) navigate(pathAfterLogin(result.nextStep), { replace: true })
+      })
+      .catch(() => {
+        if (active) setExchangeFailed(true)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [code, codeVerifier, denied, navigate])
 
   return (
     <div className="bg-background flex min-h-dvh flex-col items-center justify-center gap-4 px-6">
