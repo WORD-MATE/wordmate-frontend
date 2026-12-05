@@ -1,4 +1,8 @@
 import type { AchievementIconId } from '@/components/icons/achievementIcons'
+import {
+  achievementChipIcons,
+  type AchievementChipIconId,
+} from '@/components/icons/achievementChipIcons'
 import type { Badge } from '@/api/social'
 
 export type Achievement = {
@@ -65,4 +69,17 @@ export function filterAchievements(achievements: Achievement[], filter: Achievem
     return achievements.filter((achievement) => achievement.earnedDate === undefined)
   }
   return achievements
+}
+
+const chipFallback: Record<string, AchievementChipIconId> = {
+  friends: 'firstStep',
+  morning: 'words',
+}
+
+export function chipIconForAchievement(name: string, condition: string): AchievementChipIconId {
+  const icon = iconForAchievement(name, condition)
+
+  return icon in achievementChipIcons
+    ? (icon as AchievementChipIconId)
+    : (chipFallback[icon] ?? 'firstStep')
 }

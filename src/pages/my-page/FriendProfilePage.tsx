@@ -13,7 +13,7 @@ import { blockUser, getBadges, reportUser, unblockUser } from '@/api/social'
 import { getUserProfile } from '@/api/users'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import { iconForAchievement } from '@/pages/my-page/achievementsData'
+import { chipIconForAchievement } from '@/pages/my-page/achievementsData'
 import { reportReasonCode } from '@/pages/battle/reportData'
 import { paths } from '@/routes/paths'
 
@@ -52,7 +52,7 @@ export default function FriendProfilePage() {
           .filter((badge) => badge.type === 'ACHIEVEMENT' && badge.earned)
           .map((badge) => ({
             id: badge.badgeId,
-            icon: iconForAchievement(badge.name, badge.condition),
+            icon: chipIconForAchievement(badge.name, badge.condition),
             name: badge.name,
           })),
       }
