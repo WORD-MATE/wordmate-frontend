@@ -16,21 +16,23 @@ import { paths } from '@/routes/paths'
 export default function DailyQuizPage() {
   const navigate = useNavigate()
   const [index, setIndex] = useState(0)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null)
   const [results, setResults] = useState<{ question: DailyQuizQuestion; correct: boolean }[]>([])
   const [finished, setFinished] = useState(false)
 
   const current = dailyQuiz[index]
   const correctCount = results.filter((result) => result.correct).length
 
-  const pick = (choice: string) => {
-    if (picked !== null) return
-    setPicked(choice)
-    setResults((prev) => [...prev, { question: current, correct: choice === current.answer }])
+  const answerIndex = current.choices.indexOf(current.answer)
+
+  const pick = (choiceIndex: number) => {
+    if (pickedIndex !== null) return
+    setPickedIndex(choiceIndex)
+    setResults((prev) => [...prev, { question: current, correct: choiceIndex === answerIndex }])
   }
 
   const goNext = () => {
-    setPicked(null)
+    setPickedIndex(null)
     if (index + 1 >= dailyQuiz.length) {
       setFinished(true)
       return
@@ -85,8 +87,8 @@ export default function DailyQuizPage() {
     )
   }
 
-  const answered = picked !== null
-  const correct = picked === current.answer
+  const answered = pickedIndex !== null
+  const correct = pickedIndex === answerIndex
 
   return (
     <div className="bg-background min-h-dvh">
@@ -110,8 +112,9 @@ export default function DailyQuizPage() {
         <div className="pt-5">
           <AnswerChoices
             choices={current.choices}
-            answer={current.answer}
-            picked={picked}
+            answerIndex={answerIndex}
+            pickedIndex={pickedIndex}
+            disabled={false}
             onPick={pick}
           />
         </div>

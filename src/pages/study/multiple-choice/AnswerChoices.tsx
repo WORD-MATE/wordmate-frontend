@@ -2,19 +2,26 @@ import { CheckIcon, CloseSmallIcon } from '@/components/icons/WordmateIcons'
 
 type AnswerChoicesProps = {
   choices: string[]
-  answer: string
-  picked: string | null
-  onPick: (choice: string) => void
+  answerIndex: number | null
+  pickedIndex: number | null
+  disabled: boolean
+  onPick: (index: number) => void
 }
 
-export default function AnswerChoices({ choices, answer, picked, onPick }: AnswerChoicesProps) {
-  const revealed = picked !== null
+export default function AnswerChoices({
+  choices,
+  answerIndex,
+  pickedIndex,
+  disabled,
+  onPick,
+}: AnswerChoicesProps) {
+  const revealed = pickedIndex !== null
 
   return (
     <ul className="flex flex-col gap-2">
       {choices.map((choice, index) => {
-        const isAnswer = choice === answer
-        const isPicked = choice === picked
+        const isAnswer = answerIndex === index
+        const isPicked = pickedIndex === index
         const wrongPick = revealed && isPicked && !isAnswer
 
         let rowClass = 'bg-background-card'
@@ -33,12 +40,12 @@ export default function AnswerChoices({ choices, answer, picked, onPick }: Answe
         }
 
         return (
-          <li key={choice}>
+          <li key={`${index}-${choice}`}>
             <button
               type="button"
-              disabled={revealed}
+              disabled={revealed || disabled}
               aria-pressed={isPicked}
-              onClick={() => onPick(choice)}
+              onClick={() => onPick(index)}
               className={`flex h-14 w-full items-center gap-3 rounded-md border-[1.5px] border-transparent py-3 pr-4 pl-[18px] text-left disabled:cursor-default ${rowClass}`}
             >
               <span

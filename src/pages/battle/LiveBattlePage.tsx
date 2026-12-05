@@ -1,35 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import AnswerChoices from '@/pages/study/multiple-choice/AnswerChoices'
-import { buildQuestions } from '@/pages/study/multiple-choice/multipleChoiceQuiz'
-import { buildSessionWords } from '@/pages/study/studySession'
 import LiveRankingCard from '@/pages/battle/LiveRankingCard'
 import {
   BATTLE_POINTS_PER_CORRECT,
   BATTLE_QUESTION_COUNT,
   BATTLE_SECONDS_PER_QUESTION,
+  battleQuestions,
   initialPlayers,
   myRank,
   reactions,
 } from '@/pages/battle/liveBattleData'
 import { waitingRoom } from '@/pages/battle/waitingRoomData'
-import { words } from '@/pages/word-packs/wordPackDetailData'
 import { battleResultPath } from '@/routes/paths'
+
+const questions = battleQuestions.slice(0, BATTLE_QUESTION_COUNT)
 
 export default function LiveBattlePage() {
   const { roomId = waitingRoom.code } = useParams()
-  const questions = useMemo(
-    () =>
-      buildQuestions(
-        buildSessionWords(words, { count: BATTLE_QUESTION_COUNT, shuffle: false }),
-        words,
-        'ko-en',
-      ),
-    [],
-  )
 
   const [index, setIndex] = useState(0)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null)
   const [seconds, setSeconds] = useState(BATTLE_SECONDS_PER_QUESTION)
   const [players, setPlayers] = useState(initialPlayers)
   const [sentReaction, setSentReaction] = useState<string | null>(null)
@@ -40,7 +31,7 @@ export default function LiveBattlePage() {
   const me = players.find((player) => player.me)
 
   const goNext = useCallback(() => {
-    setPicked(null)
+    setPickedIndex(null)
     setSeconds(BATTLE_SECONDS_PER_QUESTION)
     setIndex((prev) => prev + 1)
   }, [])
@@ -57,10 +48,10 @@ export default function LiveBattlePage() {
     return () => window.clearTimeout(timer)
   }, [finished, goNext, index, seconds])
 
-  const pick = (choice: string) => {
-    if (picked !== null || !current) return
-    setPicked(choice)
-    if (choice === current.answer) {
+  const pick = (choiceIndex: number) => {
+    if (pickedIndex !== null || !current) return
+    setPickedIndex(choiceIndex)
+    if (choiceIndex === current.answerIndex) {
       setCorrectCount((prev) => prev + 1)
       setPlayers((prev) =>
         prev.map((player) =>
@@ -135,8 +126,9 @@ export default function LiveBattlePage() {
           <div className="pt-4">
             <AnswerChoices
               choices={current.choices}
-              answer={current.answer}
-              picked={picked}
+              answerIndex={current.answerIndex}
+              pickedIndex={pickedIndex}
+              disabled={false}
               onPick={pick}
             />
           </div>

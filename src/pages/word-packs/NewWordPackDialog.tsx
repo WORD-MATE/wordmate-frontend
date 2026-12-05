@@ -4,11 +4,18 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 const MAX_LENGTH = 30
 
 type NewWordPackDialogProps = {
+  pending?: boolean
+  error?: boolean
   onClose: () => void
   onCreate: (name: string) => void
 }
 
-export default function NewWordPackDialog({ onClose, onCreate }: NewWordPackDialogProps) {
+export default function NewWordPackDialog({
+  pending = false,
+  error = false,
+  onClose,
+  onCreate,
+}: NewWordPackDialogProps) {
   const [name, setName] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useDialogBehavior(onClose, inputRef)
@@ -69,6 +76,11 @@ export default function NewWordPackDialog({ onClose, onCreate }: NewWordPackDial
             >
               {name.length}/{MAX_LENGTH}
             </p>
+            {error && (
+              <p role="status" className="text-error text-[13px] leading-[19.5px]">
+                단어팩을 만들지 못했어요. 다시 시도해 주세요.
+              </p>
+            )}
           </div>
 
           <div className="flex gap-2 pt-6">
@@ -81,10 +93,10 @@ export default function NewWordPackDialog({ onClose, onCreate }: NewWordPackDial
             </button>
             <button
               type="submit"
-              disabled={name.trim().length === 0}
+              disabled={pending || name.trim().length === 0}
               className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong disabled:bg-background-disabled disabled:text-content-muted h-12 flex-1 rounded-md px-5 text-[15px] leading-[22.5px] font-bold"
             >
-              만들기
+              {pending ? '만드는 중' : '만들기'}
             </button>
           </div>
         </form>

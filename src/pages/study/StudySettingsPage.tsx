@@ -1,5 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { getPack } from '@/api/packs'
+import {
+  SESSION_EXISTS_CODE,
+  existingSessionId,
+  getStudySession,
+  startStudySession,
+} from '@/api/study'
+import type { StudyDirection } from '@/api/types'
 import { handleRadioGroupKeys } from '@/components/controls/radioGroupKeys'
 import SegmentedTabs, { type SegmentedOption } from '@/components/controls/SegmentedTabs'
 import ToggleSwitch from '@/components/controls/ToggleSwitch'
@@ -9,26 +17,25 @@ import {
   KeyboardIcon,
   MultipleChoiceIcon,
 } from '@/components/icons/WordmateIcons'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { isApiError } from '@/lib/apiError'
 import LearningModeCard from '@/pages/study/LearningModeCard'
 import SetupSummaryCard from '@/pages/study/SetupSummaryCard'
+import { studyRunPath } from '@/pages/study/studyRunPath'
 import {
+  apiQuestionCount,
+  countOptionIds,
   directionLabel,
   directionOptions,
   estimatedMinutes,
   learningModes,
+  learningModeOf,
   resolveQuestionCount,
-  type DirectionId,
+  studyModeOf,
   type LearningModeId,
   type QuestionCountId,
 } from '@/pages/study/studySettingsData'
-import { hasWordPackDetail, wordPackDetail, words } from '@/pages/word-packs/wordPackDetailData'
-import {
-  flashcardStudyPath,
-  multipleChoiceStudyPath,
-  paths,
-  typingStudyPath,
-  wordPackDetailPath,
-} from '@/routes/paths'
+import { paths, wordPackDetailPath } from '@/routes/paths'
 
 const modeIcon: Record<LearningModeId, ReactNode> = {
   flashcards: <FlashcardsIcon />,
@@ -41,12 +48,70 @@ const sectionHeadingClass =
 
 export default function StudySettingsPage() {
   const { packId = '' } = useParams()
+  const navigate = useNavigate()
   const [mode, setMode] = useState<LearningModeId>('multiple-choice')
-  const [direction, setDirection] = useState<DirectionId>('en-ko')
+  const [direction, setDirection] = useState<StudyDirection>('EN_TO_KO')
   const [count, setCount] = useState<QuestionCountId>('10')
   const [shuffle, setShuffle] = useState(true)
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
+  const [resumableId, setResumableId] = useState<string | null>(null)
 
-  if (!hasWordPackDetail(packId)) {
+  const packQuery = useApiQuery(`packs/${packId}`, () => getPack(packId))
+  const pack = packQuery.data
+
+  const resume = async (sessionId: string) => {
+    setStarting(true)
+    setStartError(null)
+
+    try {
+      const session = await getStudySession(sessionId)
+      navigate(studyRunPath(packId, learningModeOf[session.mode], session.sessionId))
+    } catch {
+      setStartError('이어할 학습을 불러오지 못했어요. 새로 시작해주세요.')
+      setStarting(false)
+    }
+  }
+
+  const start = async (force: boolean) => {
+    setStarting(true)
+    setStartError(null)
+    setResumableId(null)
+
+    try {
+      const session = await startStudySession({
+        source: 'PACK',
+        packId,
+        mode: studyModeOf[mode],
+        direction,
+        questionCount: apiQuestionCount(count),
+        shuffle,
+        force,
+      })
+      navigate(studyRunPath(packId, mode, session.sessionId))
+    } catch (caught: unknown) {
+      if (isApiError(caught) && caught.code === SESSION_EXISTS_CODE) {
+        const sessionId = existingSessionId(caught.detail)
+        if (sessionId !== null) {
+          setResumableId(sessionId)
+          setStarting(false)
+          return
+        }
+      }
+      setStartError('학습을 시작하지 못했어요. 잠시 뒤 다시 시도해주세요.')
+      setStarting(false)
+    }
+  }
+
+  if (packQuery.loading) {
+    return (
+      <p role="status" className="text-content-muted py-20 text-center text-sm">
+        단어팩을 불러오고 있어요
+      </p>
+    )
+  }
+
+  if (!pack) {
     return (
       <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
         <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
@@ -61,10 +126,10 @@ export default function StudySettingsPage() {
     )
   }
 
-  const total = words.length
+  const total = pack.wordCount
   const selectedMode = learningModes.find((item) => item.id === mode) ?? learningModes[0]
   const countOptions: SegmentedOption<QuestionCountId>[] = [
-    ...(['10', '20'] as const)
+    ...countOptionIds
       .filter((option) => Number(option) < total)
       .map((option) => ({ id: option, label: `${option}문항` })),
     { id: 'all' as const, label: `전체 ${total}` },
@@ -72,14 +137,6 @@ export default function StudySettingsPage() {
   const activeCount = countOptions.some((option) => option.id === count) ? count : 'all'
   const questionCount = resolveQuestionCount(activeCount, total)
   const maxXp = selectedMode.xpPerCorrect * questionCount
-
-  const studyQuery = `?direction=${direction}&count=${questionCount}&shuffle=${shuffle ? '1' : '0'}`
-  const studyPathByMode: Record<LearningModeId, string> = {
-    flashcards: flashcardStudyPath(packId),
-    'multiple-choice': multipleChoiceStudyPath(packId),
-    typing: typingStudyPath(packId),
-  }
-  const startPath = `${studyPathByMode[mode]}${studyQuery}`
 
   const summaryRows = [
     { term: '방식', description: selectedMode.title },
@@ -108,7 +165,7 @@ export default function StudySettingsPage() {
       </div>
 
       <p className="text-content-secondary -mt-4 text-sm leading-[21px] tracking-[-0.15px]">
-        {wordPackDetail.name} · {total}단어
+        {pack.name} · {total}단어
       </p>
 
       <div className="desktop:grid-cols-[788px_360px] grid grid-cols-1 gap-x-3 gap-y-8 pt-6">
@@ -166,8 +223,44 @@ export default function StudySettingsPage() {
           </div>
         </div>
 
-        <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
-          <SetupSummaryCard rows={summaryRows} questionCount={questionCount} startTo={startPath} />
+        <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first flex flex-col gap-3">
+          <SetupSummaryCard
+            rows={summaryRows}
+            questionCount={questionCount}
+            pending={starting}
+            disabled={total === 0}
+            onStart={() => void start(false)}
+          />
+
+          {resumableId !== null && (
+            <div role="status" className="bg-background-card flex flex-col gap-2 rounded-lg p-5">
+              <p className="text-content text-sm leading-[21px] font-bold">
+                이 단어팩에 이어할 학습이 있어요
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void resume(resumableId)}
+                  className="bg-brand text-content-on-accent hover:bg-brand-strong h-11 flex-1 rounded-md text-sm font-bold"
+                >
+                  이어서 풀기
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void start(true)}
+                  className="bg-background-subtle text-content hover:bg-background-disabled h-11 flex-1 rounded-md text-sm font-bold"
+                >
+                  새로 시작
+                </button>
+              </div>
+            </div>
+          )}
+
+          {startError !== null && (
+            <p role="status" className="text-alert text-sm leading-[21px]">
+              {startError}
+            </p>
+          )}
         </div>
       </div>
     </div>
