@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { enterMatchmaking, leaveMatchmaking } from '@/api/battles'
 import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 export const QUICK_MATCH_TIMEOUT_SECONDS = 60
@@ -8,34 +9,50 @@ type QuickMatchDialogProps = {
 }
 
 export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
-  const dialogRef = useDialogBehavior(onClose)
   const titleId = useId()
   const [seconds, setSeconds] = useState(1)
+  const [failed, setFailed] = useState(false)
   const closedRef = useRef(false)
   const timerRef = useRef<number | null>(null)
 
+  const stop = useCallback(() => {
+    if (!closedRef.current) {
+      closedRef.current = true
+      if (timerRef.current !== null) window.clearInterval(timerRef.current)
+      void leaveMatchmaking().catch(() => undefined)
+    }
+    onClose()
+  }, [onClose])
+
+  const dialogRef = useDialogBehavior(stop)
+
   useEffect(() => {
+    let active = true
+    enterMatchmaking().catch(() => {
+      if (active) setFailed(true)
+    })
+
     timerRef.current = window.setInterval(
       () => setSeconds((prev) => Math.min(prev + 1, QUICK_MATCH_TIMEOUT_SECONDS)),
       1000,
     )
+
     return () => {
+      active = false
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
     }
   }, [])
 
   useEffect(() => {
     if (seconds < QUICK_MATCH_TIMEOUT_SECONDS || closedRef.current) return
-    closedRef.current = true
-    if (timerRef.current !== null) window.clearInterval(timerRef.current)
-    onClose()
-  }, [seconds, onClose])
+    stop()
+  }, [seconds, stop])
 
   return (
     <div
       className="bg-overlay/45 fixed inset-0 z-40 flex items-center justify-center p-4"
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) stop()
       }}
     >
       <div
@@ -69,14 +86,16 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
           </div>
 
           <p className="text-content-muted text-center text-[13px] leading-[19.5px] tracking-[-0.15px]">
-            {QUICK_MATCH_TIMEOUT_SECONDS}초 안에 상대가 없으면 자동으로 취소돼요
+            {failed
+              ? '매칭 대기열에 들어가지 못했어요. 잠시 뒤 다시 시도해 주세요.'
+              : `${QUICK_MATCH_TIMEOUT_SECONDS}초 안에 상대가 없으면 자동으로 취소돼요`}
           </p>
         </div>
 
         <div className="pt-6">
           <button
             type="button"
-            onClick={onClose}
+            onClick={stop}
             className="bg-background-subtle text-content hover:bg-background-disabled h-12 w-full rounded-md px-5 text-[15px] leading-[22.5px] font-bold"
           >
             매칭 취소

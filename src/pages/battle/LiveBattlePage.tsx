@@ -11,13 +11,12 @@ import {
   myRank,
   reactions,
 } from '@/pages/battle/liveBattleData'
-import { waitingRoom } from '@/pages/battle/waitingRoomData'
 import { battleResultPath } from '@/routes/paths'
 
 const questions = battleQuestions.slice(0, BATTLE_QUESTION_COUNT)
 
 export default function LiveBattlePage() {
-  const { roomId = waitingRoom.code } = useParams()
+  const { roomId = '' } = useParams()
 
   const [index, setIndex] = useState(0)
   const [pickedIndex, setPickedIndex] = useState<number | null>(null)

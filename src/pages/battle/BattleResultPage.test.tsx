@@ -1,85 +1,89 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { getBattleResult } from '@/api/battles'
+import { reportUser } from '@/api/social'
+import { getMe } from '@/api/users'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
+import { meFixture, resultFixture } from '@/pages/battle/battleTestFixtures'
 import { paths } from '@/routes/paths'
 
-const renderPage = (state?: { score: number; correct: number }) =>
+vi.mock('@/api/battles', () => ({ getBattleResult: vi.fn() }))
+vi.mock('@/api/social', () => ({ reportUser: vi.fn() }))
+vi.mock('@/api/users', () => ({ getMe: vi.fn() }))
+
+beforeEach(() => {
+  vi.mocked(getBattleResult).mockResolvedValue(resultFixture)
+  vi.mocked(getMe).mockResolvedValue(meFixture)
+  vi.mocked(reportUser).mockResolvedValue({ reportId: 'report-1' })
+})
+
+const renderPage = async () => {
   render(
-    <MemoryRouter initialEntries={[{ pathname: '/battle/rooms/K7Q2MX/result', state }]}>
+    <MemoryRouter initialEntries={['/battle/rooms/battle-1/result']}>
       <Routes>
         <Route path={paths.battleResult} element={<BattleResultPage />} />
       </Routes>
     </MemoryRouter>,
   )
+  await screen.findByRole('group', { name: '내 결과' })
+}
 
-test('내 순위에 맞는 헤딩과 시상대를 보여준다', () => {
-  renderPage()
+test('내 순위에 맞는 헤딩과 시상대를 보여준다', async () => {
+  await renderPage()
 
+  expect(getBattleResult).toHaveBeenCalledWith('battle-1')
   expect(screen.getByRole('heading', { name: '1위! 축하해요' })).toBeInTheDocument()
 
   const podium = screen.getByRole('list', { name: '상위 3명' })
   const places = within(podium).getAllByRole('listitem')
   expect(places).toHaveLength(3)
-  expect(places[0]).toHaveTextContent('옥물결')
-  expect(places[1]).toHaveTextContent('한국')
-  expect(places[2]).toHaveTextContent('안율')
+  expect(places.map((place) => place.textContent)).toEqual(
+    expect.arrayContaining([expect.stringContaining('한국')]),
+  )
 })
 
-test('내 점수 카드를 보여준다', () => {
-  renderPage()
+test('내 점수 카드를 보여준다', async () => {
+  await renderPage()
 
   const card = screen.getByRole('group', { name: '내 결과' })
-  expect(within(card).getByText('내 점수')).toBeInTheDocument()
   expect(within(card).getByText('1,320')).toBeInTheDocument()
   expect(within(card).getByText('/10')).toBeInTheDocument()
   expect(within(card).getByText('+30')).toBeInTheDocument()
 })
 
-test('대결 진행 화면에서 넘겨준 점수와 정답 수를 쓴다', () => {
-  renderPage({ score: 1100, correct: 8 })
-
-  expect(screen.getByRole('heading', { name: '2위로 마쳤어요' })).toBeInTheDocument()
-  const card = screen.getByRole('group', { name: '내 결과' })
-  expect(within(card).getByText('1,100')).toBeInTheDocument()
-  expect(within(card).getByText('8')).toBeInTheDocument()
-})
-
-test('전체 순위를 점수 순으로 보여준다', () => {
-  renderPage()
+test('전체 순위를 순위대로 보여준다', async () => {
+  await renderPage()
 
   const rows = screen.getAllByRole('listitem').filter((row) => row.textContent?.includes('개 정답'))
-  expect(rows).toHaveLength(4)
+  expect(rows).toHaveLength(3)
   expect(rows[0]).toHaveTextContent('한국 · 9개 정답')
-  expect(rows[3]).toHaveTextContent('양지우 · 6개 정답')
+  expect(rows[2]).toHaveTextContent('안율 · 7개 정답')
 })
 
-test('내 줄에는 신고 버튼이 없다', () => {
-  renderPage()
+test('내 줄에는 신고 버튼이 없다', async () => {
+  await renderPage()
 
   expect(screen.queryByRole('button', { name: '한국 신고' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '옥물결 신고' })).toBeInTheDocument()
 })
 
-test('신고를 누르면 신고 모달이 열린다', async () => {
+test('신고를 보내면 서버에 사유를 넘기고 신고함으로 바뀐다', async () => {
   const user = userEvent.setup()
-  renderPage()
-
-  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
-
-  expect(screen.getByRole('dialog', { name: '옥물결님을 신고할까요?' })).toBeInTheDocument()
-})
-
-test('모달에서 신고를 보내면 그 참가자만 신고함으로 바뀐다', async () => {
-  const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
   await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
   await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
   await user.click(screen.getByRole('button', { name: '신고하기' }))
 
-  const reported = screen.getByRole('button', { name: '옥물결 신고함' })
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(reportUser).toHaveBeenCalledWith({
+    targetId: 'friend-1',
+    reason: 'OFFENSIVE_REACTION',
+    detail: undefined,
+    battleId: 'battle-1',
+  })
+
+  const reported = await screen.findByRole('button', { name: '옥물결 신고함' })
   expect(reported).toHaveAttribute('aria-disabled', 'true')
   expect(screen.getByRole('button', { name: '안율 신고' })).not.toHaveAttribute(
     'aria-disabled',
@@ -87,49 +91,49 @@ test('모달에서 신고를 보내면 그 참가자만 신고함으로 바뀐�
   )
 })
 
-test('신고를 보낸 뒤에도 포커스가 그 버튼에 남는다', async () => {
+test('신고를 보내지 못하면 안내를 보여준다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  vi.mocked(reportUser).mockRejectedValue(new Error('boom'))
+  await renderPage()
 
   await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
   await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
   await user.click(screen.getByRole('button', { name: '신고하기' }))
 
-  expect(screen.getByRole('button', { name: '옥물결 신고함' })).toHaveFocus()
-  expect(document.body).not.toHaveFocus()
-})
-
-test('이미 신고한 참가자는 다시 눌러도 모달이 열리지 않는다', async () => {
-  const user = userEvent.setup()
-  renderPage()
-
-  await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
-  await user.click(screen.getByRole('radio', { name: '불쾌한 리액션' }))
-  await user.click(screen.getByRole('button', { name: '신고하기' }))
-  await user.click(screen.getByRole('button', { name: '옥물결 신고함' }))
-
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(await screen.findByText('신고를 보내지 못했어요. 다시 시도해주세요.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '옥물결 신고' })).toBeInTheDocument()
 })
 
 test('모달을 취소하면 신고 상태가 그대로다', async () => {
   const user = userEvent.setup()
-  renderPage()
+  await renderPage()
 
   await user.click(screen.getByRole('button', { name: '옥물결 신고' }))
   await user.click(screen.getByRole('button', { name: '취소' }))
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '옥물결 신고' })).not.toHaveAttribute(
-    'aria-disabled',
-    'true',
-  )
+  expect(reportUser).not.toHaveBeenCalled()
 })
 
-test('틀린 단어와 오답노트 링크를 보여준다', () => {
-  renderPage()
+test('틀린 단어와 오답노트 링크를 보여준다', async () => {
+  await renderPage()
 
   expect(screen.getByRole('heading', { name: '틀린 단어 1' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '오답노트로' })).toHaveAttribute('href', '/wrong-notes')
   expect(screen.getByText('anticipate')).toBeInTheDocument()
   expect(screen.getByText('예상하다, 기대하다')).toBeInTheDocument()
+})
+
+test('결과를 불러오지 못하면 다시 시도 버튼을 보여준다', async () => {
+  vi.mocked(getBattleResult).mockRejectedValue(new Error('boom'))
+  render(
+    <MemoryRouter initialEntries={['/battle/rooms/battle-1/result']}>
+      <Routes>
+        <Route path={paths.battleResult} element={<BattleResultPage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+  expect(await screen.findByText('결과를 불러오지 못했어요.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
 })

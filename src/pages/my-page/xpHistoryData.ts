@@ -59,10 +59,17 @@ export const formatXpAmount = (amount: number) => (amount > 0 ? `+${amount}` : `
 export const dayTotal = (day: XpDay) =>
   day.entries.reduce((total, entry) => total + entry.amount, 0)
 
-const dayKey = (iso: string) => iso.slice(0, 10)
+const dayKey = (value: Date | string) => {
+  const target = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(target.getTime())) return ''
+
+  const month = `${target.getMonth() + 1}`.padStart(2, '0')
+  const day = `${target.getDate()}`.padStart(2, '0')
+  return `${target.getFullYear()}-${month}-${day}`
+}
 
 const dayLabel = (iso: string, today: Date) =>
-  dayKey(iso) === dayKey(today.toISOString()) ? `오늘 · ${shortDate(iso)}` : shortDate(iso)
+  dayKey(iso) === dayKey(today) ? `오늘 · ${shortDate(iso)}` : shortDate(iso)
 
 export const toXpEntry = (log: XpLog): XpEntry => ({
   id: log.xpLogId,

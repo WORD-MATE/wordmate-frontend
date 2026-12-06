@@ -1,6 +1,20 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { enterMatchmaking, leaveMatchmaking } from '@/api/battles'
 import QuickMatchDialog, { QUICK_MATCH_TIMEOUT_SECONDS } from '@/pages/battle/QuickMatchDialog'
+
+vi.mock('@/api/battles', () => ({
+  enterMatchmaking: vi.fn(),
+  leaveMatchmaking: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(enterMatchmaking).mockResolvedValue({
+    queuedAt: '2026-11-08T00:00:00.000Z',
+    timeoutAt: '2026-11-08T00:01:00.000Z',
+  })
+  vi.mocked(leaveMatchmaking).mockResolvedValue(undefined)
+})
 
 const tick = (seconds: number) =>
   act(() => {
@@ -31,14 +45,30 @@ test('제목과 안내 문구를 보여준다', () => {
   expect(screen.getByText('60초 안에 상대가 없으면 자동으로 취소돼요')).toBeInTheDocument()
 })
 
-test('매칭 취소를 누르면 닫는다', async () => {
+test('열면 매칭 대기열에 들어간다', () => {
+  render(<QuickMatchDialog onClose={() => {}} />)
+
+  expect(enterMatchmaking).toHaveBeenCalledTimes(1)
+})
+
+test('매칭 취소를 누르면 대기열에서 빠지고 닫는다', async () => {
   const onClose = vi.fn()
   const user = userEvent.setup()
   render(<QuickMatchDialog onClose={onClose} />)
 
   await user.click(screen.getByRole('button', { name: '매칭 취소' }))
 
+  expect(leaveMatchmaking).toHaveBeenCalledTimes(1)
   expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+test('대기열에 들어가지 못하면 안내를 보여준다', async () => {
+  vi.mocked(enterMatchmaking).mockRejectedValue(new Error('boom'))
+  render(<QuickMatchDialog onClose={() => {}} />)
+
+  expect(
+    await screen.findByText('매칭 대기열에 들어가지 못했어요. 잠시 뒤 다시 시도해 주세요.'),
+  ).toBeInTheDocument()
 })
 
 test('Escape로 닫는다', async () => {
@@ -63,6 +93,7 @@ test('60초가 되면 스스로 닫히고 숫자는 60을 넘지 않는다', () 
   tick(1)
   expect(screen.getByTestId('quick-match-seconds')).toHaveTextContent('60')
   expect(onClose).toHaveBeenCalledTimes(1)
+  expect(leaveMatchmaking).toHaveBeenCalledTimes(1)
 })
 
 test('시간이 더 지나도 onClose를 다시 부르지 않는다', () => {

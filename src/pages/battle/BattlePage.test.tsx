@@ -1,7 +1,21 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { getBattleHistory, joinBattleRoom } from '@/api/battles'
 import BattlePage from '@/pages/battle/BattlePage'
+import { historyFixture, roomFixture } from '@/pages/battle/battleTestFixtures'
+
+vi.mock('@/api/battles', () => ({
+  getBattleHistory: vi.fn(),
+  joinBattleRoom: vi.fn(),
+  enterMatchmaking: vi.fn(),
+  leaveMatchmaking: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(getBattleHistory).mockResolvedValue(historyFixture)
+  vi.mocked(joinBattleRoom).mockResolvedValue(roomFixture)
+})
 
 const renderPage = () =>
   render(
@@ -23,22 +37,75 @@ test('진입 카드 3종을 보여준다', () => {
   expect(screen.getByRole('heading', { name: '코드로 참가' })).toBeInTheDocument()
 })
 
-test('내 대결 기록의 요약과 목록을 보여준다', () => {
+test('내 대결 기록의 요약과 목록을 보여준다', async () => {
   renderPage()
+
+  expect(await screen.findByText('수능 필수 영단어 Day 12')).toBeInTheDocument()
 
   const summary = screen.getByText('승률').parentElement as HTMLElement
   expect(within(summary).getByRole('definition')).toHaveTextContent('33')
 
-  expect(screen.getByText('수능 필수 영단어 Day 12')).toBeInTheDocument()
-  expect(screen.getByText('1,320점')).toBeInTheDocument()
-  expect(screen.getByText('이탈')).toBeInTheDocument()
+  const record = screen.getByRole('link', { name: /수능 필수 영단어 Day 12/ })
+  expect(record).toHaveAttribute('href', '/battle/rooms/battle-1/result')
+  expect(record).toHaveTextContent('1위')
+  expect(record).toHaveTextContent('1,320점')
+  expect(screen.getByRole('link', { name: /IT 기술 영어/ })).toHaveTextContent('이탈')
 })
 
-test('혼자 연습하기 링크를 보여준다', () => {
+test('기록이 없으면 안내를 보여준다', async () => {
+  vi.mocked(getBattleHistory).mockResolvedValue({
+    items: [],
+    nextCursor: null,
+    summary: { total: 0, winRate: null, avgAccuracy: null },
+  })
+  renderPage()
+
+  expect(
+    await screen.findByText('아직 대결 기록이 없어요. 빠른 대결로 첫 대결을 시작해 보세요.'),
+  ).toBeInTheDocument()
+})
+
+test('기록을 불러오지 못하면 다시 시도 버튼을 보여준다', async () => {
+  vi.mocked(getBattleHistory).mockRejectedValue(new Error('boom'))
+  renderPage()
+
+  expect(await screen.findByText('대결 기록을 불러오지 못했어요.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
+})
+
+test('혼자 연습하기 버튼과 챌린지 링크를 보여준다', () => {
   renderPage()
 
   expect(screen.getByRole('button', { name: /연습 모드/ })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /오늘의 챌린지/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /오늘의 챌린지/ })).toHaveAttribute(
+    'href',
+    '/battle/solo/challenge',
+  )
+})
+
+test('코드를 다 채우고 참가를 누르면 대기실로 간다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  await user.click(codeBox(1))
+  await user.keyboard('k7q2mx')
+  await user.click(screen.getByRole('button', { name: '참가' }))
+
+  expect(joinBattleRoom).toHaveBeenCalledWith('K7Q2MX')
+})
+
+test('참가하지 못하면 안내를 보여준다', async () => {
+  const user = userEvent.setup()
+  vi.mocked(joinBattleRoom).mockRejectedValue(new Error('boom'))
+  renderPage()
+
+  await user.click(codeBox(1))
+  await user.keyboard('k7q2mx')
+  await user.click(screen.getByRole('button', { name: '참가' }))
+
+  expect(
+    await screen.findByText('코드로 참가하지 못했어요. 코드를 다시 확인해 주세요.'),
+  ).toBeInTheDocument()
 })
 
 test('코드를 다 채우기 전에는 참가를 누를 수 없다', () => {
