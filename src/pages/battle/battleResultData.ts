@@ -15,7 +15,7 @@ export function rankedPlayers(
   detail: BattleResultDetail,
   myUserId: string | null,
 ): RankedResultPlayer[] {
-  return detail.ranking
+  const players = detail.ranking
     .map((entry, order) => ({
       id: entry.user.userId,
       name: entry.user.name,
@@ -25,6 +25,16 @@ export function rankedPlayers(
       rank: entry.rank ?? order + 1,
     }))
     .sort((a, b) => a.rank - b.rank || b.score - a.score)
+
+  if (players.some((player) => player.me) || detail.me === null) return players
+
+  const mine = detail.me
+  const fallback = players.find(
+    (player) => player.rank === mine.rank && player.score === mine.score,
+  )
+  if (!fallback) return players
+
+  return players.map((player) => (player === fallback ? { ...player, me: true } : player))
 }
 
 export const resultHeadline = (rank: number | null) => {

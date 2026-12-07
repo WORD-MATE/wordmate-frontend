@@ -156,3 +156,19 @@ test('챌린지를 시작하지 못하면 안내를 보여준다', async () => {
     await screen.findByText('챌린지를 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.'),
   ).toBeInTheDocument()
 })
+
+test('결과를 저장하지 못하면 다시 보내기로 재시도한다', async () => {
+  const user = userEvent.setup()
+  vi.mocked(completePractice).mockRejectedValueOnce(new Error('boom'))
+  renderAt(practicePath)
+
+  await user.click(await screen.findByRole('button', { name: /abandon/ }))
+  await user.click(await screen.findByRole('button', { name: /accurate/ }))
+
+  const retry = await screen.findByRole('button', { name: '결과 다시 보내기' })
+  await user.click(retry)
+
+  const result = await screen.findByRole('region', { name: '결과' })
+  expect(result).toHaveTextContent('180')
+  expect(completePractice).toHaveBeenCalledTimes(2)
+})

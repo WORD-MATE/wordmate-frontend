@@ -74,13 +74,9 @@ export default function PracticeRun({ body }: PracticeRunProps) {
         promptLabel={questionTypePrompt[body.questionType]}
         answerIndexes={session.data.questions.map((question) => question.answerIndex)}
         pending={complete.pending}
+        failed={complete.error !== null}
         onFinish={finish}
       />
-      {complete.error && (
-        <p className="text-error pt-4 text-center text-[13px] leading-[19.5px]">
-          결과를 저장하지 못했어요. 다시 시도해주세요.
-        </p>
-      )}
     </>
   )
 }

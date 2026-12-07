@@ -137,3 +137,27 @@ test('결과를 불러오지 못하면 다시 시도 버튼을 보여준다', as
   expect(await screen.findByText('결과를 불러오지 못했어요.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
 })
+
+test('내 정보를 불러오지 못해도 순위와 점수로 내 줄을 찾는다', async () => {
+  vi.mocked(getMe).mockRejectedValue(new Error('boom'))
+  await renderPage()
+
+  const card = screen.getByRole('group', { name: '내 결과' })
+  expect(within(card).getByText('9')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: '한국 신고' })).not.toBeInTheDocument()
+})
+
+test('공동 1위도 시상대에 모두 올린다', async () => {
+  vi.mocked(getBattleResult).mockResolvedValue({
+    ...resultFixture,
+    ranking: resultFixture.ranking.map((entry, order) =>
+      order === 1 ? { ...entry, rank: 1, score: 1320 } : entry,
+    ),
+  })
+  await renderPage()
+
+  const podium = screen.getByRole('list', { name: '상위 3명' })
+  const places = within(podium).getAllByRole('listitem')
+  expect(places).toHaveLength(3)
+  expect(places.map((place) => place.textContent).join(' ')).toContain('옥물결')
+})

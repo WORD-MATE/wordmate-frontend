@@ -135,3 +135,76 @@ test('퀴즈가 없으면 안내를 보여준다', async () => {
     await screen.findByRole('heading', { name: '풀 수 있는 퀴즈가 없어요' }),
   ).toBeInTheDocument()
 })
+
+test('선택지가 없는 문항은 직접 적어서 답한다', async () => {
+  const user = userEvent.setup()
+  vi.mocked(getTodayMorning).mockResolvedValue({
+    ...morningFixture,
+    quizzes: [
+      {
+        index: 0,
+        type: 'QUESTION',
+        question: '문장에서 반복되는 것은 무엇인가요?',
+        choices: null,
+        answers: ['작은 습관'],
+        explanation: '작은 습관이 매일 반복돼요.',
+      },
+    ],
+  })
+  vi.mocked(completeMorningQuiz).mockResolvedValue({
+    correctCount: 1,
+    total: 1,
+    results: [{ index: 0, correct: true }],
+    xp: { earned: 5, blockedReason: null, todayTotal: 5 },
+    alreadyCompletedToday: false,
+    streak: null,
+  })
+
+  render(
+    <MemoryRouter>
+      <DailyQuizPage />
+    </MemoryRouter>,
+  )
+
+  const field = await screen.findByLabelText('답을 적어주세요')
+  await user.type(field, '작은 습관')
+  await user.click(screen.getByRole('button', { name: '확인' }))
+
+  expect(screen.getByText('정답이에요')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: '결과 보기' }))
+
+  expect(completeMorningQuiz).toHaveBeenCalledWith('2026-11-08', [
+    { index: 0, answer: '작은 습관' },
+  ])
+  expect(await screen.findByRole('region', { name: '퀴즈 결과' })).toBeInTheDocument()
+})
+
+test('선택지가 없는 문항에서 틀리면 정답을 보여준다', async () => {
+  const user = userEvent.setup()
+  vi.mocked(getTodayMorning).mockResolvedValue({
+    ...morningFixture,
+    quizzes: [
+      {
+        index: 0,
+        type: 'QUESTION',
+        question: '문장에서 반복되는 것은 무엇인가요?',
+        choices: null,
+        answers: ['작은 습관'],
+        explanation: null,
+      },
+    ],
+  })
+
+  render(
+    <MemoryRouter>
+      <DailyQuizPage />
+    </MemoryRouter>,
+  )
+
+  await user.type(await screen.findByLabelText('답을 적어주세요'), '큰 결심')
+  await user.click(screen.getByRole('button', { name: '확인' }))
+
+  expect(screen.getByText('오답이에요')).toBeInTheDocument()
+  expect(screen.getByText('작은 습관')).toBeInTheDocument()
+})

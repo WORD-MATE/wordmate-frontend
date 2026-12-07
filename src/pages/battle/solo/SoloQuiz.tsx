@@ -8,6 +8,7 @@ type SoloQuizProps = {
   promptLabel: string
   answerIndexes: (number | null)[]
   pending: boolean
+  failed: boolean
   onFinish: (answers: SoloAnswer[]) => void
 }
 
@@ -17,6 +18,7 @@ export default function SoloQuiz({
   promptLabel,
   answerIndexes,
   pending,
+  failed,
   onFinish,
 }: SoloQuizProps) {
   const [index, setIndex] = useState(0)
@@ -63,6 +65,23 @@ export default function SoloQuiz({
   }, [answers, done, onFinish])
 
   if (done) {
+    if (failed && !pending) {
+      return (
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-error text-center text-[15px] leading-[22.5px]">
+            결과를 저장하지 못했어요. 다시 시도해주세요.
+          </p>
+          <button
+            type="button"
+            onClick={() => onFinish(answers)}
+            className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-12 items-center justify-center rounded-md px-6 text-[15px] leading-[22.5px] font-bold"
+          >
+            결과 다시 보내기
+          </button>
+        </div>
+      )
+    }
+
     return (
       <p className="text-content-secondary text-center text-[15px] leading-[22.5px]">
         {pending ? '결과를 계산하는 중' : '결과를 기다리는 중'}
@@ -73,7 +92,7 @@ export default function SoloQuiz({
   const timePercent = (seconds / timeLimitSec) * 100
 
   const pick = (choiceIndex: number) => {
-    if (pickedIndex !== null) return
+    if (pickedIndex !== null || seconds === 0) return
     setPickedIndex(choiceIndex)
     setSeconds(0)
   }
@@ -121,7 +140,7 @@ export default function SoloQuiz({
           choices={current.choices}
           answerIndex={answerIndexes[index] ?? null}
           pickedIndex={pickedIndex}
-          disabled={false}
+          disabled={seconds === 0}
           onPick={pick}
         />
       </div>

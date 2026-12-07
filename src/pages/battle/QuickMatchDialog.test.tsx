@@ -125,3 +125,11 @@ test('닫힌 뒤에는 타이머가 돌지 않는다', () => {
 
   expect(onClose).not.toHaveBeenCalled()
 })
+
+test('모달이 사라지면 대기열에서 빠진다', () => {
+  const { unmount } = render(<QuickMatchDialog onClose={() => {}} />)
+
+  unmount()
+
+  expect(leaveMatchmaking).toHaveBeenCalledTimes(1)
+})

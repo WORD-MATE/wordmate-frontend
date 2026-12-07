@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { completeMorningQuiz, getTodayMorning, type MorningQuizResult } from '@/api/morning'
 import dailySun from '@/assets/daily-sun.png'
@@ -7,7 +7,7 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import AnswerChoices from '@/pages/study/multiple-choice/AnswerChoices'
 import StudyExitHeader from '@/pages/study/StudyExitHeader'
 import StudyHeader from '@/pages/study/StudyHeader'
-import { quizAnswerIndex, quizBadge } from '@/pages/daily/dailySentenceData'
+import { isQuizAnswerCorrect, quizAnswerIndex, quizBadge } from '@/pages/daily/dailySentenceData'
 import { paths } from '@/routes/paths'
 
 export default function DailyQuizPage() {
@@ -17,10 +17,13 @@ export default function DailyQuizPage() {
 
   const [index, setIndex] = useState(0)
   const [pickedIndex, setPickedIndex] = useState<number | null>(null)
+  const [typed, setTyped] = useState('')
+  const [given, setGiven] = useState<{ answer: string; correct: boolean } | null>(null)
   const [answers, setAnswers] = useState<{ index: number; answer: string }[]>([])
   const [result, setResult] = useState<MorningQuizResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   if (morningQuery.loading) {
     return (
@@ -43,8 +46,8 @@ export default function DailyQuizPage() {
 
   const quizzes = morning.quizzes
   const current = quizzes[Math.min(index, quizzes.length - 1)]
-  const answerIndex = quizAnswerIndex(current)
   const choices = current.choices ?? []
+  const multipleChoice = choices.length > 0
 
   const submit = async (collected: { index: number; answer: string }[]) => {
     setSubmitting(true)
@@ -59,10 +62,21 @@ export default function DailyQuizPage() {
     }
   }
 
+  const record = (answer: string) => {
+    setGiven({ answer, correct: isQuizAnswerCorrect(current, answer) })
+    setAnswers((prev) => [...prev, { index: current.index, answer }])
+  }
+
   const pick = (choiceIndex: number) => {
-    if (pickedIndex !== null) return
+    if (given !== null) return
     setPickedIndex(choiceIndex)
-    setAnswers((prev) => [...prev, { index: current.index, answer: choices[choiceIndex] ?? '' }])
+    record(choices[choiceIndex] ?? '')
+  }
+
+  const submitTyped = () => {
+    const trimmed = typed.trim()
+    if (given !== null || trimmed === '') return
+    record(trimmed)
   }
 
   const goNext = () => {
@@ -71,7 +85,10 @@ export default function DailyQuizPage() {
       return
     }
     setPickedIndex(null)
+    setTyped('')
+    setGiven(null)
     setIndex((prev) => prev + 1)
+    inputRef.current?.focus()
   }
 
   if (result !== null) {
@@ -130,8 +147,10 @@ export default function DailyQuizPage() {
     )
   }
 
-  const answered = pickedIndex !== null
-  const correct = pickedIndex === answerIndex
+  const answered = given !== null
+  const correct = given?.correct === true
+  const answerIndex =
+    quizAnswerIndex(current) ?? (correct && pickedIndex !== null ? pickedIndex : null)
 
   return (
     <div className="bg-background min-h-dvh">
@@ -152,15 +171,57 @@ export default function DailyQuizPage() {
           {current.question}
         </h1>
 
-        <div className="pt-5">
-          <AnswerChoices
-            choices={choices}
-            answerIndex={answerIndex}
-            pickedIndex={pickedIndex}
-            disabled={submitting}
-            onPick={pick}
-          />
-        </div>
+        {multipleChoice ? (
+          <div className="pt-5">
+            <AnswerChoices
+              choices={choices}
+              answerIndex={answerIndex}
+              pickedIndex={pickedIndex}
+              disabled={submitting}
+              onPick={pick}
+            />
+          </div>
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              submitTyped()
+            }}
+            className="flex flex-col gap-2.5 pt-5"
+          >
+            <input
+              ref={inputRef}
+              value={typed}
+              readOnly={answered}
+              onChange={(event) => setTyped(event.target.value)}
+              placeholder="답을 적어주세요"
+              aria-label="답을 적어주세요"
+              className={`bg-background-subtle placeholder:text-content-muted focus-visible:ring-content h-[60px] rounded-md border px-3.5 text-xl leading-[30px] font-bold outline-none focus-visible:ring-2 ${
+                answered
+                  ? correct
+                    ? 'border-content text-content'
+                    : 'border-error text-error'
+                  : 'text-content border-transparent'
+              }`}
+            />
+
+            {!answered && (
+              <button
+                type="submit"
+                disabled={typed.trim() === ''}
+                className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong disabled:bg-background-disabled disabled:text-content-muted h-12 w-full rounded-md px-5 text-[15px] leading-[22.5px] font-bold disabled:cursor-not-allowed"
+              >
+                확인
+              </button>
+            )}
+
+            {answered && !correct && (
+              <p className="text-content-secondary text-[15px] leading-[22.5px] tracking-[-0.15px]">
+                정답 <span className="text-content font-bold">{current.answers[0] ?? ''}</span>
+              </p>
+            )}
+          </form>
+        )}
 
         {answered && (
           <div className="flex flex-col pt-4">

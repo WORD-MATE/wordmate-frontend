@@ -40,6 +40,9 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
     return () => {
       active = false
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
+      if (closedRef.current) return
+      closedRef.current = true
+      void leaveMatchmaking().catch(() => undefined)
     }
   }, [])
 
