@@ -61,7 +61,7 @@ export function weeklyBars(
   todayIso: string,
 ): WeeklyBar[] {
   return series.map((point) => {
-    const date = new Date(point.date)
+    const date = new Date(`${point.date}T00:00:00`)
     const weekday = Number.isNaN(date.getTime()) ? '' : WEEKDAYS[(date.getDay() + 6) % 7]
 
     return { day: weekday, count: point.solvedCount, today: point.date === todayIso }

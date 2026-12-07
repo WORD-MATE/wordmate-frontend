@@ -64,6 +64,14 @@ export default function SoloQuiz({
     onFinish(answers)
   }, [answers, done, onFinish])
 
+  if (questions.length === 0) {
+    return (
+      <p className="text-content-secondary text-center text-[15px] leading-[22.5px]">
+        풀 수 있는 문항이 없어요.
+      </p>
+    )
+  }
+
   if (done) {
     if (failed && !pending) {
       return (
