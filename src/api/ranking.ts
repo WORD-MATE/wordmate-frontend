@@ -24,7 +24,7 @@ export type MyRank = {
   topPercent: number | null
   xp: number
   gapToNext: number | null
-  change: number
+  change: number | null
   rankingPublic: boolean
 }
 

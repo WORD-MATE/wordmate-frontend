@@ -1,4 +1,5 @@
 import { request } from '@/lib/api'
+import { MAX_PAGE_SIZE } from '@/api/types'
 import type { CursorPage, CursorParams, Me, PolicyType, UserSummary } from '@/api/types'
 
 export type XpSource =
@@ -67,6 +68,27 @@ export const getAvatars = () => request<Avatar[]>({ method: 'GET', url: '/users/
 
 export const getXpHistory = (params?: CursorParams) =>
   request<CursorPage<XpLog>>({ method: 'GET', url: '/users/me/xp-history', params })
+
+const MAX_XP_PAGES = 4
+
+export async function getRecentXpHistory(maxPages: number = MAX_XP_PAGES) {
+  const items: XpLog[] = []
+  const seenCursors = new Set<string>()
+  let cursor: string | undefined
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const result = await getXpHistory({ cursor, size: MAX_PAGE_SIZE })
+    items.push(...result.items)
+
+    const next = result.nextCursor ?? undefined
+    if (next === undefined || result.items.length === 0 || seenCursors.has(next)) break
+
+    seenCursors.add(next)
+    cursor = next
+  }
+
+  return items
+}
 
 export const getUserProfile = (userId: string) =>
   request<UserProfile>({ method: 'GET', url: `/users/${userId}` })

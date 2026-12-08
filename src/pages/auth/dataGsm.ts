@@ -1,4 +1,9 @@
-import { createCodeChallenge, createCodeVerifier, rememberCodeVerifier } from '@/lib/pkce'
+import {
+  createCodeChallenge,
+  createCodeVerifier,
+  createOauthState,
+  rememberLoginHandoff,
+} from '@/lib/pkce'
 import type { LoginNextStep } from '@/api/auth'
 import { paths } from '@/routes/paths'
 
@@ -13,7 +18,8 @@ export const dataGsmConfigured = () => DATAGSM_AUTH_URL !== '' && DATAGSM_CLIENT
 export async function startDataGsmLogin() {
   const verifier = createCodeVerifier()
   const challenge = await createCodeChallenge(verifier)
-  rememberCodeVerifier(verifier)
+  const state = createOauthState()
+  rememberLoginHandoff({ codeVerifier: verifier, state })
 
   const url = new URL(DATAGSM_AUTH_URL)
   url.searchParams.set('response_type', 'code')
@@ -21,6 +27,7 @@ export async function startDataGsmLogin() {
   url.searchParams.set('redirect_uri', dataGsmRedirectUri())
   url.searchParams.set('code_challenge', challenge)
   url.searchParams.set('code_challenge_method', 'S256')
+  url.searchParams.set('state', state)
 
   window.location.assign(url.toString())
 }

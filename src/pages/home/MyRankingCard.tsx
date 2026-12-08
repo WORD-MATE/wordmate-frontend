@@ -26,9 +26,9 @@ export default function MyRankingCard({ myRank, myUserId }: MyRankingCardProps) 
       <div className="flex items-start gap-3">
         <div className="flex flex-1 items-center gap-2.5">
           <p className="text-content text-[28px] leading-[33.6px] font-extrabold tracking-[-0.84px]">
-            {myRank ? `${myRank.rank}위` : '순위 없음'}
+            {myRank !== null && myRank.rank !== null ? `${myRank.rank}위` : '순위 없음'}
           </p>
-          {myRank !== null && myRank.change > 0 && (
+          {myRank !== null && myRank.change !== null && myRank.change > 0 && (
             <p className="bg-background-disabled flex h-[22px] items-center gap-0.5 rounded-xs pr-[7px] pl-[5px]">
               <RankUpIcon />
               <span className="text-info text-xs leading-[14.4px] font-bold">{myRank.change}</span>

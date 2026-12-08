@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import HomePage from '@/pages/home/HomePage'
 
 const home = {
@@ -62,9 +62,19 @@ const claimMission = vi.fn(async () => ({
 
 vi.mock('@/api/home', () => ({ getHome: () => Promise.resolve(home) }))
 
+vi.mock('@/api/study', () => ({
+  getStudySession: () =>
+    Promise.resolve({
+      sessionId: 'session-1',
+      mode: 'TYPING',
+      pack: { packId: 'pack-1', name: '수능 필수 영단어 Day 12' },
+    }),
+}))
+
 vi.mock('@/api/users', () => ({
   getMe: () => Promise.resolve(me),
   getXpHistory: () => Promise.resolve({ items: [], nextCursor: null }),
+  getRecentXpHistory: () => Promise.resolve([]),
 }))
 
 vi.mock('@/api/wrongNotes', () => ({
@@ -149,10 +159,28 @@ test('오늘 할 일 카드가 복습과 오답노트로 이동한다', async ()
   expectLinksTo(/오답노트/, '/wrong-notes')
 })
 
-test('이어서 학습 카드가 서버가 준 학습으로 이동한다', async () => {
-  await renderPage()
+function LocationProbe() {
+  const location = useLocation()
 
-  expectLinksTo(/수능 필수 영단어 Day 12/, '/word-packs/pack-1/study/multiple-choice')
+  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>
+}
+
+test('이어서 학습 카드가 서버가 준 세션으로 이어서 학습한다', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter>
+      <HomePage />
+      <LocationProbe />
+    </MemoryRouter>,
+  )
+  await screen.findAllByRole('link', { name: '학습하기' })
+
+  const cards = await screen.findAllByRole('button', { name: /수능 필수 영단어 Day 12/ })
+  await user.click(cards[0])
+
+  expect(await screen.findByTestId('location')).toHaveTextContent(
+    '/word-packs/pack-1/study/typing?session=session-1',
+  )
 })
 
 test('서버에서 받은 홈 정보를 보여준다', async () => {

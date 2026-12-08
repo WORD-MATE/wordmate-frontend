@@ -1,3 +1,5 @@
+export const MAX_PAGE_SIZE = 50
+
 export type CursorPage<T> = {
   items: T[]
   nextCursor: string | null
@@ -31,8 +33,8 @@ export type ClientPlatform = 'IOS' | 'ANDROID' | 'WEB'
 export type UserSummary = {
   userId: string
   name: string
-  grade: number
-  classNo: number
+  grade: number | null
+  classNo: number | null
   avatarId: string
   tier: string | null
 }

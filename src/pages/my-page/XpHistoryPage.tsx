@@ -2,7 +2,7 @@ import { useState } from 'react'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { XpCategoryIcon } from '@/components/icons/WordmateIcons'
 import PageTitle from '@/components/layout/PageTitle'
-import { getMe, getXpHistory } from '@/api/users'
+import { getMe, getRecentXpHistory } from '@/api/users'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { DAILY_XP_CAP, useTodayXp } from '@/pages/home/useTodayXp'
 import {
@@ -48,11 +48,11 @@ function EntryRow({ entry }: { entry: XpEntry }) {
 export default function XpHistoryPage() {
   const [filter, setFilter] = useState<XpFilter>('all')
 
-  const history = useApiQuery('xp-history', () => getXpHistory({ size: 100 }))
+  const history = useApiQuery('xp-history', () => getRecentXpHistory())
   const me = useApiQuery('me', getMe)
   const todayXp = useTodayXp()
 
-  const days = filterXpDays(groupXpHistory(history.data?.items ?? []), filter)
+  const days = filterXpDays(groupXpHistory(history.data ?? []), filter)
   const totalXp = me.data?.level.totalXp ?? 0
   const dailyLimit = DAILY_XP_CAP
   const todayPercent = Math.min(100, Math.round((todayXp.earned / dailyLimit) * 100))

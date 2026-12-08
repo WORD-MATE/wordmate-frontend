@@ -11,7 +11,7 @@ import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { paths } from '@/routes/paths'
 
-function Metric({ term, value, unit }: { term: string; value: number; unit: string }) {
+function Metric({ term, value, unit }: { term: string; value: number | null; unit: string }) {
   return (
     <div className="bg-background-subtle flex flex-col gap-1 rounded-md px-3.5 py-3">
       <dt className="text-content-muted text-xs leading-[18px] font-semibold tracking-[-0.15px]">
@@ -19,7 +19,7 @@ function Metric({ term, value, unit }: { term: string; value: number; unit: stri
       </dt>
       <dd className="flex items-baseline gap-1">
         <span className="text-content text-xl leading-[30px] font-extrabold tracking-[-0.4px]">
-          {value}
+          {value ?? '-'}
         </span>
         <span className="text-content-muted text-[13px] leading-[19.5px] font-semibold">
           {unit}
@@ -33,7 +33,7 @@ type ProfileCardProps = {
   name: string
   classroom: string
   streakDays: number
-  weeklyRank: number
+  weeklyRank: number | null
   battleWins: number
   level: LevelInfo | null
   avatarId: string | null

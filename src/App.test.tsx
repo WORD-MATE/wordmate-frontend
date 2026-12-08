@@ -46,6 +46,7 @@ vi.mock('@/api/users', () => ({
       teacherClasses: [],
     }),
   getXpHistory: () => Promise.resolve({ items: [], nextCursor: null }),
+  getRecentXpHistory: () => Promise.resolve([]),
 }))
 
 vi.mock('@/api/wrongNotes', () => ({

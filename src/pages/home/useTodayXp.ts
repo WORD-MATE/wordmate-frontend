@@ -1,4 +1,4 @@
-import { getXpHistory } from '@/api/users'
+import { getRecentXpHistory } from '@/api/users'
 import { useApiQuery } from '@/hooks/useApiQuery'
 
 export const DAILY_XP_CAP = 500
@@ -14,10 +14,10 @@ const isSameDay = (iso: string, today: Date) => {
 }
 
 export function useTodayXp() {
-  const query = useApiQuery('xp-history/today', () => getXpHistory({ size: 100 }))
+  const query = useApiQuery('xp-history/today', () => getRecentXpHistory(2))
   const today = new Date()
 
-  const earned = (query.data?.items ?? [])
+  const earned = (query.data ?? [])
     .filter((log) => log.blockedReason === null && isSameDay(log.createdAt, today))
     .reduce((total, log) => total + log.amount, 0)
 

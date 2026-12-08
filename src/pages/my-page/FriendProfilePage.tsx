@@ -43,7 +43,13 @@ export default function FriendProfilePage() {
   const profile = data
     ? {
         name: data.user.name,
-        subtitle: [`${data.user.grade}학년 ${data.user.classNo}반`, `Lv.${data.level}`, data.tier]
+        subtitle: [
+          data.user.grade === null || data.user.classNo === null
+            ? null
+            : `${data.user.grade}학년 ${data.user.classNo}반`,
+          `Lv.${data.level}`,
+          data.tier,
+        ]
           .filter(Boolean)
           .join(' · '),
         isFriend: data.relation.isFriend,

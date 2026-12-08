@@ -28,10 +28,10 @@ export type HomeMission = {
 }
 
 export type HomeWeeklyRank = {
-  rank: number
-  topPercent: number
+  rank: number | null
+  topPercent: number | null
   xp: number
-  change: number
+  change: number | null
 }
 
 export type HomeResponse = {
@@ -39,7 +39,7 @@ export type HomeResponse = {
   review: { dueCount: number } | null
   continueStudy: HomeContinueStudy | null
   streak: { current: number; best: number; todayDone: boolean } | null
-  missions: HomeMission[]
+  missions: HomeMission[] | null
   myWeeklyRank: HomeWeeklyRank | null
   recommendedPacks: PackSummary[]
 }

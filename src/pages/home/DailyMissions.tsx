@@ -3,6 +3,9 @@ import { claimMission, getMissions } from '@/api/missions'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
 
+const missionPercent = (done: number, total: number) =>
+  total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0
+
 export default function DailyMissions() {
   const query = useApiQuery('missions', getMissions)
   const claim = useApiMutation(claimMission)
@@ -64,7 +67,7 @@ export default function DailyMissions() {
                 <span className="bg-background-disabled block h-1 overflow-clip rounded-xs">
                   <span
                     className="bg-brand block h-1"
-                    style={{ width: `${(mission.done / mission.total) * 100}%` }}
+                    style={{ width: `${missionPercent(mission.done, mission.total)}%` }}
                   />
                 </span>
               </span>

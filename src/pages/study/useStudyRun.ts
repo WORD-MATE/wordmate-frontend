@@ -105,10 +105,6 @@ export function useStudyRun(sessionId: string) {
     setCursor((prev) => (prev ?? restoredRef.current.length) + 1)
   }, [])
 
-  const stop = useCallback(() => {
-    setCursor(total)
-  }, [total])
-
   useEffect(() => {
     if (!session || !finished || completion !== null || completingRef.current) return
     if (outcomes.length === 0) return
@@ -137,6 +133,5 @@ export function useStudyRun(sessionId: string) {
     pending,
     answer,
     goNext,
-    stop,
   }
 }

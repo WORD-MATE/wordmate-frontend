@@ -32,6 +32,7 @@ import { getMyRank } from '@/api/ranking'
 import { getBadges, getFriendRequests } from '@/api/social'
 import { getStreak } from '@/api/stats'
 import { getNotices } from '@/api/support'
+import { MAX_PAGE_SIZE } from '@/api/types'
 import { getMe, updatePrivacy, withdraw } from '@/api/users'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -47,7 +48,7 @@ export default function MyPage() {
   const me = useApiQuery('me', getMe)
   const streak = useApiQuery('stats/streak', getStreak)
   const myRank = useApiQuery('ranking/me', () => getMyRank({ period: 'WEEKLY' }))
-  const battles = useApiQuery('battles/history', () => getBattleHistory({ size: 100 }))
+  const battles = useApiQuery('battles/history', () => getBattleHistory({ size: MAX_PAGE_SIZE }))
   const requests = useApiQuery('friends/requests', getFriendRequests)
   const badges = useApiQuery('badges', () => getBadges())
   const devices = useApiQuery('devices', getDevices)
@@ -85,7 +86,7 @@ export default function MyPage() {
             : ''
         }
         streakDays={streak.data?.current ?? 0}
-        weeklyRank={myRank.data?.rank ?? 0}
+        weeklyRank={myRank.data?.rank ?? null}
         battleWins={battleWins}
         level={me.data?.level ?? null}
         avatarId={me.data?.avatarId ?? null}

@@ -11,8 +11,8 @@ export type RankingPeriod = 'weekly' | 'monthly' | 'total'
 export type RankedStudent = {
   id: string
   name: string
-  grade: number
-  classroom: number
+  grade: number | null
+  classroom: number | null
   tier: string
   me?: boolean
   rank: number
@@ -83,7 +83,7 @@ export function toMyRankSummary(myRank: MyRank, tier: string): MyRankSummary | n
 
   return {
     rank: myRank.rank,
-    change: myRank.change,
+    change: myRank.change ?? 0,
     xp: myRank.xp,
     topPercent: myRank.topPercent ?? 100,
     tier,
@@ -97,6 +97,11 @@ export function toMyRankSummary(myRank: MyRank, tier: string): MyRankSummary | n
 }
 
 export const classroomLabel = (student: Pick<RankedStudent, 'grade' | 'classroom'>) =>
-  `${student.grade}학년 ${student.classroom}반`
+  student.grade === null || student.classroom === null
+    ? ''
+    : `${student.grade}학년 ${student.classroom}반`
+
+export const studentCaption = (student: Pick<RankedStudent, 'grade' | 'classroom' | 'tier'>) =>
+  [classroomLabel(student), student.tier].filter((part) => Boolean(part)).join(' · ')
 
 export const formatXp = (xp: number) => xp.toLocaleString('ko-KR')

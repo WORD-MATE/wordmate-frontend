@@ -39,6 +39,7 @@ const items = [
 
 vi.mock('@/api/users', () => ({
   getXpHistory: () => Promise.resolve({ items, nextCursor: null }),
+  getRecentXpHistory: () => Promise.resolve(items),
   getMe: () =>
     Promise.resolve({
       userId: 'me-1',

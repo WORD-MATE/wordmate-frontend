@@ -1,4 +1,5 @@
 import { getHome } from '@/api/home'
+import { MAX_PAGE_SIZE } from '@/api/types'
 import { getMe } from '@/api/users'
 import { getWrongNotes } from '@/api/wrongNotes'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -17,7 +18,7 @@ export default function HomePage() {
   const home = useApiQuery('home', getHome)
   const me = useApiQuery('me', getMe)
   const wrongNotes = useApiQuery('wrong-notes/home', () =>
-    getWrongNotes({ status: 'ACTIVE', size: 100 }),
+    getWrongNotes({ status: 'ACTIVE', size: MAX_PAGE_SIZE }),
   )
 
   const level = me.data?.level ?? null

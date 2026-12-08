@@ -13,7 +13,8 @@ export type Friend = Person & { tier: string | null }
 
 export type FriendRequest = Person & { note: string; userId: string }
 
-export const classroomOf = (user: UserSummary) => `${user.grade}학년 ${user.classNo}반`
+export const classroomOf = (user: UserSummary) =>
+  user.grade === null || user.classNo === null ? '' : `${user.grade}학년 ${user.classNo}반`
 
 export const toPerson = (user: UserSummary): Person => ({
   id: user.userId,
@@ -51,4 +52,4 @@ export const toSentRequest = (request: {
 })
 
 export const friendSubtitle = (friend: Friend) =>
-  friend.tier === null ? friend.classroom : `${friend.classroom} · ${friend.tier}`
+  [friend.classroom, friend.tier].filter((part) => Boolean(part)).join(' · ')

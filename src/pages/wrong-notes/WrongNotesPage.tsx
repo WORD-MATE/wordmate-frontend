@@ -17,6 +17,7 @@ import {
   type WrongNoteSort,
   type WrongNoteTab,
 } from '@/pages/wrong-notes/wrongNotesData'
+import { MAX_PAGE_SIZE } from '@/api/types'
 import { deleteWrongNotes, getWrongNotes, graduateWrongNotes } from '@/api/wrongNotes'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -29,10 +30,14 @@ export default function WrongNotesPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
 
   const activeQuery = useApiQuery(`wrong-notes/active/${sort}`, () =>
-    getWrongNotes({ status: 'ACTIVE', sort: sort === 'most' ? 'MOST_WRONG' : 'RECENT', size: 100 }),
+    getWrongNotes({
+      status: 'ACTIVE',
+      sort: sort === 'most' ? 'MOST_WRONG' : 'RECENT',
+      size: MAX_PAGE_SIZE,
+    }),
   )
   const graduatedQuery = useApiQuery('wrong-notes/graduated', () =>
-    getWrongNotes({ status: 'GRADUATED', size: 100 }),
+    getWrongNotes({ status: 'GRADUATED', size: MAX_PAGE_SIZE }),
   )
 
   const graduate = useApiMutation(graduateWrongNotes)

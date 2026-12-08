@@ -12,7 +12,7 @@ export type WrongNoteWord = {
   meanings: string[]
   example: string | null
   derivatives: string[]
-  memoryStatus: MemoryStatus
+  memoryStatus: MemoryStatus | null
   favorite: boolean
 }
 

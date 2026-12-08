@@ -66,7 +66,8 @@ export default function StudySettingsPage() {
 
     try {
       const session = await getStudySession(sessionId)
-      navigate(studyRunPath(packId, learningModeOf[session.mode], session.sessionId))
+      const sessionPackId = session.pack?.packId ?? packId
+      navigate(studyRunPath(sessionPackId, learningModeOf[session.mode], session.sessionId))
     } catch {
       setStartError('이어할 학습을 불러오지 못했어요. 새로 시작해주세요.')
       setStarting(false)
