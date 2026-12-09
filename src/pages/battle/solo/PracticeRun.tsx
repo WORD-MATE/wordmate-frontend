@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
-import type { SoloAnswer } from '@/api/battles'
+import { useCallback, useRef } from 'react'
+import type { PracticeSession, SoloAnswer } from '@/api/battles'
 import { completePractice, startPractice } from '@/api/battles'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -14,7 +14,16 @@ type PracticeRunProps = {
 
 export default function PracticeRun({ body }: PracticeRunProps) {
   const key = `practice/${body.packId}/${body.questionType}/${body.questionCount}/${body.timeLimitSec}`
-  const session = useApiQuery(key, () => startPractice(body))
+  const startedRef = useRef<Promise<PracticeSession> | null>(null)
+  const session = useApiQuery(key, () => {
+    startedRef.current ??= startPractice(body)
+    return startedRef.current
+  })
+
+  const restart = () => {
+    startedRef.current = null
+    session.reload()
+  }
   const complete = useApiMutation(completePractice)
 
   const practiceId = session.data?.practiceId ?? null
@@ -30,7 +39,7 @@ export default function PracticeRun({ body }: PracticeRunProps) {
 
   const retry = () => {
     complete.reset()
-    session.reload()
+    restart()
   }
 
   if (session.loading) {
@@ -43,7 +52,7 @@ export default function PracticeRun({ body }: PracticeRunProps) {
         <p className="text-error text-sm leading-[21px]">연습을 시작하지 못했어요.</p>
         <button
           type="button"
-          onClick={session.reload}
+          onClick={restart}
           className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
         >
           다시 시도

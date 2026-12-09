@@ -95,6 +95,8 @@ export default function MultipleChoiceStudyPage() {
           direction={session.direction}
           outcomes={run.outcomes}
           completion={run.completion}
+          saveFailed={run.answerError !== null}
+          onRetrySave={run.retryComplete}
         />
       </div>
     )

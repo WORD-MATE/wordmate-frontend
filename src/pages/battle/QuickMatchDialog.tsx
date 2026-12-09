@@ -14,23 +14,35 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
   const [failed, setFailed] = useState(false)
   const closedRef = useRef(false)
   const timerRef = useRef<number | null>(null)
+  const enteredRef = useRef<Promise<boolean>>(Promise.resolve(false))
+
+  const leaveQueue = useCallback(() => {
+    void enteredRef.current
+      .then((entered) => (entered ? leaveMatchmaking() : undefined))
+      .catch(() => undefined)
+  }, [])
 
   const stop = useCallback(() => {
     if (!closedRef.current) {
       closedRef.current = true
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
-      void leaveMatchmaking().catch(() => undefined)
+      leaveQueue()
     }
     onClose()
-  }, [onClose])
+  }, [leaveQueue, onClose])
 
   const dialogRef = useDialogBehavior(stop)
 
   useEffect(() => {
     let active = true
-    enterMatchmaking().catch(() => {
-      if (active) setFailed(true)
-    })
+    closedRef.current = false
+
+    enteredRef.current = enterMatchmaking()
+      .then(() => true)
+      .catch(() => {
+        if (active) setFailed(true)
+        return false
+      })
 
     timerRef.current = window.setInterval(
       () => setSeconds((prev) => Math.min(prev + 1, QUICK_MATCH_TIMEOUT_SECONDS)),
@@ -42,9 +54,9 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
       if (timerRef.current !== null) window.clearInterval(timerRef.current)
       if (closedRef.current) return
       closedRef.current = true
-      void leaveMatchmaking().catch(() => undefined)
+      leaveQueue()
     }
-  }, [])
+  }, [leaveQueue])
 
   useEffect(() => {
     if (seconds < QUICK_MATCH_TIMEOUT_SECONDS || closedRef.current) return

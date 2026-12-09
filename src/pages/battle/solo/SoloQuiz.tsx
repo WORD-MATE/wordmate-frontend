@@ -26,6 +26,7 @@ export default function SoloQuiz({
   const [seconds, setSeconds] = useState(timeLimitSec)
   const [answers, setAnswers] = useState<SoloAnswer[]>([])
   const askedAtRef = useRef(0)
+  const elapsedRef = useRef<number | null>(null)
   const finishedRef = useRef(false)
 
   const current = questions[index]
@@ -39,7 +40,8 @@ export default function SoloQuiz({
     const question = questions[index]
     if (!question) return
 
-    const elapsedMs = askedAtRef.current === 0 ? 0 : Date.now() - askedAtRef.current
+    const elapsedMs = elapsedRef.current ?? timeLimitSec * 1000
+    elapsedRef.current = null
     setAnswers((prev) => [...prev, { index: question.index, choiceIndex: pickedIndex, elapsedMs }])
     setPickedIndex(null)
     setSeconds(timeLimitSec)
@@ -101,6 +103,7 @@ export default function SoloQuiz({
 
   const pick = (choiceIndex: number) => {
     if (pickedIndex !== null || seconds === 0) return
+    elapsedRef.current = askedAtRef.current === 0 ? 0 : Date.now() - askedAtRef.current
     setPickedIndex(choiceIndex)
     setSeconds(0)
   }

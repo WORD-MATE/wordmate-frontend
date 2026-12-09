@@ -43,6 +43,7 @@ export function useStudyRun(sessionId: string) {
   const [added, setAdded] = useState<StudyOutcome[] | null>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [completion, setCompletion] = useState<StudyCompletion | null>(null)
+  const [completeNonce, setCompleteNonce] = useState(0)
   const [answerError, setAnswerError] = useState<ApiError | null>(null)
   const [pending, setPending] = useState(false)
   const askedAtRef = useRef(0)
@@ -106,7 +107,8 @@ export function useStudyRun(sessionId: string) {
   }, [])
 
   useEffect(() => {
-    if (!session || !finished || completion !== null || completingRef.current) return
+    if (!session || session.status !== 'IN_PROGRESS') return
+    if (!finished || completion !== null || completingRef.current) return
     if (outcomes.length === 0) return
 
     completingRef.current = true
@@ -116,7 +118,12 @@ export function useStudyRun(sessionId: string) {
         completingRef.current = false
         setAnswerError(asApiError(caught))
       })
-  }, [completion, finished, outcomes.length, session])
+  }, [completeNonce, completion, finished, outcomes.length, session])
+
+  const retryComplete = useCallback(() => {
+    setAnswerError(null)
+    setCompleteNonce((value) => value + 1)
+  }, [])
 
   return {
     session,
@@ -133,5 +140,6 @@ export function useStudyRun(sessionId: string) {
     pending,
     answer,
     goNext,
+    retryComplete,
   }
 }

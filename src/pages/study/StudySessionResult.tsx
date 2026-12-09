@@ -22,6 +22,8 @@ type StudySessionResultProps = {
   direction: StudyDirection
   outcomes: StudyOutcome[]
   completion: StudyCompletion | null
+  saveFailed?: boolean
+  onRetrySave?: () => void
 }
 
 export default function StudySessionResult({
@@ -31,6 +33,8 @@ export default function StudySessionResult({
   direction,
   outcomes,
   completion,
+  saveFailed = false,
+  onRetrySave,
 }: StudySessionResultProps) {
   const navigate = useNavigate()
   const [startError, setStartError] = useState<string | null>(null)
@@ -72,6 +76,23 @@ export default function StudySessionResult({
       : null,
     startError,
   ].filter((text): text is string => text !== null)
+
+  if (completion === null && saveFailed && onRetrySave !== undefined) {
+    return (
+      <div className="mx-auto flex w-full max-w-[560px] flex-col items-start gap-3 px-5 py-20">
+        <p role="status" className="text-error text-[15px] leading-[22.5px]">
+          학습 결과를 저장하지 못했어요. 다시 시도하면 XP와 기록이 반영돼요.
+        </p>
+        <button
+          type="button"
+          onClick={onRetrySave}
+          className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-12 items-center justify-center rounded-md px-6 text-[15px] leading-[22.5px] font-bold"
+        >
+          결과 다시 저장
+        </button>
+      </div>
+    )
+  }
 
   return (
     <StudyResult

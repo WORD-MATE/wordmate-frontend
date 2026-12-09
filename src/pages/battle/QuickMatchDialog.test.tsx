@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { enterMatchmaking, leaveMatchmaking } from '@/api/battles'
 import QuickMatchDialog, { QUICK_MATCH_TIMEOUT_SECONDS } from '@/pages/battle/QuickMatchDialog'
@@ -81,7 +81,7 @@ test('Escape로 닫는다', async () => {
   expect(onClose).toHaveBeenCalled()
 })
 
-test('60초가 되면 스스로 닫히고 숫자는 60을 넘지 않는다', () => {
+test('60초가 되면 스스로 닫히고 숫자는 60을 넘지 않는다', async () => {
   vi.useFakeTimers()
   const onClose = vi.fn()
   render(<QuickMatchDialog onClose={onClose} />)
@@ -93,6 +93,8 @@ test('60초가 되면 스스로 닫히고 숫자는 60을 넘지 않는다', () 
   tick(1)
   expect(screen.getByTestId('quick-match-seconds')).toHaveTextContent('60')
   expect(onClose).toHaveBeenCalledTimes(1)
+
+  await act(async () => {})
   expect(leaveMatchmaking).toHaveBeenCalledTimes(1)
 })
 
@@ -126,10 +128,45 @@ test('닫힌 뒤에는 타이머가 돌지 않는다', () => {
   expect(onClose).not.toHaveBeenCalled()
 })
 
-test('모달이 사라지면 대기열에서 빠진다', () => {
+test('모달이 사라지면 대기열에서 빠진다', async () => {
   const { unmount } = render(<QuickMatchDialog onClose={() => {}} />)
 
   unmount()
 
-  expect(leaveMatchmaking).toHaveBeenCalledTimes(1)
+  await waitFor(() => expect(leaveMatchmaking).toHaveBeenCalledTimes(1))
+})
+
+test('대기열 입장 요청이 끝난 뒤에 퇴장 요청을 보낸다', async () => {
+  let release = () => {}
+  vi.mocked(enterMatchmaking).mockReturnValue(
+    new Promise((resolve) => {
+      release = () =>
+        resolve({ queuedAt: '2026-11-08T00:00:00.000Z', timeoutAt: '2026-11-08T00:01:00.000Z' })
+    }),
+  )
+
+  const user = userEvent.setup()
+  render(<QuickMatchDialog onClose={() => {}} />)
+
+  await user.click(screen.getByRole('button', { name: '매칭 취소' }))
+  expect(leaveMatchmaking).not.toHaveBeenCalled()
+
+  await act(async () => {
+    release()
+  })
+
+  await waitFor(() => expect(leaveMatchmaking).toHaveBeenCalledTimes(1))
+})
+
+test('대기열에 들어가지 못했으면 퇴장 요청을 보내지 않는다', async () => {
+  vi.mocked(enterMatchmaking).mockRejectedValue(new Error('boom'))
+
+  const user = userEvent.setup()
+  render(<QuickMatchDialog onClose={() => {}} />)
+
+  await screen.findByText('매칭 대기열에 들어가지 못했어요. 잠시 뒤 다시 시도해 주세요.')
+  await user.click(screen.getByRole('button', { name: '매칭 취소' }))
+
+  await act(async () => {})
+  expect(leaveMatchmaking).not.toHaveBeenCalled()
 })

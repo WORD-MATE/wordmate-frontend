@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '@/App'
+import { clearTokens, setTokens } from '@/lib/authTokens'
 
 vi.mock('@/api/home', () => ({
   getHome: () =>
@@ -69,7 +70,12 @@ vi.mock('@/api/ranking', () => ({
     Promise.resolve({ items: [], nextCursor: null, available: true, updatedAt: null }),
 }))
 
+beforeEach(() => {
+  clearTokens()
+})
+
 test('홈 경로에서 공통 레이아웃과 메인화면을 보여준다', async () => {
+  setTokens({ accessToken: 'token-1', refreshToken: 'refresh-1' })
   render(
     <MemoryRouter initialEntries={['/']}>
       <App />
@@ -89,6 +95,35 @@ test('로그인 경로에서는 공통 헤더를 보여주지 않는다', () => 
       <App />
     </MemoryRouter>,
   )
+
+  expect(screen.queryByRole('navigation', { name: '주요 메뉴' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'DataGSM으로 로그인' })).toBeInTheDocument()
+})
+
+test('로그인하지 않았으면 홈에서 로그인 화면으로 보낸다', () => {
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <App />
+    </MemoryRouter>,
+  )
+
+  expect(screen.queryByRole('navigation', { name: '주요 메뉴' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'DataGSM으로 로그인' })).toBeInTheDocument()
+})
+
+test('토큰이 지워지면 로그인 화면으로 보낸다', async () => {
+  setTokens({ accessToken: 'token-1', refreshToken: 'refresh-1' })
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <App />
+    </MemoryRouter>,
+  )
+
+  expect(screen.getByRole('navigation', { name: '주요 메뉴' })).toBeInTheDocument()
+
+  await act(async () => {
+    clearTokens()
+  })
 
   expect(screen.queryByRole('navigation', { name: '주요 메뉴' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'DataGSM으로 로그인' })).toBeInTheDocument()

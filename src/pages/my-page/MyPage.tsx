@@ -26,6 +26,7 @@ import ProfileCard from '@/pages/my-page/ProfileCard'
 import RankingBadgesSection from '@/pages/my-page/RankingBadgesSection'
 import { themeOptions, type ThemeMode } from '@/pages/my-page/myPageData'
 import { logout } from '@/api/auth'
+import { clearTokens } from '@/lib/authTokens'
 import { getBattleHistory } from '@/api/battles'
 import { getDevices } from '@/api/devices'
 import { getMyRank } from '@/api/ranking'
@@ -181,10 +182,17 @@ export default function MyPage() {
           description="학습 기록, 오답노트, 내 단어팩, XP와 랭킹 정보가 모두 삭제되고 되돌릴 수 없어요. 같은 DataGSM 계정으로 다시 로그인하면 새 계정으로 시작해요."
           confirmLabel="탈퇴하기"
           destructive
+          pending={deleteAccount.pending}
+          error={
+            deleteAccount.error === null ? null : '탈퇴하지 못했어요. 잠시 뒤 다시 시도해주세요.'
+          }
           onClose={() => setDialog(null)}
           onConfirm={async () => {
+            const result = await deleteAccount.run()
+            if (result === null) return
+
             setDialog(null)
-            await deleteAccount.run()
+            clearTokens()
             navigate(paths.login, { replace: true })
           }}
         />
