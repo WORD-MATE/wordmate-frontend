@@ -1,3 +1,4 @@
+import { CanceledError } from 'axios'
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse } from 'axios'
 import { CLIENT_PLATFORM, CLIENT_VERSION, api, request } from '@/lib/api'
 import { isApiError } from '@/lib/apiError'
@@ -129,4 +130,60 @@ test('재발급 뒤에도 401이면 다시 재발급하지 않는다', async () 
   })
 
   expect(calls.filter((call) => call.url === '/auth/refresh')).toHaveLength(1)
+})
+
+test('재발급이 네트워크·서버 오류로 실패하면 토큰을 지우지 않는다', async () => {
+  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+  queue(
+    { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
+    { status: 503, data: { code: 'SERVER_ERROR', message: '잠시 뒤 다시 시도해주세요.' } },
+  )
+
+  await expect(request({ method: 'GET', url: '/home' })).rejects.toMatchObject({
+    code: 'AUTH_EXPIRED',
+  })
+
+  expect(getRefreshToken()).toBe('refresh-1')
+})
+
+test('로그인·로그아웃 요청의 401은 재발급을 시도하지 않는다', async () => {
+  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+  queue({ status: 401, data: { code: 'AUTH_INVALID', message: '코드가 올바르지 않습니다.' } })
+
+  await expect(
+    request({ method: 'POST', url: '/auth/datagsm', data: { code: 'c' } }),
+  ).rejects.toMatchObject({ code: 'AUTH_INVALID' })
+
+  expect(calls.map((call) => call.url)).toEqual(['/auth/datagsm'])
+})
+
+test('이미 토큰이 바뀐 뒤 도착한 401은 재발급 없이 새 토큰으로 재시도한다', async () => {
+  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+
+  const adapterWithRotation: AxiosAdapter = async (config) => {
+    if (calls.length === 0) setTokens({ accessToken: 'fresh', refreshToken: 'refresh-2' })
+    return adapter(config)
+  }
+  api.defaults.adapter = adapterWithRotation
+
+  queue(
+    { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
+    { status: 200, data: { ok: true } },
+  )
+
+  await expect(request({ method: 'GET', url: '/home' })).resolves.toEqual({ ok: true })
+
+  expect(calls.map((call) => call.url)).toEqual(['/home', '/home'])
+  expect(header(1, 'Authorization')).toBe('Bearer fresh')
+})
+
+test('요청을 취소하면 네트워크 오류로 바꾸지 않는다', async () => {
+  api.defaults.adapter = async () => {
+    throw new CanceledError('취소됨')
+  }
+
+  const error = await request({ method: 'GET', url: '/home' }).catch((caught: unknown) => caught)
+
+  expect(error).toBeInstanceOf(CanceledError)
+  expect(isApiError(error)).toBe(false)
 })
