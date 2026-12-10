@@ -35,6 +35,8 @@ import AdminLayout from '@/pages/admin/AdminLayout'
 import AdminHomePage from '@/pages/admin/AdminHomePage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import AdminUserDetailPage from '@/pages/admin/AdminUserDetailPage'
+import AdminReportsPage from '@/pages/admin/AdminReportsPage'
+import AdminInquiriesPage from '@/pages/admin/AdminInquiriesPage'
 import { paths } from '@/routes/paths'
 
 export default function App() {
@@ -53,6 +55,8 @@ export default function App() {
         <Route path={paths.admin} element={<AdminHomePage />} />
         <Route path={paths.adminUsers} element={<AdminUsersPage />} />
         <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
+        <Route path={paths.adminReports} element={<AdminReportsPage />} />
+        <Route path={paths.adminInquiries} element={<AdminInquiriesPage />} />
       </Route>
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
