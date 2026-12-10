@@ -30,6 +30,16 @@ export const paths = {
   noticeDetail: '/my-page/notices/:noticeId',
   support: '/my-page/support',
   terms: '/my-page/terms',
+  admin: '/admin',
+  adminUsers: '/admin/users',
+  adminUserDetail: '/admin/users/:userId',
+  adminReports: '/admin/reports',
+  adminInquiries: '/admin/inquiries',
+  adminMorning: '/admin/morning',
+  adminForbiddenWords: '/admin/forbidden-words',
+  adminNotices: '/admin/notices',
+  adminSeasons: '/admin/seasons',
+  adminSystem: '/admin/system',
 } as const
 
 export const wordPackDetailPath = (packId: string) => `/word-packs/${packId}`
@@ -54,3 +64,5 @@ export const studyLogSessionPath = (sessionId: string) => `/study-log/${sessionI
 export const noticeDetailPath = (noticeId: string) => `/my-page/notices/${noticeId}`
 
 export const friendProfilePath = (friendId: string) => `/my-page/friends/${friendId}`
+
+export const adminUserDetailPath = (userId: string) => `/admin/users/${userId}`
