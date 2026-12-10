@@ -27,6 +27,7 @@ import {
   Quote,
 } from '@/pages/admin/AdminUi'
 import {
+  ADMIN_NOW,
   LIMITS,
   relativeTime,
   reportReasonLabel,
@@ -36,8 +37,11 @@ import {
   shortDate,
   suspiciousUsers,
   type Report,
-  type SuspiciousUser,
+  type ReportResolution,
+  type ReportResult,
   type ReportStatus,
+  type Sanction,
+  type SuspiciousUser,
 } from '@/pages/admin/adminData'
 import {
   buttonClass,
@@ -51,8 +55,7 @@ import { adminUserDetailPath } from '@/routes/paths'
 
 type ReportsTab = 'reports' | 'suspicious'
 type ReportFilter = 'OPEN' | 'ALL' | ReportStatus
-type ReportResult = 'DISMISSED' | 'WARNING' | 'SANCTIONED'
-type Sanction = 'WARNING' | 'XP_REVOKE' | 'SUSPEND' | 'BAN'
+type ResolveInput = Omit<ReportResolution, 'resolvedAt'>
 
 const filters: ReportFilter[] = ['OPEN', 'ALL', 'RECEIVED', 'IN_REVIEW', 'RESOLVED']
 
@@ -73,17 +76,78 @@ const sanctionOptions: { id: Sanction; label: string }[] = [
 
 const statusTone = (status: ReportStatus) => (status === 'IN_REVIEW' ? 'accent' : 'default')
 
-function ReportDetail({ report, onResolve }: { report: Report; onResolve: () => void }) {
+const resultLabel = (resolution: ReportResolution) => {
+  const base = resultOptions.find((option) => option.id === resolution.result)?.label ?? ''
+  if (resolution.result !== 'SANCTIONED' || !resolution.sanction) return base
+  const sanction = sanctionOptions.find((option) => option.id === resolution.sanction)?.label
+  return sanction ? `${base} · ${sanction}` : base
+}
+
+function ResolveForm({ onResolve }: { onResolve: (resolution: ResolveInput) => void }) {
   const memoId = useId()
   const [result, setResult] = useState<ReportResult | null>(null)
   const [sanction, setSanction] = useState<Sanction>('SUSPEND')
   const [memo, setMemo] = useState('')
 
   return (
+    <div className="flex flex-col gap-4">
+      <ChoiceGroup label="처리 결과" options={resultOptions} value={result} onChange={setResult} />
+      {result === 'SANCTIONED' && (
+        <ChoiceGroup
+          label="제재 단계"
+          options={sanctionOptions}
+          value={sanction}
+          onChange={setSanction}
+        />
+      )}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={memoId} className={fieldLabelClass}>
+          판단 메모
+        </label>
+        <textarea
+          id={memoId}
+          maxLength={LIMITS.memo}
+          value={memo}
+          onChange={(event) => setMemo(event.target.value)}
+          placeholder="판단 근거를 남겨 주세요 (필수)"
+          className={textareaClass}
+        />
+        <LengthCounter length={memo.length} max={LIMITS.memo} />
+      </div>
+      <div>
+        <button
+          type="button"
+          disabled={!result || !memo.trim()}
+          onClick={() => {
+            if (!result) return
+            onResolve({
+              result,
+              sanction: result === 'SANCTIONED' ? sanction : undefined,
+              memo: memo.trim(),
+            })
+          }}
+          className={buttonClass('primary')}
+        >
+          처리 완료
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ReportDetail({
+  report,
+  onResolve,
+}: {
+  report: Report
+  onResolve: (resolution: ResolveInput) => void
+}) {
+  return (
     <DetailPanel
       label="신고 상세"
       eyebrow={`${reportTargetLabel[report.targetType]} · ${reportReasonLabel[report.reason]} · ${relativeTime(report.receivedAt)}`}
       title={report.targetName}
+      selectionKey={report.reportGroupId}
       tag={<AdminTag tone={statusTone(report.status)}>{reportStatusLabel[report.status]}</AdminTag>}
     >
       <Quote>{report.detail}</Quote>
@@ -106,48 +170,29 @@ function ReportDetail({ report, onResolve }: { report: Report; onResolve: () => 
       <Divider />
 
       {report.status === 'RESOLVED' ? (
-        <DoneNote>처리 완료 · 결과를 바꾸면 이력이 남아요</DoneNote>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <ChoiceGroup
-            label="처리 결과"
-            options={resultOptions}
-            value={result}
-            onChange={setResult}
-          />
-          {result === 'SANCTIONED' && (
-            <ChoiceGroup
-              label="제재 단계"
-              options={sanctionOptions}
-              value={sanction}
-              onChange={setSanction}
-            />
+        <div className="flex flex-col gap-3">
+          {report.resolution && (
+            <>
+              <KeyValueList
+                items={[
+                  { label: '처리 결과', value: resultLabel(report.resolution) },
+                  {
+                    label: '처리 일시',
+                    value: (
+                      <span className="tabular-nums">
+                        {shortDate(report.resolution.resolvedAt)}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+              <Quote>{report.resolution.memo}</Quote>
+            </>
           )}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={memoId} className={fieldLabelClass}>
-              판단 메모
-            </label>
-            <textarea
-              id={memoId}
-              maxLength={LIMITS.memo}
-              value={memo}
-              onChange={(event) => setMemo(event.target.value)}
-              placeholder="판단 근거를 남겨 주세요 (필수)"
-              className={textareaClass}
-            />
-            <LengthCounter length={memo.length} max={LIMITS.memo} />
-          </div>
-          <div>
-            <button
-              type="button"
-              disabled={!result || !memo.trim()}
-              onClick={onResolve}
-              className={buttonClass('primary')}
-            >
-              처리 완료
-            </button>
-          </div>
+          <DoneNote>처리 완료 · 결과를 바꾸면 이력이 남아요</DoneNote>
         </div>
+      ) : (
+        <ResolveForm key={report.reportGroupId} onResolve={onResolve} />
       )}
     </DetailPanel>
   )
@@ -286,10 +331,12 @@ export default function AdminReportsPage() {
     { id: 'suspicious' as const, label: `부정 의심 ${suspiciousUsers.length}` },
   ]
 
-  const resolve = () => {
+  const resolve = (input: ResolveInput) => {
     setItems((prev) =>
       prev.map((report) =>
-        report.reportGroupId === selectedId ? { ...report, status: 'RESOLVED' } : report,
+        report.reportGroupId === selectedId
+          ? { ...report, status: 'RESOLVED', resolution: { ...input, resolvedAt: ADMIN_NOW } }
+          : report,
       ),
     )
     showToast('신고를 처리했어요')
@@ -307,7 +354,14 @@ export default function AdminReportsPage() {
           label="신고·제재 보기"
           options={tabOptions}
           value={tab}
-          onChange={(next) => setParams(next === 'suspicious' ? { tab: 'suspicious' } : {})}
+          onChange={(next) =>
+            setParams((prev) => {
+              const nextParams = new URLSearchParams(prev)
+              if (next === 'suspicious') nextParams.set('tab', 'suspicious')
+              else nextParams.delete('tab')
+              return nextParams
+            })
+          }
         />
       </div>
 
@@ -336,13 +390,7 @@ export default function AdminReportsPage() {
             ))}
           </InboxList>
 
-          {selected && (
-            <ReportDetail
-              key={`${selected.reportGroupId}-${selected.status}`}
-              report={selected}
-              onResolve={resolve}
-            />
-          )}
+          {selected && <ReportDetail report={selected} onResolve={resolve} />}
         </div>
       ) : (
         <SuspiciousSection />

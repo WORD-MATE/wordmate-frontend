@@ -51,9 +51,17 @@ type RowProps = {
 }
 
 export function AdminTableRow({ children, onOpen }: RowProps) {
+  // 텍스트를 드래그해 선택하는 중에는 행 클릭으로 보지 않는다.
+  const handleClick = onOpen
+    ? () => {
+        if (window.getSelection()?.toString()) return
+        onOpen()
+      }
+    : undefined
+
   return (
     <tr
-      onClick={onOpen}
+      onClick={handleClick}
       className={`max-md:border-border-default max-md:block max-md:border-b max-md:py-3 ${
         onOpen ? 'hover:bg-background-card cursor-pointer transition-colors' : ''
       }`}

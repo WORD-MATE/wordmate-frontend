@@ -10,15 +10,24 @@ export const maintenanceInfo: MaintenanceInfo = {
 
 export const DEFAULT_MAINTENANCE_MESSAGE = '서버 점검 중입니다.'
 
-const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+const kstFormat = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul',
+  month: 'numeric',
+  day: 'numeric',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
 
-const pad = (value: number) => String(value).padStart(2, '0')
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
 
+// 항상 한국 시간(KST)으로 표기한다. 오프셋이 없는 값은 KST로 본다.
 export function formatMaintenanceEnd(endsAt: string | null) {
   if (!endsAt) return null
-  const end = new Date(endsAt)
+  const end = new Date(HAS_OFFSET.test(endsAt) ? endsAt : `${endsAt}+09:00`)
   if (Number.isNaN(end.getTime())) return null
 
-  const day = `${end.getMonth() + 1}월 ${end.getDate()}일(${weekdays[end.getDay()]})`
-  return `${day} ${pad(end.getHours())}:${pad(end.getMinutes())}까지`
+  const parts = Object.fromEntries(kstFormat.formatToParts(end).map((p) => [p.type, p.value]))
+  return `${parts.month}월 ${parts.day}일(${parts.weekday}) ${parts.hour}:${parts.minute}까지`
 }

@@ -301,16 +301,20 @@ export function DetailPanel({
   eyebrow,
   title,
   tag,
+  selectionKey,
   children,
 }: {
   label: string
   eyebrow: ReactNode
   title: string
   tag?: ReactNode
+  /** 선택 항목이 바뀌었는지 구분하는 값. 제목이 같은 항목이 있을 때 넘겨요. */
+  selectionKey?: string
   children: ReactNode
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const firstRenderRef = useRef(true)
+  const changeKey = selectionKey ?? title
 
   useEffect(() => {
     if (firstRenderRef.current) {
@@ -319,7 +323,7 @@ export function DetailPanel({
     }
     const narrow = window.matchMedia?.('(max-width: 899px)').matches
     if (narrow) sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-  }, [title])
+  }, [changeKey])
 
   return (
     <section

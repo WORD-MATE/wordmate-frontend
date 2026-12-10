@@ -102,6 +102,7 @@ function NewMorning({ existingDates, onBack, onCreate }: NewMorningProps) {
       english: draft.english.trim(),
       korean: draft.korean.trim(),
       keywords: toKeywords(draft.keywords),
+      blank: draft.blank.trim(),
     })
   }
 
@@ -355,6 +356,7 @@ export default function AdminMorningPage() {
               items={[
                 { label: '뜻', value: selected.korean },
                 { label: '핵심 어휘', value: selected.keywords.join(' · ') },
+                ...(selected.blank ? [{ label: '빈칸 정답', value: selected.blank }] : []),
                 { label: '퀴즈', value: '빈칸 1 · 뜻 1 · 질문형 1' },
                 {
                   label: '참여',

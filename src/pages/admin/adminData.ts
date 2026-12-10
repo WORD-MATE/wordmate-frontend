@@ -41,6 +41,7 @@ export type AdminUser = {
   joinedAt: string
   totalXp: number
   reports: number
+  suspension?: { until: string; reason: string }
 }
 
 const student = (index: number): AdminUser => {
@@ -61,6 +62,7 @@ const student = (index: number): AdminUser => {
     joinedAt: `2026-0${(index % 8) + 2}-1${index % 9}`,
     totalXp: 4200 - index * 213,
     reports: index === 6 ? 3 : index === 9 ? 1 : 0,
+    ...(index === 6 && { suspension: { until: '2026.11.15까지', reason: '부정 행위' } }),
   }
 }
 
@@ -105,8 +107,15 @@ export const adminUsers: AdminUser[] = [
   },
 ]
 
-export const userAffiliation = (user: AdminUser) =>
-  user.role === 'TEACHER' ? '교사' : `${user.grade}학년 ${user.classNo}반 ${user.number}번`
+export const userAffiliation = (user: AdminUser) => {
+  if (user.role === 'TEACHER') return '교사'
+  const parts = [
+    user.grade != null ? `${user.grade}학년` : null,
+    user.classNo != null ? `${user.classNo}반` : null,
+    user.number != null ? `${user.number}번` : null,
+  ].filter((part): part is string => part !== null)
+  return parts.length > 0 ? parts.join(' ') : '-'
+}
 
 export type SchoolClass = { classId: string; grade: number; classNo: number }
 
@@ -123,6 +132,16 @@ export type ReportStatus = 'RECEIVED' | 'IN_REVIEW' | 'RESOLVED'
 export type ReportTargetType = 'USER' | 'PACK' | 'WORD'
 export type ReportReason = 'INAPPROPRIATE_CONTENT' | 'OFFENSIVE_REACTION' | 'CHEATING' | 'OTHER'
 
+export type ReportResult = 'DISMISSED' | 'WARNING' | 'SANCTIONED'
+export type Sanction = 'WARNING' | 'XP_REVOKE' | 'SUSPEND' | 'BAN'
+
+export type ReportResolution = {
+  result: ReportResult
+  sanction?: Sanction
+  memo: string
+  resolvedAt: string
+}
+
 export type Report = {
   reportGroupId: string
   targetType: ReportTargetType
@@ -133,6 +152,7 @@ export type Report = {
   status: ReportStatus
   receivedAt: string
   detail: string
+  resolution?: ReportResolution
 }
 
 export const reports: Report[] = [
@@ -241,6 +261,7 @@ export type MorningContent = {
   english: string
   korean: string
   keywords: string[]
+  blank?: string
   status: MorningStatus
 }
 
@@ -296,6 +317,8 @@ export type Season = {
   participants: number
   pendingReports: number
   suspicious: number
+  confirmedAt?: string
+  confirmedBy?: string
 }
 
 export const seasons: Season[] = [
@@ -318,6 +341,8 @@ export const seasons: Season[] = [
     participants: 298,
     pendingReports: 0,
     suspicious: 0,
+    confirmedAt: '11.02 09:12',
+    confirmedBy: '한국',
   },
   {
     seasonId: 'm10',
@@ -338,6 +363,8 @@ export const seasons: Season[] = [
     participants: 305,
     pendingReports: 0,
     suspicious: 0,
+    confirmedAt: '10.26 09:30',
+    confirmedBy: '한국',
   },
 ]
 
@@ -394,18 +421,45 @@ export const forbiddenWords: ForbiddenWord[] = [
 export const normalizeWord = (value: string) =>
   value.toLowerCase().replace(/[\s\d\p{P}\p{S}]/gu, '')
 
-export function findForbiddenWord(text: string, words: ForbiddenWord[]) {
-  let normalized = normalizeWord(text)
-  for (const allowed of words.filter((word) => word.type === 'ALLOWED')) {
-    const allowedWord = normalizeWord(allowed.word)
-    if (allowedWord) normalized = normalized.replaceAll(allowedWord, '')
+// 단어 경계를 넘는 오탐을 막기 위해 공백·기호 단위로 끊어 검사한다.
+// 한 글자씩 띄어 쓴 우회("시 발", "f u c k")만 연속된 한 글자 조각을 이어 붙여 잡는다.
+function toCandidates(text: string) {
+  const tokens = text
+    .toLowerCase()
+    .split(/[\s\p{P}\p{S}]+/u)
+    .map((token) => token.replace(/\d/g, ''))
+    .filter(Boolean)
+
+  const candidates: string[] = []
+  let run = ''
+  for (const token of tokens) {
+    if ([...token].length === 1) {
+      run += token
+      continue
+    }
+    if (run) candidates.push(run)
+    run = ''
+    candidates.push(token)
   }
+  if (run) candidates.push(run)
+  return candidates
+}
+
+export function findForbiddenWord(text: string, words: ForbiddenWord[]) {
+  const allowedWords = words
+    .filter((word) => word.type === 'ALLOWED')
+    .map((word) => normalizeWord(word.word))
+    .filter(Boolean)
+  const candidates = toCandidates(text).map((candidate) =>
+    allowedWords.reduce((rest, allowed) => rest.replaceAll(allowed, ''), candidate),
+  )
+
   return (
     words
       .filter((word) => word.type === 'FORBIDDEN')
       .find((word) => {
         const forbiddenWord = normalizeWord(word.word)
-        return forbiddenWord !== '' && normalized.includes(forbiddenWord)
+        return forbiddenWord !== '' && candidates.some((value) => value.includes(forbiddenWord))
       }) ?? null
   )
 }

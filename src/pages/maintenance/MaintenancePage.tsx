@@ -1,16 +1,19 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import loudspeaker from '@/assets/icons/loudspeaker-32.svg'
 import { BrandLockup } from '@/components/icons/WordmateIcons'
 import {
   DEFAULT_MAINTENANCE_MESSAGE,
   formatMaintenanceEnd,
   maintenanceInfo,
+  type MaintenanceInfo,
 } from '@/pages/maintenance/maintenanceData'
 import { paths } from '@/routes/paths'
 
 export default function MaintenancePage() {
   const navigate = useNavigate()
-  const { message, endsAt } = maintenanceInfo
+  // 관리자 시스템 화면의 미리보기는 입력 중인 값을 router state로 넘겨 준다.
+  const preview = (useLocation().state as { preview?: MaintenanceInfo } | null)?.preview
+  const { message, endsAt } = preview ?? maintenanceInfo
   const end = formatMaintenanceEnd(endsAt)
 
   return (

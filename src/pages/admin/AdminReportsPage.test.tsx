@@ -70,3 +70,17 @@ test('부정 의심 탭에서 사용자를 제재할 수 있다', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByText('제재를 적용하고 사용자에게 알렸어요')).toBeInTheDocument()
 })
+
+test('처리한 결과와 메모가 처리 완료 상세에 남는다', async () => {
+  const user = userEvent.setup()
+  renderPage()
+
+  const detail = screen.getByRole('region', { name: '신고 상세' })
+  await user.click(within(detail).getByRole('radio', { name: '제재' }))
+  await user.type(within(detail).getByLabelText('판단 메모'), '정답 시간 로그 확인')
+  await user.click(within(detail).getByRole('button', { name: '처리 완료' }))
+
+  const done = screen.getByRole('region', { name: '신고 상세' })
+  expect(within(done).getByText('제재 · 일시 정지')).toBeInTheDocument()
+  expect(within(done).getByText('정답 시간 로그 확인')).toBeInTheDocument()
+})

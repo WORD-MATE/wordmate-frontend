@@ -19,6 +19,7 @@ import {
   type SeasonStatus,
 } from '@/pages/admin/adminData'
 import AdminIcon from '@/pages/admin/AdminIcon'
+import { currentUser } from '@/pages/admin/adminSession'
 import { buttonClass, fieldLabelClass, inboxClass, noteTextClass } from '@/pages/admin/adminStyles'
 import { useAdminToast } from '@/pages/admin/adminToast'
 
@@ -51,10 +52,21 @@ export default function AdminSeasonsPage() {
     return { ...entry, out, rank: out ? null : rank }
   })
 
-  const update = (status: SeasonStatus) =>
+  const update = (status: SeasonStatus, extra: Partial<Season> = {}) =>
     setItems((prev) =>
-      prev.map((season) => (season.seasonId === selectedId ? { ...season, status } : season)),
+      prev.map((season) =>
+        season.seasonId === selectedId ? { ...season, ...extra, status } : season,
+      ),
     )
+
+  const confirmSeason = () => {
+    const now = new Date()
+    const pad = (value: number) => String(value).padStart(2, '0')
+    update('CONFIRMED', {
+      confirmedAt: `${pad(now.getMonth() + 1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      confirmedBy: currentUser.name,
+    })
+  }
 
   const toggle = (userId: string) => {
     const next = new Set(excluded)
@@ -184,7 +196,11 @@ export default function AdminSeasonsPage() {
                   </p>
                 </div>
               ) : (
-                <DoneNote>11.02 09:12 · 한국 확정</DoneNote>
+                <DoneNote>
+                  {selected.confirmedAt
+                    ? `${selected.confirmedAt} · ${selected.confirmedBy ?? '관리자'} 확정`
+                    : '확정'}
+                </DoneNote>
               )}
             </>
           )}
@@ -198,7 +214,7 @@ export default function AdminSeasonsPage() {
           confirmLabel="확정"
           onClose={() => setConfirming(false)}
           onConfirm={() => {
-            update('CONFIRMED')
+            confirmSeason()
             setConfirming(false)
             showToast('시즌을 확정했어요')
           }}

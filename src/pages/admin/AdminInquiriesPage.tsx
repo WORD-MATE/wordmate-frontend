@@ -33,9 +33,41 @@ type InquiryFilter = 'OPEN' | 'ALL'
 
 type InquiryDetailProps = { inquiry: AdminInquiry; onAnswer: (answer: string) => void }
 
-function InquiryDetail({ inquiry, onAnswer }: InquiryDetailProps) {
+function AnswerForm({ onAnswer }: { onAnswer: (answer: string) => void }) {
   const answerId = useId()
   const [answer, setAnswer] = useState('')
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={answerId} className={fieldLabelClass}>
+          답변
+        </label>
+        <textarea
+          id={answerId}
+          maxLength={LIMITS.body}
+          value={answer}
+          onChange={(event) => setAnswer(event.target.value)}
+          placeholder="사용자에게 보낼 답변"
+          className={textareaClassFor('min-h-35')}
+        />
+        <LengthCounter length={answer.length} max={LIMITS.body} />
+      </div>
+      <div>
+        <button
+          type="button"
+          disabled={!answer.trim()}
+          onClick={() => onAnswer(answer.trim())}
+          className={buttonClass('primary')}
+        >
+          답변 보내기
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function InquiryDetail({ inquiry, onAnswer }: InquiryDetailProps) {
   const waiting = inquiry.status === 'RECEIVED'
 
   return (
@@ -43,6 +75,7 @@ function InquiryDetail({ inquiry, onAnswer }: InquiryDetailProps) {
       label="문의 상세"
       eyebrow={`${adminInquiryTypeLabel[inquiry.type]} · ${inquiry.user} · ${relativeTime(inquiry.createdAt)}`}
       title={inquiry.title}
+      selectionKey={inquiry.inquiryId}
       tag={
         <AdminTag tone={waiting ? 'accent' : 'default'}>
           {waiting ? '답변 대기' : '답변 완료'}
@@ -55,32 +88,7 @@ function InquiryDetail({ inquiry, onAnswer }: InquiryDetailProps) {
       <Divider />
 
       {waiting ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={answerId} className={fieldLabelClass}>
-              답변
-            </label>
-            <textarea
-              id={answerId}
-              maxLength={LIMITS.body}
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              placeholder="사용자에게 보낼 답변"
-              className={textareaClassFor('min-h-35')}
-            />
-            <LengthCounter length={answer.length} max={LIMITS.body} />
-          </div>
-          <div>
-            <button
-              type="button"
-              disabled={!answer.trim()}
-              onClick={() => onAnswer(answer.trim())}
-              className={buttonClass('primary')}
-            >
-              답변 보내기
-            </button>
-          </div>
-        </div>
+        <AnswerForm key={inquiry.inquiryId} onAnswer={onAnswer} />
       ) : (
         <div className="flex flex-col gap-3">
           {inquiry.answer && <Quote>{inquiry.answer.body}</Quote>}
@@ -147,13 +155,7 @@ export default function AdminInquiriesPage() {
           ))}
         </InboxList>
 
-        {selected && (
-          <InquiryDetail
-            key={`${selected.inquiryId}-${selected.status}`}
-            inquiry={selected}
-            onAnswer={answer}
-          />
-        )}
+        {selected && <InquiryDetail inquiry={selected} onAnswer={answer} />}
       </div>
     </div>
   )

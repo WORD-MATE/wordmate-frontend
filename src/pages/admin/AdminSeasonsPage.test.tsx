@@ -40,7 +40,7 @@ test('시즌을 확정하면 되돌릴 수 없다는 확인을 거쳐 확정된�
   await user.click(within(dialog).getByRole('button', { name: '확정' }))
 
   expect(screen.getByText('시즌을 확정했어요')).toBeInTheDocument()
-  expect(screen.getByText('11.02 09:12 · 한국 확정')).toBeInTheDocument()
+  expect(screen.getByText(/^\d{2}\.\d{2} \d{2}:\d{2} · 한국 확정$/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /순위에서 제외$/ })).not.toBeInTheDocument()
 })
 

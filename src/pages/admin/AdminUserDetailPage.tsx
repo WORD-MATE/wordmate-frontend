@@ -97,7 +97,7 @@ function UserDetail({ user }: { user: AdminUser }) {
   const isSelf = user.userId === currentUser.userId
   const [status, setStatus] = useState<AccountStatus>(user.status)
   const [suspension, setSuspension] = useState<Suspension | null>(
-    user.status === 'SUSPENDED' ? { until: '2026.11.15', reason: '부정 행위' } : null,
+    user.status === 'SUSPENDED' ? (user.suspension ?? { until: '-', reason: '-' }) : null,
   )
   const [isAdmin, setIsAdmin] = useState(user.isAdmin)
   const [totalXp, setTotalXp] = useState(user.totalXp)

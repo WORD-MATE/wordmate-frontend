@@ -13,7 +13,6 @@ import {
 } from '@/pages/admin/AdminTable'
 import { AdminDialog, AdminPageHeader, AdminSection, AdminTag } from '@/pages/admin/AdminUi'
 import {
-  ADMIN_NOW,
   auditLogs,
   batchJobs,
   compareVersion,
@@ -51,6 +50,15 @@ const storePlaceholder: Record<Platform, string> = {
 
 const JOB_REQUEST_DELAY = 800
 
+// 기본 종료 예정: 내일 04:00 (datetime-local 형식)
+function defaultMaintenanceEnd() {
+  const end = new Date()
+  end.setDate(end.getDate() + 1)
+  end.setHours(4, 0, 0, 0)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}T04:00`
+}
+
 const formatRun = (iso: string) => iso.slice(5, 16).replace('T', ' ').replace('-', '.')
 
 const formatLogTime = (at: string) => at.slice(5).replace('-', '.')
@@ -60,7 +68,9 @@ export default function AdminSystemPage() {
   const baseId = useId()
   const [maintenance, setMaintenance] = useState(false)
   const [message, setMessage] = useState('11월 12일 02:00~04:00 서버 점검 중이에요.')
-  const [maintenanceEnd, setMaintenanceEnd] = useState('2026-11-12T04:00')
+  const [maintenanceEnd, setMaintenanceEnd] = useState(defaultMaintenanceEnd)
+  // 렌더 중에는 Date.now()를 부를 수 없어서, 입력을 바꾸거나 점검을 켜려는 때에 갱신해 둔다.
+  const [checkedAt, setCheckedAt] = useState(() => Date.now())
 
   const [versions, setVersions] = useState<Record<Platform, [string, string]>>({
     IOS: ['1.2.0', '1.3.0'],
@@ -83,7 +93,7 @@ export default function AdminSystemPage() {
   const failedCount = batchJobs.filter((job) => job.status === 'FAILED').length
 
   const endError =
-    maintenanceEnd && Date.parse(maintenanceEnd) <= Date.parse(ADMIN_NOW)
+    maintenanceEnd && Date.parse(maintenanceEnd) <= checkedAt
       ? '종료 예정 시각은 지금보다 뒤여야 해요'
       : null
   const maintenanceReady = endError === null
@@ -111,6 +121,7 @@ export default function AdminSystemPage() {
 
   const changeMaintenance = (checked: boolean) => {
     if (checked) {
+      setCheckedAt(Date.now())
       setConfirmMaintenance(true)
       return
     }
@@ -182,7 +193,10 @@ export default function AdminSystemPage() {
                 className={inputClass}
                 value={maintenanceEnd}
                 aria-invalid={endError !== null}
-                onChange={(event) => setMaintenanceEnd(event.target.value)}
+                onChange={(event) => {
+                  setCheckedAt(Date.now())
+                  setMaintenanceEnd(event.target.value)
+                }}
               />
               {endError ? (
                 <p className={errorTextClass}>{endError}</p>
@@ -203,7 +217,13 @@ export default function AdminSystemPage() {
               </button>
             </div>
           )}
-          <Link to={paths.maintenance} className={`${textLinkClass} self-start`}>
+          <Link
+            to={paths.maintenance}
+            state={{
+              preview: { message: message || null, endsAt: maintenanceEnd || null },
+            }}
+            className={`${textLinkClass} self-start`}
+          >
             사용자에게 보이는 점검 화면
             <AdminIcon name="chevronRight" size={14} />
           </Link>
