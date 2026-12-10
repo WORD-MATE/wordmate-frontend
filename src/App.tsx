@@ -31,6 +31,18 @@ import XpHistoryPage from '@/pages/my-page/XpHistoryPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
+import MaintenancePage from '@/pages/maintenance/MaintenancePage'
+import AdminLayout from '@/pages/admin/AdminLayout'
+import AdminHomePage from '@/pages/admin/AdminHomePage'
+import AdminUsersPage from '@/pages/admin/AdminUsersPage'
+import AdminUserDetailPage from '@/pages/admin/AdminUserDetailPage'
+import AdminReportsPage from '@/pages/admin/AdminReportsPage'
+import AdminInquiriesPage from '@/pages/admin/AdminInquiriesPage'
+import AdminMorningPage from '@/pages/admin/AdminMorningPage'
+import AdminForbiddenWordsPage from '@/pages/admin/AdminForbiddenWordsPage'
+import AdminNoticesPage from '@/pages/admin/AdminNoticesPage'
+import AdminSeasonsPage from '@/pages/admin/AdminSeasonsPage'
+import AdminSystemPage from '@/pages/admin/AdminSystemPage'
 import { paths } from '@/routes/paths'
 
 export default function App() {
@@ -38,6 +50,7 @@ export default function App() {
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
+      <Route path={paths.maintenance} element={<MaintenancePage />} />
       <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
       <Route path={paths.battleLive} element={<LiveBattlePage />} />
       <Route path={paths.battleResult} element={<BattleResultPage />} />
@@ -45,6 +58,18 @@ export default function App() {
       <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route path={paths.typingStudy} element={<TypingStudyPage />} />
       <Route path={paths.todaySentenceQuiz} element={<DailyQuizPage />} />
+      <Route element={<AdminLayout />}>
+        <Route path={paths.admin} element={<AdminHomePage />} />
+        <Route path={paths.adminUsers} element={<AdminUsersPage />} />
+        <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
+        <Route path={paths.adminReports} element={<AdminReportsPage />} />
+        <Route path={paths.adminInquiries} element={<AdminInquiriesPage />} />
+        <Route path={paths.adminMorning} element={<AdminMorningPage />} />
+        <Route path={paths.adminForbiddenWords} element={<AdminForbiddenWordsPage />} />
+        <Route path={paths.adminNotices} element={<AdminNoticesPage />} />
+        <Route path={paths.adminSeasons} element={<AdminSeasonsPage />} />
+        <Route path={paths.adminSystem} element={<AdminSystemPage />} />
+      </Route>
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.wordPacks} element={<WordPacksPage />} />
