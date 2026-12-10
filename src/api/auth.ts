@@ -1,5 +1,5 @@
 import { request } from '@/lib/api'
-import { clearTokens, setTokens } from '@/lib/authTokens'
+import { clearSession, markSignedIn } from '@/lib/session'
 
 export type LoginNextStep = 'TERMS_AGREEMENT' | 'TEACHER_CLASS_SELECT' | 'HOME'
 
@@ -30,14 +30,14 @@ export async function loginWithDataGsm(body: LoginRequest) {
     data: body,
   })
 
-  setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken })
+  markSignedIn()
   return result
 }
 
 export async function logout() {
   try {
-    await request<void>({ method: 'POST', url: '/auth/logout' })
+    await request<void>({ method: 'POST', url: '/auth/logout', data: {} })
   } finally {
-    clearTokens()
+    clearSession()
   }
 }

@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '@/App'
-import { clearTokens, setTokens } from '@/lib/authTokens'
+import { clearSession, markSignedIn } from '@/lib/session'
 
 vi.mock('@/api/home', () => ({
   getHome: () =>
@@ -71,11 +71,11 @@ vi.mock('@/api/ranking', () => ({
 }))
 
 beforeEach(() => {
-  clearTokens()
+  clearSession()
 })
 
 test('홈 경로에서 공통 레이아웃과 메인화면을 보여준다', async () => {
-  setTokens({ accessToken: 'token-1', refreshToken: 'refresh-1' })
+  markSignedIn()
   render(
     <MemoryRouter initialEntries={['/']}>
       <App />
@@ -112,7 +112,7 @@ test('로그인하지 않았으면 홈에서 로그인 화면으로 보낸다', 
 })
 
 test('토큰이 지워지면 로그인 화면으로 보낸다', async () => {
-  setTokens({ accessToken: 'token-1', refreshToken: 'refresh-1' })
+  markSignedIn()
   render(
     <MemoryRouter initialEntries={['/']}>
       <App />
@@ -122,7 +122,7 @@ test('토큰이 지워지면 로그인 화면으로 보낸다', async () => {
   expect(screen.getByRole('navigation', { name: '주요 메뉴' })).toBeInTheDocument()
 
   await act(async () => {
-    clearTokens()
+    clearSession()
   })
 
   expect(screen.queryByRole('navigation', { name: '주요 메뉴' })).not.toBeInTheDocument()

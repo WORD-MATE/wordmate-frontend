@@ -26,7 +26,7 @@ import ProfileCard from '@/pages/my-page/ProfileCard'
 import RankingBadgesSection from '@/pages/my-page/RankingBadgesSection'
 import { themeOptions, type ThemeMode } from '@/pages/my-page/myPageData'
 import { logout } from '@/api/auth'
-import { clearTokens } from '@/lib/authTokens'
+import { clearSession } from '@/lib/session'
 import { getBattleHistory } from '@/api/battles'
 import { getDevices } from '@/api/devices'
 import { getMyRank } from '@/api/ranking'
@@ -192,7 +192,7 @@ export default function MyPage() {
             if (result === null) return
 
             setDialog(null)
-            clearTokens()
+            clearSession()
             navigate(paths.login, { replace: true })
           }}
         />
