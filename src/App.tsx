@@ -31,6 +31,10 @@ import XpHistoryPage from '@/pages/my-page/XpHistoryPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
+import AdminLayout from '@/pages/admin/AdminLayout'
+import AdminHomePage from '@/pages/admin/AdminHomePage'
+import AdminUsersPage from '@/pages/admin/AdminUsersPage'
+import AdminUserDetailPage from '@/pages/admin/AdminUserDetailPage'
 import { paths } from '@/routes/paths'
 
 export default function App() {
@@ -45,6 +49,11 @@ export default function App() {
       <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route path={paths.typingStudy} element={<TypingStudyPage />} />
       <Route path={paths.todaySentenceQuiz} element={<DailyQuizPage />} />
+      <Route element={<AdminLayout />}>
+        <Route path={paths.admin} element={<AdminHomePage />} />
+        <Route path={paths.adminUsers} element={<AdminUsersPage />} />
+        <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
+      </Route>
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.wordPacks} element={<WordPacksPage />} />
