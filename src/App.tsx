@@ -31,6 +31,7 @@ import XpHistoryPage from '@/pages/my-page/XpHistoryPage'
 import SessionDetailPage from '@/pages/study-log/SessionDetailPage'
 import StudyLogPage from '@/pages/study-log/StudyLogPage'
 import WordPacksPage from '@/pages/word-packs/WordPacksPage'
+import MaintenancePage from '@/pages/maintenance/MaintenancePage'
 import AdminLayout from '@/pages/admin/AdminLayout'
 import AdminHomePage from '@/pages/admin/AdminHomePage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
@@ -47,6 +48,7 @@ export default function App() {
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
+      <Route path={paths.maintenance} element={<MaintenancePage />} />
       <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
       <Route path={paths.battleLive} element={<LiveBattlePage />} />
       <Route path={paths.battleResult} element={<BattleResultPage />} />
