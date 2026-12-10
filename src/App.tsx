@@ -37,6 +37,9 @@ import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import AdminUserDetailPage from '@/pages/admin/AdminUserDetailPage'
 import AdminReportsPage from '@/pages/admin/AdminReportsPage'
 import AdminInquiriesPage from '@/pages/admin/AdminInquiriesPage'
+import AdminMorningPage from '@/pages/admin/AdminMorningPage'
+import AdminForbiddenWordsPage from '@/pages/admin/AdminForbiddenWordsPage'
+import AdminNoticesPage from '@/pages/admin/AdminNoticesPage'
 import { paths } from '@/routes/paths'
 
 export default function App() {
@@ -57,6 +60,9 @@ export default function App() {
         <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
         <Route path={paths.adminReports} element={<AdminReportsPage />} />
         <Route path={paths.adminInquiries} element={<AdminInquiriesPage />} />
+        <Route path={paths.adminMorning} element={<AdminMorningPage />} />
+        <Route path={paths.adminForbiddenWords} element={<AdminForbiddenWordsPage />} />
+        <Route path={paths.adminNotices} element={<AdminNoticesPage />} />
       </Route>
       <Route element={<AppLayout />}>
         <Route path={paths.home} element={<HomePage />} />
