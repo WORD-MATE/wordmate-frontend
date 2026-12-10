@@ -44,7 +44,13 @@ export function toApiError(status: number | undefined, body: unknown): ApiError 
   return new ApiError(status ?? 0, { code, message: fallbackMessage[code] })
 }
 
-export const AUTH_ERROR_CODES = ['AUTH_INVALID', 'AUTH_EXPIRED', 'AUTH_REQUIRED'] as const
+export const AUTH_ERROR_CODES = [
+  'AUTH_INVALID',
+  'AUTH_EXPIRED',
+  'AUTH_REQUIRED',
+  'AUTH_REFRESH_EXPIRED',
+  'AUTH_REFRESH_REUSED',
+] as const
 
 export const isAuthError = (error: ApiError) =>
   error.status === 401 || (AUTH_ERROR_CODES as readonly string[]).includes(error.code)
