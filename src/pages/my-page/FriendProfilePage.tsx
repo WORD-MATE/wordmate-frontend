@@ -9,7 +9,12 @@ import {
 import PageTitle from '@/components/layout/PageTitle'
 import ReportDialog from '@/pages/battle/ReportDialog'
 import ConfirmDialog from '@/pages/my-page/ConfirmDialog'
-import { findFriendProfile, profileSubtitle } from '@/pages/my-page/friendProfileData'
+import { blockUser, getBadges, reportUser, unblockUser } from '@/api/social'
+import { getUserProfile } from '@/api/users'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { chipIconForAchievement } from '@/pages/my-page/achievementsData'
+import { reportReasonCode } from '@/pages/battle/reportData'
 import { paths } from '@/routes/paths'
 
 type OpenDialog = 'block' | 'report' | null
@@ -22,10 +27,50 @@ const quietButton =
 
 export default function FriendProfilePage() {
   const { friendId = '' } = useParams()
-  const profile = findFriendProfile(friendId)
-  const [blocked, setBlocked] = useState(false)
   const [reported, setReported] = useState(false)
   const [dialog, setDialog] = useState<OpenDialog>(null)
+
+  const profileQuery = useApiQuery(`users/${friendId}`, () => getUserProfile(friendId))
+  const badgesQuery = useApiQuery(`badges/${friendId}`, () => getBadges(friendId))
+
+  const block = useApiMutation(blockUser)
+  const unblock = useApiMutation(unblockUser)
+  const report = useApiMutation(reportUser)
+
+  const data = profileQuery.data
+  const blocked = data?.relation.isBlocked ?? false
+
+  const profile = data
+    ? {
+        name: data.user.name,
+        subtitle: [
+          data.user.grade === null || data.user.classNo === null
+            ? null
+            : `${data.user.grade}학년 ${data.user.classNo}반`,
+          `Lv.${data.level}`,
+          data.tier,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        isFriend: data.relation.isFriend,
+        featuredBadge: data.representativeBadge?.name ?? null,
+        achievements: (badgesQuery.data ?? [])
+          .filter((badge) => badge.type === 'ACHIEVEMENT' && badge.earned)
+          .map((badge) => ({
+            id: badge.badgeId,
+            icon: chipIconForAchievement(badge.name, badge.condition),
+            name: badge.name,
+          })),
+      }
+    : null
+
+  if (profileQuery.loading) {
+    return (
+      <p role="status" className="text-content-muted py-20 text-center text-sm leading-[21px]">
+        프로필을 불러오고 있어요
+      </p>
+    )
+  }
 
   if (!profile) {
     return (
@@ -46,11 +91,7 @@ export default function FriendProfilePage() {
     <div className="flex flex-col">
       <PageTitle title="프로필" backTo={paths.friends} backLabel="친구 목록으로 돌아가기" />
 
-      <div
-        className={`grid grid-cols-1 gap-x-3 gap-y-6 ${
-          blocked ? '' : 'desktop:grid-cols-[1fr_360px]'
-        }`}
-      >
+      <div className="grid grid-cols-1 gap-x-3 gap-y-6">
         <div className="flex min-w-0 flex-col gap-8">
           <section
             aria-label="프로필"
@@ -66,7 +107,7 @@ export default function FriendProfilePage() {
                   <span className="text-content truncate text-2xl leading-9 font-extrabold tracking-[-0.72px]">
                     {profile.name}
                   </span>
-                  {!blocked && (
+                  {!blocked && profile.isFriend && (
                     <span className="bg-background-disabled text-content-secondary flex h-[22px] shrink-0 items-center rounded-xs px-[7px] text-xs leading-[18px] font-semibold">
                       친구
                     </span>
@@ -74,10 +115,10 @@ export default function FriendProfilePage() {
                 </h2>
 
                 <p className="text-content-secondary text-[15px] leading-[22.5px] tracking-[-0.15px]">
-                  {profileSubtitle(profile)}
+                  {profile.subtitle}
                 </p>
 
-                {!blocked && (
+                {!blocked && profile.featuredBadge !== null && (
                   <p className="pt-1.5">
                     <span className="bg-background-disabled text-content-secondary inline-flex h-[22px] items-center gap-1 rounded-xs px-[7px] text-xs leading-[18px] font-semibold tracking-[-0.15px]">
                       <BadgeGoldSmallIcon />
@@ -90,15 +131,24 @@ export default function FriendProfilePage() {
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               {blocked ? (
-                <button type="button" onClick={() => setBlocked(false)} className={actionButton}>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await unblock.run(friendId)
+                    profileQuery.reload()
+                  }}
+                  className={actionButton}
+                >
                   차단 해제
                 </button>
               ) : (
                 <>
-                  <span className={`${actionButton} cursor-default`}>
-                    <Check16Icon />
-                    친구
-                  </span>
+                  {profile.isFriend && (
+                    <span className={`${actionButton} cursor-default`}>
+                      <Check16Icon />
+                      친구
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => setDialog('block')}
@@ -147,38 +197,6 @@ export default function FriendProfilePage() {
             </section>
           )}
         </div>
-
-        {!blocked && (
-          <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
-            <section
-              aria-label="이번 주 랭킹"
-              className="bg-background-card flex flex-col gap-4 rounded-lg p-5"
-            >
-              <h3 className="text-content text-base leading-6 font-bold tracking-[-0.15px]">
-                이번 주 랭킹
-              </h3>
-
-              <dl className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <dt className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-                    학교 순위
-                  </dt>
-                  <dd className="text-content text-[26px] leading-[39px] font-extrabold tracking-[-0.78px]">
-                    {profile.schoolRank}위
-                  </dd>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <dt className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-                    이번 주 XP
-                  </dt>
-                  <dd className="text-content text-[26px] leading-[39px] font-extrabold tracking-[-0.78px]">
-                    {profile.weeklyXp.toLocaleString()}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-          </div>
-        )}
       </div>
 
       {dialog === 'block' && (
@@ -188,9 +206,10 @@ export default function FriendProfilePage() {
           confirmLabel="차단"
           destructive
           onClose={() => setDialog(null)}
-          onConfirm={() => {
-            setBlocked(true)
+          onConfirm={async () => {
             setDialog(null)
+            await block.run(friendId)
+            profileQuery.reload()
           }}
         />
       )}
@@ -199,9 +218,14 @@ export default function FriendProfilePage() {
         <ReportDialog
           playerName={profile.name}
           onClose={() => setDialog(null)}
-          onSubmit={() => {
-            setReported(true)
+          onSubmit={async ({ reasonId, detail }) => {
             setDialog(null)
+            const result = await report.run({
+              targetId: friendId,
+              reason: reportReasonCode[reasonId] ?? 'OTHER',
+              detail: detail === '' ? undefined : detail,
+            })
+            if (result) setReported(true)
           }}
         />
       )}

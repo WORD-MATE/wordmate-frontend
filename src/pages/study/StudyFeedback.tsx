@@ -2,11 +2,11 @@ import { CheckIcon, CloseSmallIcon } from '@/components/icons/WordmateIcons'
 
 type StudyFeedbackProps = {
   correct: boolean
-  example: string
+  detail?: string
   onNext: () => void
 }
 
-export default function StudyFeedback({ correct, example, onNext }: StudyFeedbackProps) {
+export default function StudyFeedback({ correct, detail, onNext }: StudyFeedbackProps) {
   return (
     <div className="flex flex-col pt-6">
       <div className="flex items-start gap-2.5 pb-3.5">
@@ -25,9 +25,11 @@ export default function StudyFeedback({ correct, example, onNext }: StudyFeedbac
           >
             {correct ? '정답이에요' : '아쉬워요, 오답노트에 담았어요'}
           </span>
-          <span className="text-content-secondary block pt-0.5 text-sm leading-[21px] tracking-[-0.15px]">
-            {example}
-          </span>
+          {detail !== undefined && detail !== '' && (
+            <span className="text-content-secondary block pt-0.5 text-sm leading-[21px] tracking-[-0.15px]">
+              {detail}
+            </span>
+          )}
         </span>
       </div>
 

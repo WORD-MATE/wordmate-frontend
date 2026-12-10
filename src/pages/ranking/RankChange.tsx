@@ -1,7 +1,7 @@
 import { RankDownIcon, RankUpIcon } from '@/components/icons/WordmateIcons'
 
-export default function RankChange({ change }: { change: number }) {
-  if (change === 0) {
+export default function RankChange({ change }: { change: number | null }) {
+  if (change === null || change === 0) {
     return (
       <span className="text-content-muted text-xs leading-[18px] font-bold">
         <span aria-hidden="true">-</span>

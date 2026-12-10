@@ -65,7 +65,7 @@ export default function Podium({ label, variant, entries }: PodiumProps) {
             {entry.lines}
 
             <span
-              className={`flex w-full items-center justify-center rounded-t-sm font-extrabold tracking-[-0.15px] ${style.block.text} ${style.block.height[entry.rank]} ${
+              className={`flex w-full items-center justify-center rounded-t-sm font-extrabold tracking-[-0.15px] ${style.block.text} ${style.block.height[entry.rank] ?? style.block.height[3]} ${
                 first ? 'bg-brand text-content-on-accent' : style.block.rest
               }`}
             >

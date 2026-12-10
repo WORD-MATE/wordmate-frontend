@@ -1,6 +1,5 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
-import { hasWordPackDetail } from '@/pages/word-packs/wordPackDetailData'
 import { wordPackDetailPath } from '@/routes/paths'
 
 export type WordPack = {
@@ -48,16 +47,12 @@ export default function WordPackCard({ pack }: { pack: WordPack }) {
         id={nameId}
         className="text-content h-8 w-full truncate pt-1.5 text-[17px] leading-[25.5px] font-extrabold tracking-[-0.34px]"
       >
-        {hasWordPackDetail(pack.id) ? (
-          <Link
-            to={wordPackDetailPath(pack.id)}
-            className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:underline"
-          >
-            {pack.name}
-          </Link>
-        ) : (
-          pack.name
-        )}
+        <Link
+          to={wordPackDetailPath(pack.id)}
+          className="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+        >
+          {pack.name}
+        </Link>
       </h3>
 
       <p className="text-content-secondary line-clamp-2 flex-1 text-[13px] leading-[19.5px] tracking-[-0.15px]">

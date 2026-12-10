@@ -1,10 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
+import AuthCallbackPage from '@/pages/auth/AuthCallbackPage'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
+import SoloRunPage from '@/pages/battle/solo/SoloRunPage'
 import RankingPage from '@/pages/ranking/RankingPage'
 import DailySentencePage from '@/pages/daily/DailySentencePage'
 import DailyQuizPage from '@/pages/daily/DailyQuizPage'
@@ -37,10 +39,12 @@ export default function App() {
   return (
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
+      <Route path={paths.authCallback} element={<AuthCallbackPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
       <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
       <Route path={paths.battleLive} element={<LiveBattlePage />} />
       <Route path={paths.battleResult} element={<BattleResultPage />} />
+      <Route path={paths.battleSolo} element={<SoloRunPage />} />
       <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
       <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
       <Route path={paths.typingStudy} element={<TypingStudyPage />} />

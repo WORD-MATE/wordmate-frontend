@@ -1,6 +1,7 @@
 export const paths = {
   login: '/login',
   signUpTerms: '/sign-up/terms',
+  authCallback: '/auth/callback',
   home: '/',
   wordPacks: '/word-packs',
   wordPackDetail: '/word-packs/:packId',
@@ -13,6 +14,7 @@ export const paths = {
   battleWaitingRoom: '/battle/rooms/:roomId',
   battleLive: '/battle/rooms/:roomId/live',
   battleResult: '/battle/rooms/:roomId/result',
+  battleSolo: '/battle/solo/:mode',
   ranking: '/ranking',
   wrongNotes: '/wrong-notes',
   todaySentence: '/today-sentence',
@@ -48,6 +50,8 @@ export const battleWaitingRoomPath = (roomId: string) => `/battle/rooms/${roomId
 export const battleLivePath = (roomId: string) => `/battle/rooms/${roomId}/live`
 
 export const battleResultPath = (roomId: string) => `/battle/rooms/${roomId}/result`
+
+export const battleSoloPath = (mode: 'practice' | 'challenge') => `/battle/solo/${mode}`
 
 export const studyLogSessionPath = (sessionId: string) => `/study-log/${sessionId}`
 

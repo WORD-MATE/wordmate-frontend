@@ -1,9 +1,10 @@
-import type { DirectionId } from '@/pages/study/studySettingsData'
-import type { VocabularyWord } from '@/pages/word-packs/wordPackDetailData'
+import type { StudyQuestion } from '@/api/study'
+import type { StudyDirection } from '@/api/types'
+import { questionAnswerText, questionEnglish } from '@/pages/study/studySession'
 
 type FlashcardProps = {
-  word: VocabularyWord
-  direction: DirectionId
+  question: StudyQuestion
+  direction: StudyDirection
   flipped: boolean
   onFlip: () => void
 }
@@ -13,16 +14,16 @@ const faceClass =
 
 const labelClass = 'text-content-muted text-xs leading-[18px] font-bold'
 
-export default function Flashcard({ word, direction, flipped, onFlip }: FlashcardProps) {
-  const promptIsEnglish = direction === 'en-ko'
-  const prompt = promptIsEnglish ? word.word : word.meaning
-  const answer = promptIsEnglish ? word.meaning : word.word
+export default function Flashcard({ question, direction, flipped, onFlip }: FlashcardProps) {
+  const promptIsEnglish = direction === 'EN_TO_KO'
+  const answer = questionAnswerText(question, direction)
+  const english = questionEnglish(question, direction)
 
   return (
     <button
       type="button"
       onClick={onFlip}
-      aria-label={`${word.word} 카드 뒤집기`}
+      aria-label={`${english} 카드 뒤집기`}
       aria-pressed={flipped}
       className="h-80 w-full [perspective:1200px]"
     >
@@ -40,7 +41,7 @@ export default function Flashcard({ word, direction, flipped, onFlip }: Flashcar
                 : 'text-[28px] leading-[42px] tracking-[-0.84px]'
             }`}
           >
-            {prompt}
+            {question.prompt}
           </span>
           <span className="text-content-muted text-sm leading-[21px]">눌러서 뒤집기</span>
         </span>
@@ -56,7 +57,11 @@ export default function Flashcard({ word, direction, flipped, onFlip }: Flashcar
           >
             {answer}
           </span>
-          <span className="text-content-muted text-sm leading-[21px]">{word.example}</span>
+          {question.derivatives.length > 0 && (
+            <span className="text-content-muted text-sm leading-[21px]">
+              {question.derivatives.join(', ')}
+            </span>
+          )}
         </span>
       </span>
     </button>

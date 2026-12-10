@@ -22,25 +22,56 @@ import {
   MenuLinkRow,
   MenuSection,
 } from '@/pages/my-page/MenuSection'
-import { unreadNoticeCount } from '@/pages/my-page/noticesData'
 import ProfileCard from '@/pages/my-page/ProfileCard'
 import RankingBadgesSection from '@/pages/my-page/RankingBadgesSection'
-import {
-  achievements,
-  friendRequestCount,
-  loginDeviceCount,
-  themeOptions,
-  type ThemeMode,
-} from '@/pages/my-page/myPageData'
+import { themeOptions, type ThemeMode } from '@/pages/my-page/myPageData'
+import { logout } from '@/api/auth'
+import { clearSession } from '@/lib/session'
+import { getBattleHistory } from '@/api/battles'
+import { getDevices } from '@/api/devices'
+import { getMyRank } from '@/api/ranking'
+import { getBadges, getFriendRequests } from '@/api/social'
+import { getStreak } from '@/api/stats'
+import { getNotices } from '@/api/support'
+import { MAX_PAGE_SIZE } from '@/api/types'
+import { getMe, updatePrivacy, withdraw } from '@/api/users'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import { paths } from '@/routes/paths'
 
 type OpenDialog = 'logout' | 'deleteAccount' | null
 
 export default function MyPage() {
   const navigate = useNavigate()
-  const [rankingPublic, setRankingPublic] = useState(true)
   const [theme, setTheme] = useState<ThemeMode>('light')
   const [dialog, setDialog] = useState<OpenDialog>(null)
+
+  const me = useApiQuery('me', getMe)
+  const streak = useApiQuery('stats/streak', getStreak)
+  const myRank = useApiQuery('ranking/me', () => getMyRank({ period: 'WEEKLY' }))
+  const battles = useApiQuery('battles/history', () => getBattleHistory({ size: MAX_PAGE_SIZE }))
+  const requests = useApiQuery('friends/requests', getFriendRequests)
+  const badges = useApiQuery('badges', () => getBadges())
+  const devices = useApiQuery('devices', getDevices)
+  const notices = useApiQuery('notices', () => getNotices({ size: 20 }))
+
+  const savePrivacy = useApiMutation(updatePrivacy)
+  const signOut = useApiMutation(logout)
+  const deleteAccount = useApiMutation(withdraw)
+
+  const achievementBadges = (badges.data ?? []).filter((badge) => badge.type === 'ACHIEVEMENT')
+  const friendRequestCount = requests.data?.received.length ?? 0
+  const loginDeviceCount = (devices.data ?? []).length
+  const unreadNoticeCount = (notices.data?.items ?? []).filter((notice) => !notice.read).length
+  const rankingPublic = me.data?.rankingPublic ?? false
+  const battleWins = (battles.data?.items ?? []).filter(
+    (battle) => battle.outcome === 'WIN' || battle.outcome === 'WIN_BY_FORFEIT',
+  ).length
+
+  const toggleRankingPublic = async (next: boolean) => {
+    const saved = await savePrivacy.run(next)
+    if (saved) me.reload()
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -48,7 +79,20 @@ export default function MyPage() {
         마이페이지
       </h1>
 
-      <ProfileCard />
+      <ProfileCard
+        name={me.data?.name ?? ''}
+        classroom={
+          me.data && me.data.grade !== null && me.data.classNo !== null
+            ? `${me.data.grade}학년 ${me.data.classNo}반${me.data.number === null ? '' : ` ${me.data.number}번`}`
+            : ''
+        }
+        streakDays={streak.data?.current ?? 0}
+        weeklyRank={myRank.data?.rank ?? null}
+        battleWins={battleWins}
+        level={me.data?.level ?? null}
+        avatarId={me.data?.avatarId ?? null}
+        onProfileChange={me.reload}
+      />
 
       <RankingBadgesSection />
 
@@ -63,7 +107,7 @@ export default function MyPage() {
           to={paths.achievements}
           icon={<AchievementIcon />}
           label="업적"
-          note={`${achievements.earned}/${achievements.total}`}
+          note={`${achievementBadges.filter((badge) => badge.earned).length}/${achievementBadges.length}`}
         />
         <MenuLinkRow to={paths.xpHistory} icon={<XpHistoryIcon />} label="XP 적립 내역" />
       </MenuSection>
@@ -74,7 +118,7 @@ export default function MyPage() {
             label="랭킹 공개"
             labelHidden
             checked={rankingPublic}
-            onChange={setRankingPublic}
+            onChange={toggleRankingPublic}
           />
         </MenuControlRow>
 
@@ -124,9 +168,10 @@ export default function MyPage() {
           description="학습 기록은 그대로 남아 있어요."
           confirmLabel="로그아웃"
           onClose={() => setDialog(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
             setDialog(null)
-            navigate(paths.login)
+            await signOut.run()
+            navigate(paths.login, { replace: true })
           }}
         />
       )}
@@ -137,10 +182,18 @@ export default function MyPage() {
           description="학습 기록, 오답노트, 내 단어팩, XP와 랭킹 정보가 모두 삭제되고 되돌릴 수 없어요. 같은 DataGSM 계정으로 다시 로그인하면 새 계정으로 시작해요."
           confirmLabel="탈퇴하기"
           destructive
+          pending={deleteAccount.pending}
+          error={
+            deleteAccount.error === null ? null : '탈퇴하지 못했어요. 잠시 뒤 다시 시도해주세요.'
+          }
           onClose={() => setDialog(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
+            const result = await deleteAccount.run()
+            if (result === null) return
+
             setDialog(null)
-            navigate(paths.login)
+            clearSession()
+            navigate(paths.login, { replace: true })
           }}
         />
       )}

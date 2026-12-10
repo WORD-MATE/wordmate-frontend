@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { dataGsmConfigured, startDataGsmLogin } from '@/pages/auth/dataGsm'
 import {
   BrandLockup,
   LightningIcon,
@@ -47,6 +49,9 @@ const features = [
 ]
 
 export default function LoginPage() {
+  const [starting, setStarting] = useState(false)
+  const [loginError, setLoginError] = useState<string | null>(null)
+
   return (
     <div className="bg-background flex min-h-dvh flex-col lg:flex-row lg:p-4">
       <section className="bg-background-card relative flex min-h-dvh min-w-0 flex-1 items-center overflow-clip rounded-none px-6 pt-20 pb-28 lg:min-h-0 lg:rounded-lg lg:px-14 lg:pt-24 lg:pb-14">
@@ -151,11 +156,32 @@ export default function LoginPage() {
 
         <button
           type="button"
-          className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold lg:static lg:w-full lg:max-w-[416px]"
+          onClick={async () => {
+            if (!dataGsmConfigured()) {
+              setLoginError('로그인 설정이 없어 DataGSM으로 이동할 수 없어요.')
+              return
+            }
+
+            setLoginError(null)
+            setStarting(true)
+
+            try {
+              await startDataGsmLogin()
+            } catch {
+              setLoginError('로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.')
+              setStarting(false)
+            }
+          }}
+          aria-disabled={starting}
+          className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold aria-disabled:opacity-60 lg:static lg:w-full lg:max-w-[416px]"
         >
           <LoginIcon />
-          DataGSM으로 로그인
+          {starting ? '로그인 창으로 이동 중' : 'DataGSM으로 로그인'}
         </button>
+
+        <p role="status" aria-live="polite" className="text-alert pt-3 text-sm leading-[21px]">
+          {loginError ?? ''}
+        </p>
       </section>
     </div>
   )

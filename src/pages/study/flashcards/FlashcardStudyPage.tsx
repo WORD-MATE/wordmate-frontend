@@ -1,50 +1,46 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { discardStudySession } from '@/api/study'
 import { VolumeIcon } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
 import Flashcard from '@/pages/study/flashcards/Flashcard'
-import FlashcardResult from '@/pages/study/flashcards/FlashcardResult'
 import PauseStudyDialog from '@/pages/study/PauseStudyDialog'
 import StudyExitHeader from '@/pages/study/StudyExitHeader'
 import StudyHeader from '@/pages/study/StudyHeader'
-import {
-  buildSessionWords,
-  readStudySettings,
-  type FlashcardAnswer,
-} from '@/pages/study/studySession'
-import { hasWordPackDetail, wordPackDetail, words } from '@/pages/word-packs/wordPackDetailData'
-import { paths, wordPackDetailPath } from '@/routes/paths'
+import StudyRunNotice from '@/pages/study/StudyRunNotice'
+import StudySessionResult from '@/pages/study/StudySessionResult'
+import { questionEnglish } from '@/pages/study/studySession'
+import { modeLabel } from '@/pages/study/studySettingsData'
+import { useStudyRun } from '@/pages/study/useStudyRun'
+import { wordPackDetailPath } from '@/routes/paths'
 
 export default function FlashcardStudyPage() {
   const { packId = '' } = useParams()
   const [searchParams] = useSearchParams()
+  const sessionId = searchParams.get('session') ?? ''
   const navigate = useNavigate()
   const { speak, canSpeak, unavailableTitle } = useSpeakEnglish()
 
-  const settings = useMemo(() => readStudySettings(searchParams, words.length), [searchParams])
-  const [sessionWords, setSessionWords] = useState(() => buildSessionWords(words, settings))
-
-  const [index, setIndex] = useState(0)
+  const run = useStudyRun(sessionId)
   const [flipped, setFlipped] = useState(false)
-  const [answers, setAnswers] = useState<FlashcardAnswer[]>([])
   const [paused, setPaused] = useState(false)
-  const [finished, setFinished] = useState(false)
 
-  const current = sessionWords[index]
+  const { answer, current, goNext, pending } = run
+  const session = run.session
 
-  const answer = useCallback(
-    (value: FlashcardAnswer) => {
-      setAnswers((prev) => [...prev, value])
+  const mark = useCallback(
+    async (known: boolean) => {
+      if (pending || !current) return
+      const result = await answer({ known })
+      if (result === null) return
       setFlipped(false)
-      const next = index + 1
-      setIndex(next)
-      if (next >= sessionWords.length) setFinished(true)
+      goNext()
     },
-    [index, sessionWords.length],
+    [answer, current, goNext, pending],
   )
 
   useEffect(() => {
-    if (finished || paused) return
+    if (run.finished || paused) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -56,67 +52,57 @@ export default function FlashcardStudyPage() {
         setFlipped((prev) => !prev)
         return
       }
-      if (event.key === 'ArrowLeft') answer('unknown')
-      if (event.key === 'ArrowRight') answer('known')
+      if (event.key === 'ArrowLeft') void mark(false)
+      if (event.key === 'ArrowRight') void mark(true)
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [answer, finished, paused])
+  }, [mark, paused, run.finished])
 
-  const restart = () => {
-    setSessionWords(buildSessionWords(words, settings))
-    setIndex(0)
-    setFlipped(false)
-    setAnswers([])
-    setFinished(false)
+  if (sessionId === '') {
+    return <StudyRunNotice title="학습 정보가 없어요" packId={packId} toSettings />
   }
 
-  if (!hasWordPackDetail(packId)) {
+  if (run.loading) {
     return (
-      <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
-        <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
-        <Link to={paths.wordPacks} className="text-content font-semibold underline">
-          단어팩 목록으로
-        </Link>
-      </section>
+      <p role="status" className="text-content-muted py-20 text-center text-sm">
+        학습을 불러오고 있어요
+      </p>
     )
   }
 
-  if (sessionWords.length === 0) {
-    return (
-      <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
-        <h1 className="text-content text-xl font-bold">학습할 단어가 없어요</h1>
-        <Link to={wordPackDetailPath(packId)} className="text-content font-semibold underline">
-          단어팩으로 돌아가기
-        </Link>
-      </section>
-    )
+  if (!session) {
+    return <StudyRunNotice title="학습을 찾을 수 없어요" packId={packId} toSettings />
   }
 
-  const caption = `${wordPackDetail.name} · 플래시카드`
-  const solved = answers.length
+  const caption = `${session.pack?.name ?? '단어 학습'} · ${modeLabel[session.mode]}`
 
-  if (finished) {
+  if (run.finished) {
     return (
       <div className="bg-background min-h-dvh">
         <StudyExitHeader />
-        <FlashcardResult
+        <StudySessionResult
           caption={caption}
-          answers={sessionWords
-            .slice(0, answers.length)
-            .map((word, position) => ({ word, answer: answers[position] }))}
-          onRetry={restart}
+          packId={packId}
+          mode={session.mode}
+          direction={session.direction}
+          outcomes={run.outcomes}
+          completion={run.completion}
+          saveFailed={run.answerError !== null}
+          onRetrySave={run.retryComplete}
         />
       </div>
     )
   }
 
+  const english = current === null ? '' : questionEnglish(current, session.direction)
+
   return (
     <div className="bg-background min-h-dvh">
       <StudyHeader
-        current={Math.min(index + 1, sessionWords.length)}
-        total={sessionWords.length}
+        current={Math.min(run.index + 1, run.total)}
+        total={run.total}
         onExit={() => setPaused(true)}
       />
 
@@ -131,10 +117,10 @@ export default function FlashcardStudyPage() {
         <div className="flex justify-end pt-2">
           <button
             type="button"
-            onClick={() => current && speak(current.word)}
+            onClick={() => speak(english)}
             disabled={!canSpeak}
             title={unavailableTitle}
-            aria-label={current ? `${current.word} 발음 듣기` : '발음 듣기'}
+            aria-label={english === '' ? '발음 듣기' : `${english} 발음 듣기`}
             className="hover:bg-background-subtle flex size-10 shrink-0 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-40"
           >
             <VolumeIcon />
@@ -143,25 +129,33 @@ export default function FlashcardStudyPage() {
 
         {current && (
           <Flashcard
-            word={current}
-            direction={settings.direction}
+            question={current}
+            direction={session.direction}
             flipped={flipped}
             onFlip={() => setFlipped((prev) => !prev)}
           />
         )}
 
+        {run.answerError !== null && (
+          <p role="status" className="text-alert pt-4 text-sm leading-[21px]">
+            결과를 저장하지 못했어요. 다시 시도해주세요.
+          </p>
+        )}
+
         <div className="grid grid-cols-2 gap-2 pt-6">
           <button
             type="button"
-            onClick={() => answer('unknown')}
-            className="bg-background-subtle text-content hover:bg-background-disabled h-14 rounded-md px-5 text-base leading-6 font-bold"
+            disabled={pending}
+            onClick={() => void mark(false)}
+            className="bg-background-subtle text-content enabled:hover:bg-background-disabled h-14 rounded-md px-5 text-base leading-6 font-bold disabled:cursor-not-allowed"
           >
             몰라요
           </button>
           <button
             type="button"
-            onClick={() => answer('known')}
-            className="bg-brand text-content-on-accent hover:bg-brand-strong h-14 rounded-md px-5 text-base leading-6 font-bold"
+            disabled={pending}
+            onClick={() => void mark(true)}
+            className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong h-14 rounded-md px-5 text-base leading-6 font-bold disabled:cursor-not-allowed"
           >
             알아요
           </button>
@@ -170,14 +164,10 @@ export default function FlashcardStudyPage() {
 
       {paused && (
         <PauseStudyDialog
-          solvedCount={solved}
+          solvedCount={run.outcomes.length}
           onResume={() => setPaused(false)}
           onStop={() => {
-            if (solved > 0) {
-              setPaused(false)
-              setFinished(true)
-              return
-            }
+            if (run.outcomes.length === 0) void discardStudySession(sessionId).catch(() => {})
             navigate(wordPackDetailPath(packId))
           }}
         />

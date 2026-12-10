@@ -1,7 +1,9 @@
-import { useState } from 'react'
 import { DesktopIcon, MobileIcon } from '@/components/icons/WordmateIcons'
 import PageTitle from '@/components/layout/PageTitle'
-import { loginDevices as initialDevices, type LoginDevice } from '@/pages/my-page/devicesData'
+import { getDevices, signOutDevice } from '@/api/devices'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { toLoginDevice, type LoginDevice } from '@/pages/my-page/devicesData'
 import { paths } from '@/routes/paths'
 
 function DeviceIcon({ kind }: { kind: LoginDevice['kind'] }) {
@@ -9,14 +11,21 @@ function DeviceIcon({ kind }: { kind: LoginDevice['kind'] }) {
 }
 
 export default function LoginDevicesPage() {
-  const [devices, setDevices] = useState<LoginDevice[]>(initialDevices)
+  const query = useApiQuery('devices', getDevices)
+  const signOut = useApiMutation(signOutDevice)
 
+  const devices = (query.data ?? []).map(toLoginDevice)
   const otherDevices = devices.filter((device) => !device.current)
 
-  const logoutDevice = (deviceId: string) =>
-    setDevices((prev) => prev.filter((device) => device.id !== deviceId))
+  const logoutDevice = async (deviceId: string) => {
+    await signOut.run(deviceId)
+    query.reload()
+  }
 
-  const logoutOthers = () => setDevices((prev) => prev.filter((device) => device.current))
+  const logoutOthers = async () => {
+    for (const device of otherDevices) await signOut.run(device.id)
+    query.reload()
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col">
@@ -42,6 +51,18 @@ export default function LoginDevicesPage() {
             </button>
           )}
         </div>
+
+        {query.loading && (
+          <p className="text-content-muted pt-3 text-[13px] leading-[19.5px]">
+            기기 목록을 불러오고 있어요
+          </p>
+        )}
+
+        {query.error && (
+          <p role="status" className="text-content-muted pt-3 text-[13px] leading-[19.5px]">
+            기기 목록을 불러오지 못했어요
+          </p>
+        )}
 
         <ul className="bg-background-card mt-2 flex flex-col rounded-lg px-5 py-1">
           {devices.map((device) => (
@@ -83,7 +104,7 @@ export default function LoginDevicesPage() {
           ))}
         </ul>
 
-        {otherDevices.length === 0 && (
+        {!query.loading && !query.error && otherDevices.length === 0 && (
           <p className="text-content-muted pt-3 text-[13px] leading-[19.5px] tracking-[-0.15px]">
             이 기기 말고는 로그인된 기기가 없어요.
           </p>

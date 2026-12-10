@@ -4,26 +4,31 @@ import { AnswerIcon, ChevronDown18Icon, PlusIcon } from '@/components/icons/Word
 import PageTitle from '@/components/layout/PageTitle'
 import FaqSection from '@/pages/my-page/FaqSection'
 import InquiryForm from '@/pages/my-page/InquiryForm'
+import { createInquiry, getInquiries, getInquiry } from '@/api/support'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import {
-  inquiries as initialInquiries,
+  apiInquiryType,
   inquiryStatusLabel,
   inquiryTypeLabel,
+  toInquiry,
+  toInquiryBody,
   type Inquiry,
 } from '@/pages/my-page/supportData'
 import { paths } from '@/routes/paths'
 
 type SupportTab = 'faq' | 'inquiry'
 
-const todayLabel = () => {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}.${month}.${day}`
-}
+const newIdempotencyKey = () => window.crypto.randomUUID()
 
 function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
   const [open, setOpen] = useState(false)
-  const answered = inquiry.reply !== undefined
+  const answered = inquiry.answered
+
+  const detail = useApiQuery(
+    open ? `inquiries/${inquiry.id}` : `inquiries/${inquiry.id}/closed`,
+    () => (open ? getInquiry(inquiry.id).then(toInquiryBody) : Promise.resolve(null)),
+  )
 
   return (
     <li className="border-border-default border-t first:border-t-0">
@@ -66,11 +71,17 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
 
       {open && (
         <div className="flex flex-col gap-3 px-3.5 pb-4.5">
-          <p className="text-content-secondary text-sm leading-[23.8px] tracking-[-0.15px]">
-            {inquiry.body}
-          </p>
+          {detail.loading && (
+            <p className="text-content-muted text-sm leading-[21px]">문의를 불러오고 있어요</p>
+          )}
 
-          {inquiry.reply && (
+          {detail.data && (
+            <p className="text-content-secondary text-sm leading-[23.8px] tracking-[-0.15px]">
+              {detail.data.body}
+            </p>
+          )}
+
+          {detail.data?.reply && (
             <div className="bg-background flex items-start gap-3 rounded-md p-4">
               <span className="bg-brand flex size-8 shrink-0 items-center justify-center rounded-sm">
                 <AnswerIcon />
@@ -81,11 +92,11 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
                     WORD MATE 답변
                   </span>
                   <span className="text-content-muted text-xs leading-[18px] font-medium tracking-[-0.15px]">
-                    {inquiry.reply.date}
+                    {detail.data.reply.date}
                   </span>
                 </span>
                 <span className="text-content text-sm leading-[23.8px] tracking-[-0.15px]">
-                  {inquiry.reply.body}
+                  {detail.data.reply.body}
                 </span>
               </span>
             </div>
@@ -98,8 +109,12 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
 
 export default function SupportPage() {
   const [tab, setTab] = useState<SupportTab>('faq')
-  const [inquiries, setInquiries] = useState<Inquiry[]>(initialInquiries)
   const [composing, setComposing] = useState(false)
+
+  const query = useApiQuery('inquiries', () => getInquiries({ size: 50 }))
+  const submit = useApiMutation(createInquiry)
+
+  const inquiries = (query.data?.items ?? []).map(toInquiry)
 
   const tabOptions = [
     { id: 'faq' as const, label: '자주 묻는 질문' },
@@ -124,12 +139,17 @@ export default function SupportPage() {
       ) : composing ? (
         <InquiryForm
           onCancel={() => setComposing(false)}
-          onSubmit={({ type, title, body }) => {
-            setInquiries((prev) => [
-              { id: `inquiry-${prev.length + 1}`, type, title, body, date: todayLabel() },
-              ...prev,
-            ])
-            setComposing(false)
+          pending={submit.pending}
+          onSubmit={async ({ type, title, body }) => {
+            const result = await submit.run(
+              { type: apiInquiryType[type], title, content: body },
+              newIdempotencyKey(),
+            )
+
+            if (result) {
+              setComposing(false)
+              query.reload()
+            }
           }}
         />
       ) : (
@@ -148,7 +168,9 @@ export default function SupportPage() {
             </button>
           </div>
 
-          {inquiries.length === 0 ? (
+          {query.loading ? (
+            <p className="text-content-muted text-sm leading-[21px]">문의 내역을 불러오고 있어요</p>
+          ) : inquiries.length === 0 ? (
             <p className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
               아직 보낸 문의가 없어요.
             </p>

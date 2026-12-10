@@ -1,49 +1,4 @@
-export type BattleRecord = {
-  id: string
-  rank: string
-  name: string
-  caption: string
-  score: number
-  retired?: boolean
-}
-
-export const battleSummary = {
-  battles: 4,
-  winRate: 33,
-  averageAccuracy: 78,
-}
-
-export const battleRecords: BattleRecord[] = [
-  {
-    id: 'suneung-12',
-    rank: '1위',
-    name: '수능 필수 영단어 Day 12',
-    caption: '11.07 · 4명 중',
-    score: 1320,
-  },
-  {
-    id: 'textbook-2-3',
-    rank: '3위',
-    name: '교과서 2학년 3단원',
-    caption: '11.06 · 6명 중',
-    score: 980,
-  },
-  {
-    id: 'quick-1105',
-    rank: '2위',
-    name: '빠른 대결',
-    caption: '11.05 · 2명 중',
-    score: 1105,
-  },
-  {
-    id: 'it-english',
-    rank: '이탈',
-    name: 'IT 기술 영어',
-    caption: '11.03 · 5명 중',
-    score: 410,
-    retired: true,
-  },
-]
+import type { BattleHistoryItem, BattleQuestionType } from '@/api/battles'
 
 export const JOIN_CODE_LENGTH = 6
 
@@ -54,3 +9,39 @@ export const normalizeJoinCode = (value: string) =>
     .slice(0, JOIN_CODE_LENGTH)
 
 export const isJoinCodeComplete = (code: string) => code.length === JOIN_CODE_LENGTH
+
+export const isRetired = (item: BattleHistoryItem) => item.outcome === 'LEFT'
+
+export const rankLabel = (item: BattleHistoryItem) => {
+  if (isRetired(item)) return '이탈'
+  return item.rank === null ? '-' : `${item.rank}위`
+}
+
+export const historyCaption = (item: BattleHistoryItem) => {
+  const finished = new Date(item.finishedAt)
+  if (Number.isNaN(finished.getTime())) return `${item.participantCount}명 중`
+
+  const month = `${finished.getMonth() + 1}`.padStart(2, '0')
+  const day = `${finished.getDate()}`.padStart(2, '0')
+  return `${month}.${day} · ${item.participantCount}명 중`
+}
+
+export const ratioPercent = (value: number | null) =>
+  value === null ? null : Math.round(value * 100)
+
+export const percentText = (value: number | null) => {
+  const percent = ratioPercent(value)
+  return percent === null ? '-' : `${percent}`
+}
+
+export const questionTypeSummary: Record<BattleQuestionType, string> = {
+  EN_TO_KO_CHOICE: '뜻 4지선다',
+  KO_TO_EN_CHOICE: '영어 4지선다',
+}
+
+export const questionTypePrompt: Record<BattleQuestionType, string> = {
+  EN_TO_KO_CHOICE: '알맞은 뜻을 고르세요',
+  KO_TO_EN_CHOICE: '알맞은 영어를 고르세요',
+}
+
+export const formatScore = (score: number) => score.toLocaleString('ko-KR')
