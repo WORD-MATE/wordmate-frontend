@@ -2,7 +2,7 @@ import { CanceledError } from 'axios'
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse } from 'axios'
 import { CLIENT_PLATFORM, CLIENT_VERSION, api, request } from '@/lib/api'
 import { isApiError } from '@/lib/apiError'
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/lib/authTokens'
+import { clearSession, hasSession, markSignedIn } from '@/lib/session'
 
 type Reply = { status: number; data: unknown }
 
@@ -39,7 +39,7 @@ beforeEach(() => {
   api.defaults.adapter = adapter
   calls.length = 0
   replies = []
-  clearTokens()
+  clearSession()
 })
 
 test('모든 요청에 클라이언트 헤더를 붙인다', async () => {
@@ -51,21 +51,14 @@ test('모든 요청에 클라이언트 헤더를 붙인다', async () => {
   expect(header(0, 'X-Client-Version')).toBe(CLIENT_VERSION)
 })
 
-test('액세스 토큰이 있으면 Authorization을 붙인다', async () => {
-  setTokens({ accessToken: 'token-1' })
+test('토큰은 쿠키로 오가므로 Authorization을 붙이지 않는다', async () => {
+  markSignedIn()
   queue({ status: 200, data: {} })
 
   await request({ method: 'GET', url: '/home' })
 
-  expect(header(0, 'Authorization')).toBe('Bearer token-1')
-})
-
-test('토큰이 없으면 Authorization을 붙이지 않는다', async () => {
-  queue({ status: 200, data: [] })
-
-  await request({ method: 'GET', url: '/faqs' })
-
   expect(header(0, 'Authorization')).toBeUndefined()
+  expect(api.defaults.withCredentials).toBe(true)
 })
 
 test('서버 에러를 ApiError로 바꿔 던진다', async () => {
@@ -87,24 +80,23 @@ test('서버 에러를 ApiError로 바꿔 던진다', async () => {
   })
 })
 
-test('401이면 토큰을 다시 받아 원요청을 한 번 더 보낸다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+test('401이면 쿠키로 재발급하고 원요청을 한 번 더 보낸다', async () => {
+  markSignedIn()
   queue(
     { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
-    { status: 200, data: { accessToken: 'fresh', refreshToken: 'refresh-2' } },
+    { status: 200, data: { accessToken: null, refreshToken: null, expiresIn: 900 } },
     { status: 200, data: { ok: true } },
   )
 
   await expect(request({ method: 'GET', url: '/home' })).resolves.toEqual({ ok: true })
 
-  expect(getAccessToken()).toBe('fresh')
-  expect(getRefreshToken()).toBe('refresh-2')
   expect(calls.map((call) => call.url)).toEqual(['/home', '/auth/refresh', '/home'])
-  expect(header(2, 'Authorization')).toBe('Bearer fresh')
+  expect(calls[1].data).toBe('{}')
+  expect(hasSession()).toBe(true)
 })
 
-test('재발급이 실패하면 토큰을 비우고 원래 에러를 올린다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+test('재발급이 거부되면 세션을 비우고 원래 에러를 올린다', async () => {
+  markSignedIn()
   queue(
     { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
     { status: 401, data: { code: 'AUTH_INVALID', message: '다시 로그인해주세요.' } },
@@ -113,15 +105,28 @@ test('재발급이 실패하면 토큰을 비우고 원래 에러를 올린다',
   const error = await request({ method: 'GET', url: '/home' }).catch((caught: unknown) => caught)
 
   expect(isApiError(error) && error.code).toBe('AUTH_EXPIRED')
-  expect(getAccessToken()).toBeNull()
-  expect(getRefreshToken()).toBeNull()
+  expect(hasSession()).toBe(false)
+})
+
+test('재발급이 네트워크·서버 오류로 실패하면 세션을 유지한다', async () => {
+  markSignedIn()
+  queue(
+    { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
+    { status: 503, data: { code: 'SERVER_ERROR', message: '잠시 뒤 다시 시도해주세요.' } },
+  )
+
+  await expect(request({ method: 'GET', url: '/home' })).rejects.toMatchObject({
+    code: 'AUTH_EXPIRED',
+  })
+
+  expect(hasSession()).toBe(true)
 })
 
 test('재발급 뒤에도 401이면 다시 재발급하지 않는다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+  markSignedIn()
   queue(
     { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
-    { status: 200, data: { accessToken: 'fresh', refreshToken: 'refresh-2' } },
+    { status: 200, data: { accessToken: null, refreshToken: null, expiresIn: 900 } },
     { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
   )
 
@@ -132,22 +137,20 @@ test('재발급 뒤에도 401이면 다시 재발급하지 않는다', async () 
   expect(calls.filter((call) => call.url === '/auth/refresh')).toHaveLength(1)
 })
 
-test('재발급이 네트워크·서버 오류로 실패하면 토큰을 지우지 않는다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
-  queue(
-    { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
-    { status: 503, data: { code: 'SERVER_ERROR', message: '잠시 뒤 다시 시도해주세요.' } },
-  )
+test('리프레시 토큰 재사용이 감지되면 재발급하지 않고 세션을 비운다', async () => {
+  markSignedIn()
+  queue({ status: 401, data: { code: 'AUTH_REFRESH_REUSED', message: '다시 로그인해주세요.' } })
 
   await expect(request({ method: 'GET', url: '/home' })).rejects.toMatchObject({
-    code: 'AUTH_EXPIRED',
+    code: 'AUTH_REFRESH_REUSED',
   })
 
-  expect(getRefreshToken()).toBe('refresh-1')
+  expect(calls.map((call) => call.url)).toEqual(['/home'])
+  expect(hasSession()).toBe(false)
 })
 
 test('로그인·로그아웃 요청의 401은 재발급을 시도하지 않는다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
+  markSignedIn()
   queue({ status: 401, data: { code: 'AUTH_INVALID', message: '코드가 올바르지 않습니다.' } })
 
   await expect(
@@ -155,26 +158,6 @@ test('로그인·로그아웃 요청의 401은 재발급을 시도하지 않는�
   ).rejects.toMatchObject({ code: 'AUTH_INVALID' })
 
   expect(calls.map((call) => call.url)).toEqual(['/auth/datagsm'])
-})
-
-test('이미 토큰이 바뀐 뒤 도착한 401은 재발급 없이 새 토큰으로 재시도한다', async () => {
-  setTokens({ accessToken: 'stale', refreshToken: 'refresh-1' })
-
-  const adapterWithRotation: AxiosAdapter = async (config) => {
-    if (calls.length === 0) setTokens({ accessToken: 'fresh', refreshToken: 'refresh-2' })
-    return adapter(config)
-  }
-  api.defaults.adapter = adapterWithRotation
-
-  queue(
-    { status: 401, data: { code: 'AUTH_EXPIRED', message: '만료됐습니다.' } },
-    { status: 200, data: { ok: true } },
-  )
-
-  await expect(request({ method: 'GET', url: '/home' })).resolves.toEqual({ ok: true })
-
-  expect(calls.map((call) => call.url)).toEqual(['/home', '/home'])
-  expect(header(1, 'Authorization')).toBe('Bearer fresh')
 })
 
 test('요청을 취소하면 네트워크 오류로 바꾸지 않는다', async () => {

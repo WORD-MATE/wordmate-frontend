@@ -1,19 +1,16 @@
 import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import { isApiError, toApiError, isAuthError } from '@/lib/apiError'
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/lib/authTokens'
+import { clearSession } from '@/lib/session'
 
 export const CLIENT_PLATFORM = 'WEB'
 
 export const CLIENT_VERSION = import.meta.env.VITE_CLIENT_VERSION ?? '1.0.0'
 
+export const REFRESH_REUSED_CODE = 'AUTH_REFRESH_REUSED'
+
 type RetriableConfig = InternalAxiosRequestConfig & { retriedAfterRefresh?: boolean }
 
 const NO_REFRESH_URLS = ['/auth/refresh', '/auth/datagsm', '/auth/logout']
-
-const sentAuthorization = (config: RetriableConfig) => {
-  const value = config.headers.get('Authorization')
-  return typeof value === 'string' ? value : null
-}
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -25,33 +22,20 @@ export const api = axios.create({
   },
 })
 
-api.interceptors.request.use((config) => {
-  const token = getAccessToken()
-  if (token) config.headers.set('Authorization', `Bearer ${token}`)
-  return config
-})
+let refreshing: Promise<boolean> | null = null
 
-let refreshing: Promise<string | null> | null = null
-
-async function refreshAccessToken() {
-  const refreshToken = getRefreshToken()
-
+async function refreshSession() {
   try {
-    const { data } = await api.post<{ accessToken: string | null; refreshToken: string | null }>(
-      '/auth/refresh',
-      refreshToken ? { refreshToken } : {},
-    )
-
-    setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken })
-    return data.accessToken
+    await api.post('/auth/refresh', {})
+    return true
   } catch (caught: unknown) {
-    if (isApiError(caught) && isAuthError(caught)) clearTokens()
-    return null
+    if (isApiError(caught) && isAuthError(caught)) clearSession()
+    return false
   }
 }
 
 const refreshOnce = () => {
-  refreshing ??= refreshAccessToken().finally(() => {
+  refreshing ??= refreshSession().finally(() => {
     refreshing = null
   })
   return refreshing
@@ -70,22 +54,18 @@ api.interceptors.response.use(
       config !== undefined &&
       !config.retriedAfterRefresh &&
       isAuthError(apiError) &&
+      apiError.code !== REFRESH_REUSED_CODE &&
       !NO_REFRESH_URLS.includes(config.url ?? '')
 
     if (canRetry) {
-      const currentToken = getAccessToken()
-
-      if (currentToken !== null && sentAuthorization(config) !== `Bearer ${currentToken}`) {
-        config.retriedAfterRefresh = true
-        return api.request(config)
-      }
-
-      const token = await refreshOnce()
-      if (token) {
+      const refreshed = await refreshOnce()
+      if (refreshed) {
         config.retriedAfterRefresh = true
         return api.request(config)
       }
     }
+
+    if (apiError.code === REFRESH_REUSED_CODE) clearSession()
 
     throw apiError
   },
