@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import { isApiError, toApiError, isAuthError } from '@/lib/apiError'
-import { clearSession } from '@/lib/session'
+import { clearSession, hasSession, markSignedIn } from '@/lib/session'
 
 export const CLIENT_PLATFORM = 'WEB'
 
@@ -27,6 +27,7 @@ let refreshing: Promise<boolean> | null = null
 async function refreshSession() {
   try {
     await api.post('/auth/refresh', {})
+    markSignedIn()
     return true
   } catch (caught: unknown) {
     if (isApiError(caught) && isAuthError(caught)) clearSession()
@@ -35,9 +36,20 @@ async function refreshSession() {
 }
 
 const refreshOnce = () => {
-  refreshing ??= refreshSession().finally(() => {
-    refreshing = null
-  })
+  if (refreshing) return refreshing
+
+  const doRefresh = () => refreshSession().finally(() => { refreshing = null })
+
+  if (typeof navigator !== 'undefined' && 'locks' in navigator) {
+    refreshing = new Promise<boolean>((resolve) => {
+      navigator.locks.request('wm_refresh', async () => {
+        resolve(await doRefresh())
+      })
+    })
+  } else {
+    refreshing = doRefresh()
+  }
+
   return refreshing
 }
 
@@ -53,6 +65,7 @@ api.interceptors.response.use(
     const canRetry =
       config !== undefined &&
       !config.retriedAfterRefresh &&
+      hasSession() &&
       isAuthError(apiError) &&
       apiError.code !== REFRESH_REUSED_CODE &&
       !NO_REFRESH_URLS.includes(config.url ?? '')

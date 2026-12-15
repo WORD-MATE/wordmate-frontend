@@ -25,4 +25,4 @@ export const getNotices = (params?: { cursor?: string; size?: number }) =>
   request<CursorPage<Notice>>({ method: 'GET', url: '/notices', params })
 
 export const getNotice = (noticeId: string) =>
-  request<Notice & { body: string }>({ method: 'GET', url: `/notices/${noticeId}` })
+  request<Notice & { body: string }>({ method: 'GET', url: `/notices/${encodeURIComponent(noticeId)}` })
