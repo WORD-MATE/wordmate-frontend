@@ -38,7 +38,10 @@ async function refreshSession() {
 const refreshOnce = () => {
   if (refreshing) return refreshing
 
-  const doRefresh = () => refreshSession().finally(() => { refreshing = null })
+  const doRefresh = () =>
+    refreshSession().finally(() => {
+      refreshing = null
+    })
 
   if (typeof navigator !== 'undefined' && 'locks' in navigator) {
     refreshing = new Promise<boolean>((resolve) => {
