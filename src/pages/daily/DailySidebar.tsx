@@ -1,11 +1,20 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompletedIcon, PlusAltIcon } from '@/components/icons/WordmateIcons'
-import { DAILY_QUIZ_XP, dailyQuiz, pastSentences } from '@/pages/daily/dailySentenceData'
+import { useMorningList } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
 
-export default function DailySidebar() {
+type Props = {
+  streak?: { current: number; todayDone: boolean }
+  completed?: boolean
+}
+
+export default function DailySidebar({ streak, completed }: Props) {
   const [saved, setSaved] = useState(false)
+  const { data } = useMorningList()
+  const pastSentences = data?.pages.flatMap((p) => p.items) ?? []
+
+  const handleSaveWords = () => setSaved(true)
 
   return (
     <div className="flex flex-col gap-8">
@@ -17,19 +26,20 @@ export default function DailySidebar() {
           오늘의 퀴즈
         </h2>
         <p className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-          빈칸 채우기 · 뜻 맞추기 · 질문형 {dailyQuiz.length}문제 · +{DAILY_QUIZ_XP} XP
+          {completed ? '퀴즈 완료!' : '퀴즈를 풀고 XP를 받으세요'}
+          {streak && ` · ${streak.current}일 연속`}
         </p>
 
         <Link
           to={paths.todaySentenceQuiz}
           className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-12 items-center justify-center rounded-md px-5 text-[15px] leading-[22.5px] font-bold tracking-[-0.15px]"
         >
-          퀴즈 풀고 XP 받기
+          {completed ? '다시 풀기' : '퀴즈 풀고 XP 받기'}
         </Link>
 
         <button
           type="button"
-          onClick={() => setSaved(true)}
+          onClick={handleSaveWords}
           disabled={saved}
           className="text-content-secondary hover:bg-background-subtle flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold disabled:cursor-default disabled:hover:bg-transparent"
         >
@@ -38,36 +48,38 @@ export default function DailySidebar() {
         </button>
       </section>
 
-      <section aria-label="지난 문장" className="flex flex-col">
-        <h2 className="text-content text-lg leading-[27px] font-bold tracking-[-0.36px]">
-          지난 문장
-        </h2>
+      {pastSentences.length > 0 && (
+        <section aria-label="지난 문장" className="flex flex-col">
+          <h2 className="text-content text-lg leading-[27px] font-bold tracking-[-0.36px]">
+            지난 문장
+          </h2>
 
-        <ul className="bg-background-card mt-3.5 flex flex-col rounded-lg px-5 py-1">
-          {pastSentences.map((past) => (
-            <li
-              key={past.id}
-              className="border-border-default flex items-center gap-3.5 border-b py-3.5 last:border-b-0"
-            >
-              <span className="text-content-muted w-10 shrink-0 text-[13px] leading-[19.5px] tracking-[-0.15px]">
-                {past.date}
-              </span>
-              <span className="text-content min-w-0 flex-1 truncate text-sm leading-[21px] font-semibold tracking-[-0.15px]">
-                {past.sentence}
-              </span>
-              {past.quizDone && (
-                <span
-                  role="img"
-                  aria-label="퀴즈 완료"
-                  className="bg-brand flex size-5 shrink-0 items-center justify-center rounded-full"
-                >
-                  <CompletedIcon />
+          <ul className="bg-background-card mt-3.5 flex flex-col rounded-lg px-5 py-1">
+            {pastSentences.map((past) => (
+              <li
+                key={past.date}
+                className="border-border-default flex items-center gap-3.5 border-b py-3.5 last:border-b-0"
+              >
+                <span className="text-content-muted w-10 shrink-0 text-[13px] leading-[19.5px] tracking-[-0.15px]">
+                  {past.date.slice(5).replace('-', '.')}
                 </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+                <span className="text-content min-w-0 flex-1 truncate text-sm leading-[21px] font-semibold tracking-[-0.15px]">
+                  {past.sentence}
+                </span>
+                {past.completed && (
+                  <span
+                    role="img"
+                    aria-label="퀴즈 완료"
+                    className="bg-brand flex size-5 shrink-0 items-center justify-center rounded-full"
+                  >
+                    <CompletedIcon />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

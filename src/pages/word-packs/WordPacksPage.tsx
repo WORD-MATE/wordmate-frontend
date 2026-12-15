@@ -2,89 +2,43 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import FilterChip from '@/components/controls/FilterChip'
 import { PlusIcon, SearchIcon } from '@/components/icons/WordmateIcons'
 import NewWordPackDialog from '@/pages/word-packs/NewWordPackDialog'
-import WordPackCard, { type WordPack } from '@/pages/word-packs/WordPackCard'
+import WordPackCard from '@/pages/word-packs/WordPackCard'
+import { usePackCategories, usePacks, useCreatePack } from '@/hooks/queries'
 
 const tabs = [
-  { id: 'default', label: '기본 단어팩' },
-  { id: 'mine', label: '내 단어팩' },
+  { id: 'DEFAULT', label: '기본 단어팩' },
+  { id: 'CUSTOM', label: '내 단어팩' },
 ] as const
 
 type TabId = (typeof tabs)[number]['id']
 
-const categories = ['전체', '수능', '교과서', 'IT', '토익'] as const
-
-type Category = (typeof categories)[number]
-
-const defaultPacks: WordPack[] = [
-  {
-    id: 'suneung-12',
-    wordCount: 24,
-    name: '수능 필수 영단어 Day 12',
-    description: '고2 수준 핵심 어휘 24개',
-    progress: 58,
-    category: '수능',
-  },
-  {
-    id: 'textbook-3',
-    wordCount: 32,
-    name: '교과서 2학년 3단원',
-    description: 'Lesson 3. The Power of Habits',
-    progress: 100,
-    category: '교과서',
-    badge: 'complete',
-  },
-  {
-    id: 'it-english',
-    wordCount: 40,
-    name: 'IT 기술 영어',
-    description: '개발 문서에 자주 나오는 단어',
-    progress: 15,
-    category: 'IT',
-  },
-  {
-    id: 'toeic-verbs',
-    wordCount: 50,
-    name: '토익 빈출 동사',
-    description: 'Part 5·6 자주 나오는 동사',
-    progress: 0,
-    category: '토익',
-  },
-]
-
-const initialMyPacks: WordPack[] = [
-  {
-    id: 'midterm',
-    wordCount: 18,
-    name: '중간고사 대비',
-    description: '수행평가 전에 다시 볼 것',
-    progress: 61,
-    badge: 'shared',
-  },
-  {
-    id: 'confusing',
-    wordCount: 9,
-    name: '헷갈리는 단어 모음',
-    description: '설명 없음',
-    progress: 33,
-  },
-]
-
 export default function WordPacksPage() {
-  const [tab, setTab] = useState<TabId>('default')
-  const [category, setCategory] = useState<Category>('전체')
+  const [tab, setTab] = useState<TabId>('DEFAULT')
+  const [categoryId, setCategoryId] = useState<string | undefined>(undefined)
   const [keyword, setKeyword] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [myPacks, setMyPacks] = useState(initialMyPacks)
+
+  const { data: categories = [] } = usePackCategories()
+  const { data: packsData, fetchNextPage, hasNextPage, isFetchingNextPage } = usePacks({
+    type: tab,
+    categoryId: tab === 'DEFAULT' ? categoryId : undefined,
+  })
+  const createPackMutation = useCreatePack()
+
+  const allPacks = packsData?.pages.flatMap((p) => p.items) ?? []
+  const visiblePacks = keyword.trim()
+    ? allPacks.filter((p) => p.name.toLowerCase().includes(keyword.trim().toLowerCase()))
+    : allPacks
 
   const baseId = useId()
   const panelId = `${baseId}-panel`
   const tabElementId = (id: TabId) => `${baseId}-tab-${id}`
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
-  const createdCount = useRef(0)
 
   const selectTab = (next: TabId) => {
     setTab(next)
     setKeyword('')
+    setCategoryId(undefined)
   }
 
   const moveTabFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -108,28 +62,14 @@ export default function WordPacksPage() {
   }
 
   const createPack = (name: string) => {
-    createdCount.current += 1
-    setMyPacks((packs) => [
-      ...packs,
-      {
-        id: `custom-${createdCount.current}`,
-        wordCount: 0,
-        name,
-        description: '새 단어팩',
-        progress: 0,
+    createPackMutation.mutate({ name }, {
+      onSuccess: () => {
+        setTab('CUSTOM')
+        setKeyword('')
+        setDialogOpen(false)
       },
-    ])
-    setTab('mine')
-    setKeyword('')
-    setDialogOpen(false)
+    })
   }
-
-  const packs = tab === 'default' ? defaultPacks : myPacks
-  const visiblePacks = packs.filter(
-    (pack) =>
-      (tab === 'mine' || category === '전체' || pack.category === category) &&
-      pack.name.toLowerCase().includes(keyword.trim().toLowerCase()),
-  )
 
   return (
     <>
@@ -180,15 +120,21 @@ export default function WordPacksPage() {
               />
             </div>
 
-            {tab === 'default' ? (
+            {tab === 'DEFAULT' ? (
               <div role="group" aria-label="카테고리" className="flex flex-wrap gap-1.5">
-                {categories.map((item) => (
+                <FilterChip
+                  selected={!categoryId}
+                  onClick={() => setCategoryId(undefined)}
+                >
+                  전체
+                </FilterChip>
+                {categories.map((cat) => (
                   <FilterChip
-                    key={item}
-                    selected={category === item}
-                    onClick={() => setCategory(item)}
+                    key={cat.categoryId}
+                    selected={categoryId === cat.categoryId}
+                    onClick={() => setCategoryId(cat.categoryId)}
                   >
-                    {item}
+                    {cat.name}
                   </FilterChip>
                 ))}
               </div>
@@ -209,11 +155,36 @@ export default function WordPacksPage() {
                 조건에 맞는 단어팩이 없어요
               </p>
             ) : (
-              <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {visiblePacks.map((pack) => (
-                  <WordPackCard key={pack.id} pack={pack} />
-                ))}
-              </div>
+              <>
+                <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {visiblePacks.map((pack) => (
+                    <WordPackCard
+                      key={pack.packId}
+                      pack={{
+                        id: pack.packId,
+                        name: pack.name,
+                        description: pack.description ?? '',
+                        wordCount: pack.wordCount,
+                        progress: pack.progress.percent,
+                        category: pack.categoryId ?? undefined,
+                        badge: pack.shared ? 'shared' : pack.progress.percent >= 100 ? 'complete' : undefined,
+                      }}
+                    />
+                  ))}
+                </div>
+                {hasNextPage && (
+                  <div className="flex justify-center pt-6">
+                    <button
+                      type="button"
+                      onClick={() => fetchNextPage()}
+                      disabled={isFetchingNextPage}
+                      className="text-content-muted hover:text-content text-sm font-semibold"
+                    >
+                      {isFetchingNextPage ? '불러오는 중...' : '더 보기'}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

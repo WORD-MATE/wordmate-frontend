@@ -1,3 +1,5 @@
+import { useCallback, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   BrandLockup,
   LightningIcon,
@@ -6,6 +8,8 @@ import {
   VocabularyBookIcon,
   VolumeIcon,
 } from '@/components/icons/WordmateIcons'
+import { useAuth } from '@/lib/AuthContext'
+import { authApi } from '@/lib/services'
 
 const highlight =
   'linear-gradient(180deg, rgba(0,0,0,0) 60%, #b6e02a 60%, #b6e02a 80%, rgba(0,0,0,0) 80%)'
@@ -47,6 +51,48 @@ const features = [
 ]
 
 export default function LoginPage() {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+
+  const handleOAuthResult = useCallback(
+    async (code: string) => {
+      const res = await authApi.loginDatagsm(code)
+      login()
+      navigate(res.nextStep === 'AGREEMENT' ? '/sign-up/terms' : '/')
+    },
+    [login, navigate],
+  )
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code) {
+      handleOAuthResult(code)
+    }
+  }, [handleOAuthResult])
+
+  const handleLogin = useCallback(() => {
+    const popup = window.open(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/datagsm?redirect_uri=${encodeURIComponent(window.location.origin + '/login')}`,
+      'datagsm-login',
+      'width=480,height=640',
+    )
+    if (!popup) return
+
+    const timer = setInterval(() => {
+      try {
+        if (popup.closed) {
+          clearInterval(timer)
+          const currentParams = new URLSearchParams(window.location.search)
+          const authCode = currentParams.get('code')
+          if (authCode) handleOAuthResult(authCode)
+        }
+      } catch {
+        // cross-origin
+      }
+    }, 500)
+  }, [handleOAuthResult])
+
   return (
     <div className="bg-background flex min-h-dvh flex-col lg:flex-row lg:p-4">
       <section className="bg-background-card relative flex min-h-dvh min-w-0 flex-1 items-center overflow-clip rounded-none px-6 pt-20 pb-28 lg:min-h-0 lg:rounded-lg lg:px-14 lg:pt-24 lg:pb-14">
@@ -151,6 +197,7 @@ export default function LoginPage() {
 
         <button
           type="button"
+          onClick={handleLogin}
           className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold lg:static lg:w-full lg:max-w-[416px]"
         >
           <LoginIcon />

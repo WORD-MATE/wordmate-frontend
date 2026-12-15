@@ -1,8 +1,15 @@
 import { ArrowRightAltIcon, ChevronRight20Icon } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
-import { multipleChoiceStudyPath, paths } from '@/routes/paths'
+import { paths, studySettingsPath } from '@/routes/paths'
+import type { HomeContinueStudy } from '@/lib/types'
 
-export default function ContinueLearning() {
+type Props = {
+  study: HomeContinueStudy
+}
+
+export default function ContinueLearning({ study }: Props) {
+  const modeLabel = study.mode === 'MULTIPLE_CHOICE' ? '4지선다' : study.mode === 'TYPING' ? '타이핑' : '플래시카드'
+
   return (
     <section>
       <div className="flex items-end justify-between">
@@ -19,16 +26,16 @@ export default function ContinueLearning() {
 
       <div className="pt-3.5">
         <Link
-          to={multipleChoiceStudyPath('suneung-12')}
+          to={studySettingsPath(study.packId)}
           className="bg-background-card flex w-full flex-col gap-4 rounded-lg p-5 text-left"
         >
           <span className="flex w-full items-center gap-3">
             <span className="flex flex-1 flex-col gap-1">
               <span className="text-content text-[18px] leading-[27px] font-extrabold tracking-[-0.36px]">
-                수능 필수 영단어 Day 12
+                {study.packName}
               </span>
               <span className="text-content-secondary text-[13px] leading-[19.5px] tracking-[-0.15px]">
-                기본 단어팩 · 4지선다 · 영→한 · 12번부터
+                {modeLabel} · 남은 {study.remaining}문제
               </span>
             </span>
             <ChevronRight20Icon />
@@ -36,10 +43,10 @@ export default function ContinueLearning() {
 
           <span className="flex w-full items-center gap-3">
             <span className="bg-background-disabled h-1 flex-1 overflow-clip rounded-xs">
-              <span className="bg-brand block h-1" style={{ width: '58%' }} />
+              <span className="bg-brand block h-1" style={{ width: `${study.progress}%` }} />
             </span>
             <span className="text-content text-[13px] leading-[19.5px] font-bold tracking-[-0.15px]">
-              14<span className="text-content-muted font-normal"> / 24</span>
+              {study.progress}%
             </span>
           </span>
         </Link>

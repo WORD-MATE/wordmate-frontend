@@ -7,7 +7,12 @@ const wordCards = [
   { word: 'shape', rotation: '-rotate-3', tone: 'border-white/60 bg-white/50', left: 104, top: 14 },
 ]
 
-export default function HeroCard() {
+type Props = {
+  userName?: string
+  streak?: number
+}
+
+export default function HeroCard({ userName = '', streak = 0 }: Props) {
   return (
     <section
       className="desktop:grid-cols-[minmax(0,1fr)_320px] desktop:p-12 relative grid grid-cols-1 gap-6 overflow-clip rounded-lg p-5 sm:p-8"
@@ -16,15 +21,17 @@ export default function HeroCard() {
       }}
     >
       <div className="flex flex-col self-center">
-        <p className="desktop:flex hidden items-center gap-1.5 text-[13px] leading-[19.5px] tracking-[-0.15px] text-[rgba(11,12,14,0.65)]">
-          <StreakFire />
-          <span className="font-semibold">연속 학습</span>
-          <span className="font-black">7</span>
-          <span className="font-semibold">일째</span>
-        </p>
+        {streak > 0 && (
+          <p className="desktop:flex hidden items-center gap-1.5 text-[13px] leading-[19.5px] tracking-[-0.15px] text-[rgba(11,12,14,0.65)]">
+            <StreakFire />
+            <span className="font-semibold">연속 학습</span>
+            <span className="font-black">{streak}</span>
+            <span className="font-semibold">일째</span>
+          </p>
+        )}
 
         <h1 className="desktop:pt-2.5 desktop:text-[36px] desktop:leading-[46.8px] text-[24px] leading-[31px] font-extrabold tracking-[-1.26px] break-keep text-[#0b0c0e]">
-          한국님, 오늘도
+          {userName || '회원'}님, 오늘도
           <br />
           단어{' '}
           <span

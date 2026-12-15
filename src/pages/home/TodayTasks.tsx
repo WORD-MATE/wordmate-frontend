@@ -4,19 +4,24 @@ import {
   WrongNotesIcon,
 } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
-import { paths, studySettingsPath } from '@/routes/paths'
+import { paths } from '@/routes/paths'
+import type { HomeReview } from '@/lib/types'
 
-const tasks = [
-  {
-    Icon: ReviewBookIcon,
-    label: '오늘의 복습',
-    count: 12,
-    to: studySettingsPath('suneung-12'),
-  },
-  { Icon: WrongNotesIcon, label: '오답노트', count: 7, to: paths.wrongNotes },
-]
+type Props = {
+  review?: HomeReview | null
+}
 
-export default function TodayTasks() {
+export default function TodayTasks({ review }: Props) {
+  const tasks = [
+    {
+      Icon: ReviewBookIcon,
+      label: '오늘의 복습',
+      count: review?.wrongCount ?? 0,
+      to: paths.wrongNotes,
+    },
+    { Icon: WrongNotesIcon, label: '오답노트', count: review?.graduatedToday ?? 0, to: paths.wrongNotes },
+  ]
+
   return (
     <section>
       <h2 className="text-content text-[18px] leading-[27px] font-bold tracking-[-0.36px]">

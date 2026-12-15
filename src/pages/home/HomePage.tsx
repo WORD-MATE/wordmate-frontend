@@ -1,3 +1,5 @@
+import { useHome } from '@/hooks/queries'
+import { useAuth } from '@/lib/AuthContext'
 import ContinueLearning from '@/pages/home/ContinueLearning'
 import DailyMissions from '@/pages/home/DailyMissions'
 import DailySentenceCard from '@/pages/home/DailySentenceCard'
@@ -8,33 +10,36 @@ import TodayTasks from '@/pages/home/TodayTasks'
 import TodayStatusTiles from '@/pages/home/TodayStatusTiles'
 
 export default function HomePage() {
+  const { user } = useAuth()
+  const { data: home } = useHome()
+
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-7 lg:max-w-none">
-      <HeroCard />
+      <HeroCard userName={user?.name} streak={home?.streak?.current} />
 
       <div className="flex flex-col gap-7 lg:hidden">
         <div className="-mt-5">
-          <TodayStatusTiles />
+          <TodayStatusTiles streak={home?.streak} level={user?.level} />
         </div>
-        <TodayTasks />
-        <ContinueLearning />
-        <DailySentenceCard />
-        <DailyMissions />
-        <MyRankingCard />
+        <TodayTasks review={home?.review} />
+        {home?.continueStudy && <ContinueLearning study={home.continueStudy} />}
+        {home?.morning && <DailySentenceCard morning={home.morning} />}
+        <DailyMissions missions={home?.missions} />
+        {home?.myWeeklyRank && <MyRankingCard rank={home.myWeeklyRank} />}
       </div>
 
       <div className="hidden grid-cols-1 gap-x-3 gap-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
-        <DailySentenceCard />
-        <MyRankingCard />
+        {home?.morning && <DailySentenceCard morning={home.morning} />}
+        {home?.myWeeklyRank && <MyRankingCard rank={home.myWeeklyRank} />}
 
         <div className="flex flex-col gap-8">
-          <TodayTasks />
-          <ContinueLearning />
-          <DailyMissions />
+          <TodayTasks review={home?.review} />
+          {home?.continueStudy && <ContinueLearning study={home.continueStudy} />}
+          <DailyMissions missions={home?.missions} />
         </div>
 
         <div>
-          <LevelProgressCard />
+          <LevelProgressCard level={user?.level} />
         </div>
       </div>
     </div>

@@ -7,58 +7,64 @@ import { useEnglishVoice } from '@/hooks/useEnglishVoice'
 import StudyStatusCard from '@/pages/word-packs/StudyStatusCard'
 import VocabularyRow from '@/pages/word-packs/VocabularyRow'
 import { paths } from '@/routes/paths'
-import {
-  statusDotClass,
-  wordPackDetail,
-  words as initialWords,
-  type VocabularyWord,
-} from '@/pages/word-packs/wordPackDetailData'
+import { statusDotClass } from '@/pages/word-packs/wordPackDetailData'
+import { usePackDetail, useWords, useToggleFavorite } from '@/hooks/queries'
 
-type FilterId = 'all' | 'new' | 'learning' | 'memorized' | 'favorite'
-const EMPTY_WORDS: VocabularyWord[] = []
+type FilterId = 'all' | 'NEW' | 'LEARNING' | 'MEMORIZED' | 'favorite'
 
 export default function WordPackDetailPage() {
-  const { packId = wordPackDetail.id } = useParams()
-  const [wordsByPack, setWordsByPack] = useState<Record<string, VocabularyWord[]>>(() => ({
-    [wordPackDetail.id]: initialWords,
-  }))
+  const { packId = '' } = useParams()
+  const { data: detail, isLoading: detailLoading } = usePackDetail(packId)
+  const { data: wordsData } = useWords(packId)
+  const toggleFavMutation = useToggleFavorite()
+
   const [filter, setFilter] = useState<FilterId>('all')
   const [keyword, setKeyword] = useState('')
   const [meaningHidden, setMeaningHidden] = useState(false)
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(() => new Set())
   const englishVoice = useEnglishVoice()
   const canSpeak = englishVoice !== null
-  const detail = packId === wordPackDetail.id ? wordPackDetail : null
-  const words = wordsByPack[packId] ?? EMPTY_WORDS
+
+  const words = useMemo(
+    () =>
+      (wordsData?.pages.flatMap((p) => p.items) ?? []).map((w) => ({
+        id: w.wordId,
+        word: w.english,
+        meaning: w.korean,
+        example: w.example ?? '',
+        status: w.memoryStatus.toLowerCase() as 'new' | 'learning' | 'memorized',
+        favorite: w.favorite,
+      })),
+    [wordsData],
+  )
 
   const counts = useMemo(
     () => ({
       all: words.length,
-      new: words.filter((word) => word.status === 'new').length,
-      learning: words.filter((word) => word.status === 'learning').length,
-      memorized: words.filter((word) => word.status === 'memorized').length,
-      favorite: words.filter((word) => word.favorite).length,
+      NEW: words.filter((w) => w.status === 'new').length,
+      LEARNING: words.filter((w) => w.status === 'learning').length,
+      MEMORIZED: words.filter((w) => w.status === 'memorized').length,
+      favorite: words.filter((w) => w.favorite).length,
     }),
     [words],
   )
 
   const filters: { id: FilterId; label: string; dot?: string; star?: boolean }[] = [
     { id: 'all', label: '전체' },
-    { id: 'new', label: '새 단어', dot: statusDotClass.new },
-    { id: 'learning', label: '학습 중', dot: statusDotClass.learning },
-    { id: 'memorized', label: '암기 완료', dot: statusDotClass.memorized },
+    { id: 'NEW', label: '새 단어', dot: statusDotClass.new },
+    { id: 'LEARNING', label: '학습 중', dot: statusDotClass.learning },
+    { id: 'MEMORIZED', label: '암기 완료', dot: statusDotClass.memorized },
     { id: 'favorite', label: '즐겨찾기', star: true },
   ]
 
   const visibleWords = words.filter((word) => {
     const matchesFilter =
-      filter === 'all' || (filter === 'favorite' ? word.favorite : word.status === filter)
+      filter === 'all' || (filter === 'favorite' ? word.favorite : word.status === filter.toLowerCase())
     const query = keyword.trim().toLowerCase()
     const matchesKeyword =
       query === '' ||
       word.word.toLowerCase().includes(query) ||
       word.meaning.toLowerCase().includes(query)
-
     return matchesFilter && matchesKeyword
   })
 
@@ -81,7 +87,6 @@ export default function WordPackDetailPage() {
 
   const toggleMeaningHidden = (hidden: boolean) => {
     setMeaningHidden(hidden)
-    // 가리기를 껐다 켜면 펼쳐 둔 뜻도 다시 가린다.
     setRevealedIds(new Set())
   }
 
@@ -94,12 +99,18 @@ export default function WordPackDetailPage() {
   }
 
   const toggleFavorite = (id: string) => {
-    setWordsByPack((prev) => ({
-      ...prev,
-      [packId]: (prev[packId] ?? []).map((word) =>
-        word.id === id ? { ...word, favorite: !word.favorite } : word,
-      ),
-    }))
+    const word = words.find((w) => w.id === id)
+    if (word) {
+      toggleFavMutation.mutate({ wordId: id, favorite: !word.favorite })
+    }
+  }
+
+  if (detailLoading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="border-brand size-8 animate-spin rounded-full border-4 border-t-transparent" />
+      </div>
+    )
   }
 
   if (!detail) {
@@ -133,7 +144,7 @@ export default function WordPackDetailPage() {
       </div>
 
       <p className="text-content-secondary -mt-4 text-sm leading-[21px] tracking-[-0.15px]">
-        {detail.caption}
+        {detail.description}
       </p>
 
       <div className="desktop:grid-cols-[788px_360px] grid grid-cols-1 gap-x-3 gap-y-8 pt-6">
@@ -196,9 +207,9 @@ export default function WordPackDetailPage() {
           <StudyStatusCard
             packId={packId}
             total={counts.all}
-            memorized={counts.memorized}
-            learning={counts.learning}
-            fresh={counts.new}
+            memorized={counts.MEMORIZED}
+            learning={counts.LEARNING}
+            fresh={counts.NEW}
           />
         </div>
       </div>
