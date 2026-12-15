@@ -1,6 +1,6 @@
 import { RankingAvatarIcon } from '@/components/icons/WordmateIcons'
 import RankChange from '@/pages/ranking/RankChange'
-import { classroomLabel, formatXp, type RankedStudent } from '@/pages/ranking/rankingData'
+import { formatXp, studentCaption, type RankedStudent } from '@/pages/ranking/rankingData'
 
 export default function RankingList({ students }: { students: RankedStudent[] }) {
   if (students.length === 0) {
@@ -34,7 +34,7 @@ export default function RankingList({ students }: { students: RankedStudent[] })
               {student.name}
             </span>
             <span className="text-content-secondary truncate text-[13px] leading-[19.5px] tracking-[-0.15px]">
-              {classroomLabel(student)} · {student.tier}
+              {studentCaption(student)}
             </span>
           </span>
 

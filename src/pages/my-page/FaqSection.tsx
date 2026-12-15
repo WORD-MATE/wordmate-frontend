@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import FilterChip from '@/components/controls/FilterChip'
 import { ArrowRightAlt2Icon, ChevronDown18Icon } from '@/components/icons/WordmateIcons'
-import { faqCategoryOptions, faqItems, type FaqCategory } from '@/pages/my-page/supportData'
+import { getFaqs } from '@/api/support'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { faqCategoryOptions, toFaqItem, type FaqCategory } from '@/pages/my-page/supportData'
 
 export default function FaqSection({ onAskQuestion }: { onAskQuestion: () => void }) {
   const [category, setCategory] = useState<'all' | FaqCategory>('all')
   const [openId, setOpenId] = useState<string | null>(null)
+
+  const query = useApiQuery('faqs', () => getFaqs())
+  const faqItems = (query.data ?? []).map(toFaqItem)
 
   const visible =
     category === 'all' ? faqItems : faqItems.filter((item) => item.category === category)
@@ -24,7 +29,9 @@ export default function FaqSection({ onAskQuestion }: { onAskQuestion: () => voi
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {query.loading ? (
+        <p className="text-content-muted text-sm leading-[21px]">질문을 불러오고 있어요</p>
+      ) : visible.length === 0 ? (
         <p className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
           이 분류에는 질문이 없어요.
         </p>

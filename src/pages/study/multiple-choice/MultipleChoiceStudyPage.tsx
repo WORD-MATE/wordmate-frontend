@@ -1,72 +1,52 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { discardStudySession } from '@/api/study'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
 import AnswerChoices from '@/pages/study/multiple-choice/AnswerChoices'
-import {
-  buildQuestions,
-  promptTitle,
-  type Question,
-} from '@/pages/study/multiple-choice/multipleChoiceQuiz'
 import PauseStudyDialog from '@/pages/study/PauseStudyDialog'
 import StudyExitHeader from '@/pages/study/StudyExitHeader'
 import StudyFeedback from '@/pages/study/StudyFeedback'
 import StudyHeader from '@/pages/study/StudyHeader'
 import StudyPromptCard from '@/pages/study/StudyPromptCard'
-import StudyResult from '@/pages/study/StudyResult'
-import {
-  accuracyPercent,
-  buildSessionWords,
-  readStudySettings,
-  type StudySettings,
-} from '@/pages/study/studySession'
-import { xpPerCorrect } from '@/pages/study/studySettingsData'
-import { hasWordPackDetail, wordPackDetail, words } from '@/pages/word-packs/wordPackDetailData'
-import { paths, wordPackDetailPath } from '@/routes/paths'
-
-function buildRound(settings: StudySettings, only?: string[]) {
-  const session = only
-    ? words.filter((word) => only.includes(word.id))
-    : buildSessionWords(words, { count: settings.count, shuffle: settings.shuffle })
-
-  return buildQuestions(session, words, settings.direction)
-}
+import StudyRunNotice from '@/pages/study/StudyRunNotice'
+import StudySessionResult from '@/pages/study/StudySessionResult'
+import { questionAnswerText, questionEnglish } from '@/pages/study/studySession'
+import { choicePromptTitle, modeLabel } from '@/pages/study/studySettingsData'
+import { useStudyRun } from '@/pages/study/useStudyRun'
+import { wordPackDetailPath } from '@/routes/paths'
 
 export default function MultipleChoiceStudyPage() {
   const { packId = '' } = useParams()
   const [searchParams] = useSearchParams()
+  const sessionId = searchParams.get('session') ?? ''
   const navigate = useNavigate()
   const { speak, canSpeak, unavailableTitle } = useSpeakEnglish()
 
-  const settings = useMemo(() => readStudySettings(searchParams, words.length), [searchParams])
-  const [questions, setQuestions] = useState(() => buildRound(settings))
-
-  const [index, setIndex] = useState(0)
-  const [picked, setPicked] = useState<string | null>(null)
-  const [results, setResults] = useState<{ question: Question; correct: boolean }[]>([])
+  const run = useStudyRun(sessionId)
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
-  const [finished, setFinished] = useState(false)
 
-  const current = questions[index]
+  const { current, answer, goNext, pending } = run
+  const session = run.session
 
   const pick = useCallback(
-    (choice: string) => {
-      if (picked !== null || !current) return
-      setPicked(choice)
-      setResults((prev) => [...prev, { question: current, correct: choice === current.answer }])
+    async (choiceIndex: number) => {
+      if (pickedIndex !== null || pending || !current) return
+      setPickedIndex(choiceIndex)
+      const result = await answer({ choiceIndex })
+      if (result === null) setPickedIndex(null)
     },
-    [current, picked],
+    [answer, current, pending, pickedIndex],
   )
 
-  const goNext = useCallback(() => {
-    if (picked === null) return
-    setPicked(null)
-    const next = index + 1
-    setIndex(next)
-    if (next >= questions.length) setFinished(true)
-  }, [index, picked, questions.length])
+  const next = useCallback(() => {
+    if (pickedIndex === null) return
+    setPickedIndex(null)
+    goNext()
+  }, [goNext, pickedIndex])
 
   useEffect(() => {
-    if (finished || paused) return
+    if (run.finished || paused) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -74,91 +54,61 @@ export default function MultipleChoiceStudyPage() {
         return
       }
       if (event.key === 'Enter') {
-        goNext()
+        next()
         return
       }
       const choiceIndex = Number(event.key) - 1
-      if (current && choiceIndex >= 0 && choiceIndex < current.choices.length) {
-        pick(current.choices[choiceIndex])
-      }
+      const choices = current?.choices ?? []
+      if (choiceIndex >= 0 && choiceIndex < choices.length) void pick(choiceIndex)
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [current, finished, goNext, paused, pick])
+  }, [current, next, paused, pick, run.finished])
 
-  const startRound = (only?: string[]) => {
-    setQuestions(buildRound(settings, only))
-    setIndex(0)
-    setPicked(null)
-    setResults([])
-    setFinished(false)
+  if (sessionId === '') {
+    return <StudyRunNotice title="학습 정보가 없어요" packId={packId} toSettings />
   }
 
-  if (!hasWordPackDetail(packId)) {
+  if (run.loading) {
     return (
-      <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
-        <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
-        <Link to={paths.wordPacks} className="text-content font-semibold underline">
-          단어팩 목록으로
-        </Link>
-      </section>
+      <p role="status" className="text-content-muted py-20 text-center text-sm">
+        학습을 불러오고 있어요
+      </p>
     )
   }
 
-  if (questions.length === 0) {
-    return (
-      <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
-        <h1 className="text-content text-xl font-bold">학습할 단어가 없어요</h1>
-        <Link to={wordPackDetailPath(packId)} className="text-content font-semibold underline">
-          단어팩으로 돌아가기
-        </Link>
-      </section>
-    )
+  if (!session) {
+    return <StudyRunNotice title="학습을 찾을 수 없어요" packId={packId} toSettings />
   }
 
-  const caption = `${wordPackDetail.name} · 4지선다`
-  const correctCount = results.filter((entry) => entry.correct).length
-  const wrongIds = results.filter((entry) => !entry.correct).map((entry) => entry.question.word.id)
+  const caption = `${session.pack?.name ?? '단어 학습'} · ${modeLabel[session.mode]}`
 
-  if (finished) {
+  if (run.finished) {
     return (
       <div className="bg-background min-h-dvh">
         <StudyExitHeader />
-        <StudyResult
+        <StudySessionResult
           caption={caption}
-          percent={accuracyPercent(correctCount, results.length)}
-          stats={[
-            { label: '정답', value: String(correctCount) },
-            { label: '오답', value: String(results.length - correctCount), tone: 'error' },
-            { label: '획득 XP', value: `+${correctCount * xpPerCorrect('multiple-choice')}` },
-          ]}
-          items={results.map(({ question, correct }) => ({
-            id: question.word.id,
-            word: question.word.word,
-            meaning: question.word.meaning,
-            correct,
-          }))}
-          filterLabel="틀린 단어만"
-          footnote={
-            wrongIds.length > 0 ? `틀린 ${wrongIds.length}개는 오답노트에 담았어요` : undefined
-          }
-          primaryAction={
-            wrongIds.length > 0
-              ? { label: '틀린 단어만 풀기', onClick: () => startRound(wrongIds) }
-              : undefined
-          }
-          onRetry={() => startRound()}
+          packId={packId}
+          mode={session.mode}
+          direction={session.direction}
+          outcomes={run.outcomes}
+          completion={run.completion}
+          saveFailed={run.answerError !== null}
+          onRetrySave={run.retryComplete}
         />
       </div>
     )
   }
 
+  const english = current === null ? '' : questionEnglish(current, session.direction)
+
   return (
     <div className="bg-background min-h-dvh">
       <StudyHeader
-        current={Math.min(index + 1, questions.length)}
-        total={questions.length}
+        current={Math.min(run.index + 1, run.total)}
+        total={run.total}
         onExit={() => setPaused(true)}
       />
 
@@ -173,28 +123,39 @@ export default function MultipleChoiceStudyPage() {
         {current && (
           <>
             <StudyPromptCard
-              title={promptTitle(settings.direction)}
+              title={choicePromptTitle(session.direction)}
               prompt={current.prompt}
-              speakLabel={`${current.word.word} 발음 듣기`}
+              speakLabel={`${english} 발음 듣기`}
               canSpeak={canSpeak}
               unavailableTitle={unavailableTitle}
-              onSpeak={() => speak(current.word.word)}
+              onSpeak={() => speak(english)}
             />
 
             <div className="pt-4">
               <AnswerChoices
-                choices={current.choices}
-                answer={current.answer}
-                picked={picked}
-                onPick={pick}
+                choices={current.choices ?? []}
+                answerIndex={current.answerIndex}
+                pickedIndex={pickedIndex}
+                disabled={pending}
+                onPick={(choiceIndex) => void pick(choiceIndex)}
               />
             </div>
 
-            {picked !== null && (
+            {run.answerError !== null && (
+              <p role="status" className="text-alert pt-4 text-sm leading-[21px]">
+                답안을 제출하지 못했어요. 다시 선택해주세요.
+              </p>
+            )}
+
+            {pickedIndex !== null && run.answerError === null && (
               <StudyFeedback
-                correct={picked === current.answer}
-                example={current.word.example}
-                onNext={goNext}
+                correct={pickedIndex === current.answerIndex}
+                detail={
+                  pickedIndex === current.answerIndex
+                    ? undefined
+                    : `정답 ${questionAnswerText(current, session.direction)}`
+                }
+                onNext={next}
               />
             )}
           </>
@@ -203,14 +164,10 @@ export default function MultipleChoiceStudyPage() {
 
       {paused && (
         <PauseStudyDialog
-          solvedCount={results.length}
+          solvedCount={run.outcomes.length}
           onResume={() => setPaused(false)}
           onStop={() => {
-            if (results.length > 0) {
-              setPaused(false)
-              setFinished(true)
-              return
-            }
+            if (run.outcomes.length === 0) void discardStudySession(sessionId).catch(() => {})
             navigate(wordPackDetailPath(packId))
           }}
         />

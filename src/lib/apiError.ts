@@ -54,3 +54,6 @@ export const AUTH_ERROR_CODES = [
 
 export const isAuthError = (error: ApiError) =>
   error.status === 401 || (AUTH_ERROR_CODES as readonly string[]).includes(error.code)
+
+export const asApiError = (error: unknown) =>
+  isApiError(error) ? error : toApiError(undefined, error)

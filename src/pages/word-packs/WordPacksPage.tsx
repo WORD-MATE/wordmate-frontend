@@ -1,8 +1,12 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { createPack, getPackCategories, getPacks } from '@/api/packs'
 import FilterChip from '@/components/controls/FilterChip'
 import { PlusIcon, SearchIcon } from '@/components/icons/WordmateIcons'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import NewWordPackDialog from '@/pages/word-packs/NewWordPackDialog'
-import WordPackCard, { type WordPack } from '@/pages/word-packs/WordPackCard'
+import WordPackCard from '@/pages/word-packs/WordPackCard'
+import { ALL_CATEGORY, toWordPack } from '@/pages/word-packs/wordPacksData'
 
 const tabs = [
   { id: 'default', label: '기본 단어팩' },
@@ -11,76 +15,31 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]['id']
 
-const categories = ['전체', '수능', '교과서', 'IT', '토익'] as const
-
-type Category = (typeof categories)[number]
-
-const defaultPacks: WordPack[] = [
-  {
-    id: 'suneung-12',
-    wordCount: 24,
-    name: '수능 필수 영단어 Day 12',
-    description: '고2 수준 핵심 어휘 24개',
-    progress: 58,
-    category: '수능',
-  },
-  {
-    id: 'textbook-3',
-    wordCount: 32,
-    name: '교과서 2학년 3단원',
-    description: 'Lesson 3. The Power of Habits',
-    progress: 100,
-    category: '교과서',
-    badge: 'complete',
-  },
-  {
-    id: 'it-english',
-    wordCount: 40,
-    name: 'IT 기술 영어',
-    description: '개발 문서에 자주 나오는 단어',
-    progress: 15,
-    category: 'IT',
-  },
-  {
-    id: 'toeic-verbs',
-    wordCount: 50,
-    name: '토익 빈출 동사',
-    description: 'Part 5·6 자주 나오는 동사',
-    progress: 0,
-    category: '토익',
-  },
-]
-
-const initialMyPacks: WordPack[] = [
-  {
-    id: 'midterm',
-    wordCount: 18,
-    name: '중간고사 대비',
-    description: '수행평가 전에 다시 볼 것',
-    progress: 61,
-    badge: 'shared',
-  },
-  {
-    id: 'confusing',
-    wordCount: 9,
-    name: '헷갈리는 단어 모음',
-    description: '설명 없음',
-    progress: 33,
-  },
-]
+const PAGE_SIZE = 50
 
 export default function WordPacksPage() {
   const [tab, setTab] = useState<TabId>('default')
-  const [category, setCategory] = useState<Category>('전체')
+  const [categoryId, setCategoryId] = useState<string>(ALL_CATEGORY)
   const [keyword, setKeyword] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [myPacks, setMyPacks] = useState(initialMyPacks)
 
   const baseId = useId()
   const panelId = `${baseId}-panel`
   const tabElementId = (id: TabId) => `${baseId}-tab-${id}`
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
-  const createdCount = useRef(0)
+
+  const categoriesQuery = useApiQuery('packs/categories', getPackCategories)
+  const trimmedKeyword = keyword.trim()
+  const packsQuery = useApiQuery(`packs/${tab}/${categoryId}/${trimmedKeyword}`, () =>
+    getPacks({
+      type: tab === 'default' ? 'DEFAULT' : 'MINE',
+      categoryId: tab === 'default' && categoryId !== ALL_CATEGORY ? categoryId : undefined,
+      q: trimmedKeyword === '' ? undefined : trimmedKeyword,
+      size: PAGE_SIZE,
+    }),
+  )
+
+  const createMutation = useApiMutation(createPack)
 
   const selectTab = (next: TabId) => {
     setTab(next)
@@ -107,29 +66,18 @@ export default function WordPacksPage() {
     tabRefs.current[nextTab]?.focus()
   }
 
-  const createPack = (name: string) => {
-    createdCount.current += 1
-    setMyPacks((packs) => [
-      ...packs,
-      {
-        id: `custom-${createdCount.current}`,
-        wordCount: 0,
-        name,
-        description: '새 단어팩',
-        progress: 0,
-      },
-    ])
-    setTab('mine')
-    setKeyword('')
+  const submitNewPack = async (name: string) => {
+    const created = await createMutation.run({ name })
+    if (!created) return
+
     setDialogOpen(false)
+    setKeyword('')
+    if (tab === 'mine') packsQuery.reload()
+    else setTab('mine')
   }
 
-  const packs = tab === 'default' ? defaultPacks : myPacks
-  const visiblePacks = packs.filter(
-    (pack) =>
-      (tab === 'mine' || category === '전체' || pack.category === category) &&
-      pack.name.toLowerCase().includes(keyword.trim().toLowerCase()),
-  )
+  const categories = [{ categoryId: ALL_CATEGORY, name: '전체' }, ...(categoriesQuery.data ?? [])]
+  const packs = (packsQuery.data?.items ?? []).map(toWordPack)
 
   return (
     <>
@@ -184,11 +132,11 @@ export default function WordPacksPage() {
               <div role="group" aria-label="카테고리" className="flex flex-wrap gap-1.5">
                 {categories.map((item) => (
                   <FilterChip
-                    key={item}
-                    selected={category === item}
-                    onClick={() => setCategory(item)}
+                    key={item.categoryId}
+                    selected={categoryId === item.categoryId}
+                    onClick={() => setCategoryId(item.categoryId)}
                   >
-                    {item}
+                    {item.name}
                   </FilterChip>
                 ))}
               </div>
@@ -204,13 +152,30 @@ export default function WordPacksPage() {
           </div>
 
           <div className="pt-5">
-            {visiblePacks.length === 0 ? (
+            {packsQuery.loading ? (
+              <p role="status" className="text-content-muted py-20 text-center text-sm">
+                단어팩을 불러오고 있어요
+              </p>
+            ) : packsQuery.error ? (
+              <div className="flex flex-col items-center gap-3 py-20">
+                <p role="status" className="text-content-muted text-center text-sm">
+                  단어팩을 불러오지 못했어요
+                </p>
+                <button
+                  type="button"
+                  onClick={packsQuery.reload}
+                  className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
+                >
+                  다시 시도
+                </button>
+              </div>
+            ) : packs.length === 0 ? (
               <p role="status" className="text-content-muted py-20 text-center text-sm">
                 조건에 맞는 단어팩이 없어요
               </p>
             ) : (
               <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {visiblePacks.map((pack) => (
+                {packs.map((pack) => (
                   <WordPackCard key={pack.id} pack={pack} />
                 ))}
               </div>
@@ -220,7 +185,12 @@ export default function WordPacksPage() {
       </div>
 
       {dialogOpen && (
-        <NewWordPackDialog onClose={() => setDialogOpen(false)} onCreate={createPack} />
+        <NewWordPackDialog
+          pending={createMutation.pending}
+          error={createMutation.error !== null}
+          onClose={() => setDialogOpen(false)}
+          onCreate={submitNewPack}
+        />
       )}
     </>
   )

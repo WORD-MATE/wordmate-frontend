@@ -1,6 +1,8 @@
+import type { QuestionCount } from '@/api/study'
+import type { StudyDirection, StudyMode } from '@/api/types'
+
 export type LearningModeId = 'flashcards' | 'multiple-choice' | 'typing'
-export type DirectionId = 'en-ko' | 'ko-en'
-export type QuestionCountId = '10' | '20' | 'all'
+export type QuestionCountId = '10' | '20' | '30' | 'all'
 
 export type LearningMode = {
   id: LearningModeId
@@ -34,23 +36,55 @@ export const learningModes: LearningMode[] = [
   },
 ]
 
-export const directionLabel: Record<DirectionId, string> = {
-  'en-ko': '영어 → 한국어',
-  'ko-en': '한국어 → 영어',
+export const studyModeOf: Record<LearningModeId, StudyMode> = {
+  flashcards: 'FLASHCARD',
+  'multiple-choice': 'CHOICE',
+  typing: 'TYPING',
+}
+
+export const learningModeOf: Record<StudyMode, LearningModeId> = {
+  FLASHCARD: 'flashcards',
+  CHOICE: 'multiple-choice',
+  TYPING: 'typing',
+}
+
+export const modeLabel: Record<StudyMode, string> = {
+  FLASHCARD: '플래시카드',
+  CHOICE: '4지선다',
+  TYPING: '직접 입력',
+}
+
+export const directionLabel: Record<StudyDirection, string> = {
+  EN_TO_KO: '영어 → 한국어',
+  KO_TO_EN: '한국어 → 영어',
 }
 
 export const directionOptions = [
-  { id: 'en-ko' as const, label: '영어 보고 뜻 맞히기' },
-  { id: 'ko-en' as const, label: '뜻 보고 영어 맞히기' },
+  { id: 'EN_TO_KO' as const, label: '영어 보고 뜻 맞히기' },
+  { id: 'KO_TO_EN' as const, label: '뜻 보고 영어 맞히기' },
 ]
+
+export const countOptionIds = ['10', '20', '30'] as const
 
 const SECONDS_PER_QUESTION = 6
 
 export const resolveQuestionCount = (count: QuestionCountId, total: number) =>
   count === 'all' ? total : Math.min(Number(count), total)
 
+export const apiQuestionCount = (count: QuestionCountId): QuestionCount | null =>
+  count === 'all' ? null : (Number(count) as QuestionCount)
+
 export const estimatedMinutes = (questionCount: number) =>
   Math.max(1, Math.ceil((questionCount * SECONDS_PER_QUESTION) / 60))
 
 export const xpPerCorrect = (mode: LearningModeId) =>
   learningModes.find((item) => item.id === mode)?.xpPerCorrect ?? 0
+
+export const choicePromptTitle = (direction: StudyDirection) =>
+  direction === 'EN_TO_KO' ? '알맞은 뜻을 고르세요' : '알맞은 영어 단어를 고르세요'
+
+export const typingPromptTitle = (direction: StudyDirection) =>
+  direction === 'EN_TO_KO' ? '뜻을 써 보세요' : '영어 단어를 써 보세요'
+
+export const typingPlaceholder = (direction: StudyDirection) =>
+  direction === 'EN_TO_KO' ? '뜻을 입력하세요' : '영어 단어를 입력하세요'

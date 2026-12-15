@@ -2,14 +2,17 @@ import { useState } from 'react'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { XpCategoryIcon } from '@/components/icons/WordmateIcons'
 import PageTitle from '@/components/layout/PageTitle'
+import { getMe, getRecentXpHistory } from '@/api/users'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { DAILY_XP_CAP, useTodayXp } from '@/pages/home/useTodayXp'
 import {
   dayTotal,
-  filterXpHistory,
+  filterXpDays,
   formatXpAmount,
+  groupXpHistory,
   xpCategoryIcon,
   xpCategoryLabel,
   xpFilterOptions,
-  xpSummary,
   type XpEntry,
   type XpFilter,
 } from '@/pages/my-page/xpHistoryData'
@@ -44,8 +47,15 @@ function EntryRow({ entry }: { entry: XpEntry }) {
 
 export default function XpHistoryPage() {
   const [filter, setFilter] = useState<XpFilter>('all')
-  const days = filterXpHistory(filter)
-  const todayPercent = Math.round((xpSummary.todayXp / xpSummary.dailyLimit) * 100)
+
+  const history = useApiQuery('xp-history', () => getRecentXpHistory())
+  const me = useApiQuery('me', getMe)
+  const todayXp = useTodayXp()
+
+  const days = filterXpDays(groupXpHistory(history.data ?? []), filter)
+  const totalXp = me.data?.level.totalXp ?? 0
+  const dailyLimit = DAILY_XP_CAP
+  const todayPercent = Math.min(100, Math.round((todayXp.earned / dailyLimit) * 100))
 
   return (
     <div className="flex flex-col">
@@ -60,7 +70,18 @@ export default function XpHistoryPage() {
             onChange={setFilter}
           />
 
-          {days.length === 0 ? (
+          {history.loading ? (
+            <p className="text-content-muted px-1 text-sm leading-[21px]">
+              XP 내역을 불러오고 있어요
+            </p>
+          ) : history.error ? (
+            <p
+              role="status"
+              className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]"
+            >
+              XP 내역을 불러오지 못했어요.
+            </p>
+          ) : days.length === 0 ? (
             <p className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
               이 분류로 받은 XP가 없어요.
             </p>
@@ -96,7 +117,7 @@ export default function XpHistoryPage() {
                 누적 XP
               </span>
               <span className="text-content text-[26px] leading-[39px] font-extrabold tracking-[-0.78px]">
-                {xpSummary.totalXp.toLocaleString()}
+                {totalXp.toLocaleString()}
               </span>
             </p>
 
@@ -104,7 +125,7 @@ export default function XpHistoryPage() {
               <p className="text-content flex items-center justify-between gap-3 text-[13px] leading-[19.5px] tracking-[-0.15px]">
                 <span>오늘 얻은 XP</span>
                 <span className="font-bold">
-                  {xpSummary.todayXp} / {xpSummary.dailyLimit}
+                  {todayXp.earned} / {dailyLimit}
                 </span>
               </p>
 
@@ -112,8 +133,8 @@ export default function XpHistoryPage() {
                 role="progressbar"
                 aria-label="오늘 얻은 XP"
                 aria-valuemin={0}
-                aria-valuemax={xpSummary.dailyLimit}
-                aria-valuenow={xpSummary.todayXp}
+                aria-valuemax={dailyLimit}
+                aria-valuenow={todayXp.earned}
                 className="bg-background-disabled h-1 w-full overflow-hidden rounded-xs"
               >
                 <span
@@ -124,8 +145,8 @@ export default function XpHistoryPage() {
               </span>
 
               <p className="text-content-muted text-xs leading-[18px] tracking-[-0.15px]">
-                하루에 받을 수 있는 XP는 최대 {xpSummary.dailyLimit}이에요. 같은 친구와는 하루
-                3번까지만 대결 XP가 들어와요.
+                하루에 받을 수 있는 XP는 최대 {dailyLimit}이에요. 같은 친구와는 하루 3번까지만 대결
+                XP가 들어와요.
               </p>
             </div>
           </section>

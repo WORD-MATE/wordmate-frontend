@@ -1,25 +1,39 @@
 import { Link } from 'react-router-dom'
 import { ArrowRightAltIcon, AvatarSmallIcon, RankUpIcon } from '@/components/icons/WordmateIcons'
+import { getRanking } from '@/api/ranking'
+import type { HomeWeeklyRank } from '@/api/home'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import { paths } from '@/routes/paths'
 
-const rows = [
-  { rank: 22, name: '양지우', xp: '450 XP', delta: '+38', me: false },
-  { rank: 23, name: '나', xp: '412 XP', delta: null, me: true },
-  { rank: 24, name: '양지우', xp: '401 XP', delta: '−11', me: false },
-]
+type MyRankingCardProps = {
+  myRank: HomeWeeklyRank | null
+  myUserId: string | null
+}
 
-export default function MyRankingCard() {
+export default function MyRankingCard({ myRank, myUserId }: MyRankingCardProps) {
+  const ranking = useApiQuery('ranking/top', () => getRanking({ period: 'WEEKLY', size: 3 }))
+
+  const rows = (ranking.data?.items ?? []).map((entry) => ({
+    rank: entry.rank,
+    name: entry.user.userId === myUserId ? '나' : entry.user.name,
+    xp: `${entry.xp.toLocaleString()} XP`,
+    delta: null as string | null,
+    me: entry.user.userId === myUserId,
+  }))
+
   return (
     <section className="bg-background-card flex flex-col gap-4 rounded-lg p-5">
       <div className="flex items-start gap-3">
         <div className="flex flex-1 items-center gap-2.5">
           <p className="text-content text-[28px] leading-[33.6px] font-extrabold tracking-[-0.84px]">
-            23위
+            {myRank !== null && myRank.rank !== null ? `${myRank.rank}위` : '순위 없음'}
           </p>
-          <p className="bg-background-disabled flex h-[22px] items-center gap-0.5 rounded-xs pr-[7px] pl-[5px]">
-            <RankUpIcon />
-            <span className="text-info text-xs leading-[14.4px] font-bold">5</span>
-          </p>
+          {myRank !== null && myRank.change !== null && myRank.change > 0 && (
+            <p className="bg-background-disabled flex h-[22px] items-center gap-0.5 rounded-xs pr-[7px] pl-[5px]">
+              <RankUpIcon />
+              <span className="text-info text-xs leading-[14.4px] font-bold">{myRank.change}</span>
+            </p>
+          )}
         </div>
         <Link to={paths.ranking} className="flex items-center gap-0.5">
           <span className="text-content-muted text-[13px] leading-[19.5px] font-semibold tracking-[-0.15px]">

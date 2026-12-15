@@ -1,35 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { getPack } from '@/api/packs'
+import { addWordFavorite, getAllPackWords, removeWordFavorite } from '@/api/words'
 import FilterChip from '@/components/controls/FilterChip'
 import { ArrowLeftIcon, SearchIcon, StarSmallIcon } from '@/components/icons/WordmateIcons'
 import ToggleSwitch from '@/components/controls/ToggleSwitch'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import { useEnglishVoice } from '@/hooks/useEnglishVoice'
 import StudyStatusCard from '@/pages/word-packs/StudyStatusCard'
 import VocabularyRow from '@/pages/word-packs/VocabularyRow'
 import { paths } from '@/routes/paths'
-import {
-  statusDotClass,
-  wordPackDetail,
-  words as initialWords,
-  type VocabularyWord,
-} from '@/pages/word-packs/wordPackDetailData'
+import { statusDotClass, toVocabularyWord } from '@/pages/word-packs/wordPackDetailData'
+import { packCaption } from '@/pages/word-packs/wordPacksData'
 
 type FilterId = 'all' | 'new' | 'learning' | 'memorized' | 'favorite'
-const EMPTY_WORDS: VocabularyWord[] = []
 
 export default function WordPackDetailPage() {
-  const { packId = wordPackDetail.id } = useParams()
-  const [wordsByPack, setWordsByPack] = useState<Record<string, VocabularyWord[]>>(() => ({
-    [wordPackDetail.id]: initialWords,
-  }))
+  const { packId = '' } = useParams()
   const [filter, setFilter] = useState<FilterId>('all')
   const [keyword, setKeyword] = useState('')
   const [meaningHidden, setMeaningHidden] = useState(false)
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(() => new Set())
+  const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({})
   const englishVoice = useEnglishVoice()
   const canSpeak = englishVoice !== null
-  const detail = packId === wordPackDetail.id ? wordPackDetail : null
-  const words = wordsByPack[packId] ?? EMPTY_WORDS
+
+  const packQuery = useApiQuery(`packs/${packId}`, () => getPack(packId))
+  const wordsQuery = useApiQuery(`packs/${packId}/words`, () => getAllPackWords(packId))
+
+  const pack = packQuery.data
+  const words = useMemo(
+    () =>
+      (wordsQuery.data ?? []).map((word) => {
+        const mapped = toVocabularyWord(word)
+        const override = favoriteOverrides[mapped.id]
+        return override === undefined ? mapped : { ...mapped, favorite: override }
+      }),
+    [wordsQuery.data, favoriteOverrides],
+  )
 
   const counts = useMemo(
     () => ({
@@ -81,7 +89,6 @@ export default function WordPackDetailPage() {
 
   const toggleMeaningHidden = (hidden: boolean) => {
     setMeaningHidden(hidden)
-    // 가리기를 껐다 켜면 펼쳐 둔 뜻도 다시 가린다.
     setRevealedIds(new Set())
   }
 
@@ -94,15 +101,27 @@ export default function WordPackDetailPage() {
   }
 
   const toggleFavorite = (id: string) => {
-    setWordsByPack((prev) => ({
-      ...prev,
-      [packId]: (prev[packId] ?? []).map((word) =>
-        word.id === id ? { ...word, favorite: !word.favorite } : word,
-      ),
-    }))
+    const current = words.find((word) => word.id === id)
+    if (!current) return
+
+    const next = !current.favorite
+    setFavoriteOverrides((prev) => ({ ...prev, [id]: next }))
+
+    const call = next ? addWordFavorite : removeWordFavorite
+    call(id).catch(() => {
+      setFavoriteOverrides((prev) => ({ ...prev, [id]: current.favorite }))
+    })
   }
 
-  if (!detail) {
+  if (packQuery.loading) {
+    return (
+      <p role="status" className="text-content-muted py-20 text-center text-sm">
+        단어팩을 불러오고 있어요
+      </p>
+    )
+  }
+
+  if (!pack) {
     return (
       <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
         <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
@@ -128,12 +147,12 @@ export default function WordPackDetailPage() {
           <ArrowLeftIcon />
         </Link>
         <h1 className="text-content text-[28px] leading-[42px] font-extrabold tracking-[-0.84px]">
-          {detail.name}
+          {pack.name}
         </h1>
       </div>
 
       <p className="text-content-secondary -mt-4 text-sm leading-[21px] tracking-[-0.15px]">
-        {detail.caption}
+        {packCaption(pack)}
       </p>
 
       <div className="desktop:grid-cols-[788px_360px] grid grid-cols-1 gap-x-3 gap-y-8 pt-6">
@@ -170,7 +189,24 @@ export default function WordPackDetailPage() {
             />
           </div>
 
-          {visibleWords.length === 0 ? (
+          {wordsQuery.loading ? (
+            <p role="status" className="text-content-muted py-20 text-center text-sm">
+              단어를 불러오고 있어요
+            </p>
+          ) : wordsQuery.error ? (
+            <div className="flex flex-col items-center gap-3 py-20">
+              <p role="status" className="text-content-muted text-center text-sm">
+                단어를 불러오지 못했어요
+              </p>
+              <button
+                type="button"
+                onClick={wordsQuery.reload}
+                className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
+              >
+                다시 시도
+              </button>
+            </div>
+          ) : visibleWords.length === 0 ? (
             <p role="status" className="text-content-muted py-20 text-center text-sm">
               조건에 맞는 단어가 없어요
             </p>
@@ -195,10 +231,10 @@ export default function WordPackDetailPage() {
         <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
           <StudyStatusCard
             packId={packId}
-            total={counts.all}
-            memorized={counts.memorized}
-            learning={counts.learning}
-            fresh={counts.new}
+            total={pack.wordCount}
+            memorized={pack.memoryStatusCount.MEMORIZED}
+            learning={pack.memoryStatusCount.LEARNING}
+            fresh={pack.memoryStatusCount.NEW}
           />
         </div>
       </div>
