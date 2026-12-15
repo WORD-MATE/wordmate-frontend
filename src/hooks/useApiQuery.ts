@@ -44,9 +44,10 @@ export function useApiQuery<T>(key: string, fetcher: () => Promise<T>): ApiQuery
 
   const reload = useCallback(() => setNonce((value) => value + 1), [])
   const fresh = settled !== null && settled.key === key && settled.nonce === nonce
+  const stale = settled !== null && settled.key === key && !fresh
 
   return {
-    data: fresh ? settled.data : null,
+    data: fresh ? settled.data : stale ? settled.data : null,
     error: fresh ? settled.error : null,
     loading: !fresh,
     reload,

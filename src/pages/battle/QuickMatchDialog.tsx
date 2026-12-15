@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { enterMatchmaking, leaveMatchmaking } from '@/api/battles'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 export const QUICK_MATCH_TIMEOUT_SECONDS = 60
@@ -10,53 +9,26 @@ type QuickMatchDialogProps = {
 
 export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
   const titleId = useId()
-  const [seconds, setSeconds] = useState(1)
+  const [seconds] = useState(1)
   const [failed, setFailed] = useState(false)
   const closedRef = useRef(false)
-  const timerRef = useRef<number | null>(null)
-  const enteredRef = useRef<Promise<boolean>>(Promise.resolve(false))
 
-  const leaveQueue = useCallback(() => {
-    void enteredRef.current
-      .then((entered) => (entered ? leaveMatchmaking() : undefined))
-      .catch(() => undefined)
-  }, [])
-
-  const stop = useCallback(() => {
-    if (!closedRef.current) {
-      closedRef.current = true
-      if (timerRef.current !== null) window.clearInterval(timerRef.current)
-      leaveQueue()
-    }
+  const stop = () => {
+    closedRef.current = true
     onClose()
-  }, [leaveQueue, onClose])
+  }
 
   const dialogRef = useDialogBehavior(stop)
 
   useEffect(() => {
-    let active = true
     closedRef.current = false
-
-    enteredRef.current = enterMatchmaking()
-      .then(() => true)
-      .catch(() => {
-        if (active) setFailed(true)
-        return false
-      })
-
-    timerRef.current = window.setInterval(
-      () => setSeconds((prev) => Math.min(prev + 1, QUICK_MATCH_TIMEOUT_SECONDS)),
-      1000,
-    )
+    // 매칭 결과 폴링/소켓이 없으므로 큐 진입을 차단
+    setFailed(true)
 
     return () => {
-      active = false
-      if (timerRef.current !== null) window.clearInterval(timerRef.current)
-      if (closedRef.current) return
       closedRef.current = true
-      leaveQueue()
     }
-  }, [leaveQueue])
+  }, [])
 
   useEffect(() => {
     if (seconds < QUICK_MATCH_TIMEOUT_SECONDS || closedRef.current) return
@@ -102,7 +74,7 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
 
           <p className="text-content-muted text-center text-[13px] leading-[19.5px] tracking-[-0.15px]">
             {failed
-              ? '매칭 대기열에 들어가지 못했어요. 잠시 뒤 다시 시도해 주세요.'
+              ? '빠른 매칭은 아직 준비 중이에요. 초대 코드로 대결해 주세요.'
               : `${QUICK_MATCH_TIMEOUT_SECONDS}초 안에 상대가 없으면 자동으로 취소돼요`}
           </p>
         </div>

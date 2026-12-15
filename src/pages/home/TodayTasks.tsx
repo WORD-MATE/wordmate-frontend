@@ -4,25 +4,20 @@ import {
   WrongNotesIcon,
 } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
-import { paths, studySettingsPath } from '@/routes/paths'
+import { paths } from '@/routes/paths'
 
 type TodayTasksProps = {
   reviewDueCount: number
   wrongNoteCount: number
-  reviewPackId: string | null
 }
 
-export default function TodayTasks({
-  reviewDueCount,
-  wrongNoteCount,
-  reviewPackId,
-}: TodayTasksProps) {
+export default function TodayTasks({ reviewDueCount, wrongNoteCount }: TodayTasksProps) {
   const tasks = [
     {
       Icon: ReviewBookIcon,
       label: '오늘의 복습',
       count: reviewDueCount,
-      to: reviewPackId === null ? paths.wordPacks : studySettingsPath(reviewPackId),
+      to: paths.wrongNotes,
     },
     { Icon: WrongNotesIcon, label: '오답노트', count: wrongNoteCount, to: paths.wrongNotes },
   ]

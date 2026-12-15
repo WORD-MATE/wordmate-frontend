@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { logout } from '@/api/auth'
 import { getNotifications, readAllNotifications, readNotification } from '@/api/notifications'
-import { MAX_PAGE_SIZE } from '@/api/types'
 import { getMe } from '@/api/users'
 import { getWrongNotes } from '@/api/wrongNotes'
 import { useApiMutation } from '@/hooks/useApiMutation'
@@ -48,7 +47,7 @@ function AppShell() {
   const me = useApiQuery('me', getMe)
   const notifications = useApiQuery('notifications', () => getNotifications({ size: 20 }))
   const wrongNotes = useApiQuery('wrong-notes/active', () =>
-    getWrongNotes({ status: 'ACTIVE', size: MAX_PAGE_SIZE }),
+    getWrongNotes({ status: 'ACTIVE', size: 50 }),
   )
 
   const readAll = useApiMutation(readAllNotifications)
@@ -68,6 +67,9 @@ function AppShell() {
         }
         notifications={items}
         wrongNoteCount={wrongNotes.data?.items.length ?? 0}
+        wrongNoteCountApproximate={
+          wrongNotes.data?.nextCursor !== null && wrongNotes.data?.nextCursor !== undefined
+        }
         onReadAll={async () => {
           await readAll.run()
           notifications.reload()

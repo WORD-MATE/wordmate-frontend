@@ -33,7 +33,6 @@ import { getMyRank } from '@/api/ranking'
 import { getBadges, getFriendRequests } from '@/api/social'
 import { getStreak } from '@/api/stats'
 import { getNotices } from '@/api/support'
-import { MAX_PAGE_SIZE } from '@/api/types'
 import { getMe, updatePrivacy, withdraw } from '@/api/users'
 import { useApiMutation } from '@/hooks/useApiMutation'
 import { useApiQuery } from '@/hooks/useApiQuery'
@@ -49,7 +48,7 @@ export default function MyPage() {
   const me = useApiQuery('me', getMe)
   const streak = useApiQuery('stats/streak', getStreak)
   const myRank = useApiQuery('ranking/me', () => getMyRank({ period: 'WEEKLY' }))
-  const battles = useApiQuery('battles/history', () => getBattleHistory({ size: MAX_PAGE_SIZE }))
+  const battles = useApiQuery('battles/history', () => getBattleHistory({ size: 1 }))
   const requests = useApiQuery('friends/requests', getFriendRequests)
   const badges = useApiQuery('badges', () => getBadges())
   const devices = useApiQuery('devices', getDevices)
@@ -64,9 +63,9 @@ export default function MyPage() {
   const loginDeviceCount = (devices.data ?? []).length
   const unreadNoticeCount = (notices.data?.items ?? []).filter((notice) => !notice.read).length
   const rankingPublic = me.data?.rankingPublic ?? false
-  const battleWins = (battles.data?.items ?? []).filter(
-    (battle) => battle.outcome === 'WIN' || battle.outcome === 'WIN_BY_FORFEIT',
-  ).length
+  const summary = battles.data?.summary
+  const battleWins =
+    summary && summary.winRate !== null ? Math.round(summary.total * summary.winRate) : 0
 
   const toggleRankingPublic = async (next: boolean) => {
     const saved = await savePrivacy.run(next)

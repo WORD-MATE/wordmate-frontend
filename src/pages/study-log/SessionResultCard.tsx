@@ -41,18 +41,16 @@ export default function SessionResultCard({ record }: { record: RecordDetail }) 
               mode: record.mode,
               direction: record.direction,
               shuffle: true,
-              force: true,
             }
           : {
               source: 'PACK',
-              packId: packId ?? undefined,
+              packId: packId!,
               mode: record.mode,
               direction: record.direction,
               shuffle: true,
-              force: true,
             },
       )
-      navigate(studyRunPath(packId ?? '', learningModeOf[record.mode], session.sessionId))
+      navigate(studyRunPath(packId!, learningModeOf[record.mode], session.sessionId))
     } catch {
       setError('학습을 시작하지 못했어요. 잠시 뒤 다시 시도해주세요.')
       setPending(null)
@@ -78,7 +76,7 @@ export default function SessionResultCard({ record }: { record: RecordDetail }) 
         {record.knownCount !== null && <Row term="알아요" description={`${record.knownCount}개`} />}
       </dl>
 
-      {record.wrongCount > 0 && (
+      {record.wrongCount > 0 && packId !== null && (
         <button
           type="button"
           disabled={pending !== null}

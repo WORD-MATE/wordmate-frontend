@@ -156,7 +156,6 @@ test('틀린 단어 다시 풀기는 그 기록으로 새 학습을 만든다', 
     mode: 'CHOICE',
     direction: 'EN_TO_KO',
     shuffle: true,
-    force: true,
   })
   expect(location.pathname).toBe('/word-packs/pack-1/study/multiple-choice?session=session-9')
 })
@@ -173,7 +172,6 @@ test('같은 설정으로 다시 풀기는 같은 단어팩으로 새 학습을 
     mode: 'CHOICE',
     direction: 'EN_TO_KO',
     shuffle: true,
-    force: true,
   })
 })
 

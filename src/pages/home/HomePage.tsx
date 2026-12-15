@@ -67,7 +67,6 @@ export default function HomePage() {
         <TodayTasks
           reviewDueCount={reviewDueCount}
           wrongNoteCount={wrongNotes.data?.items.length ?? 0}
-          reviewPackId={recommendedPack?.packId ?? null}
         />
         <ContinueLearning
           continueStudy={home.data?.continueStudy ?? null}
@@ -92,7 +91,6 @@ export default function HomePage() {
           <TodayTasks
             reviewDueCount={reviewDueCount}
             wrongNoteCount={wrongNotes.data?.items.length ?? 0}
-            reviewPackId={recommendedPack?.packId ?? null}
           />
           <ContinueLearning
             continueStudy={home.data?.continueStudy ?? null}

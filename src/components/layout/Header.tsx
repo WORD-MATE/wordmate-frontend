@@ -22,6 +22,7 @@ type HeaderProps = {
   userCaption: string
   notifications: AppNotification[]
   wrongNoteCount: number
+  wrongNoteCountApproximate?: boolean
   onReadAll: () => void
   onReadNotification: (notificationId: string) => void
   onLogout: () => void
@@ -51,6 +52,7 @@ export default function Header({
   userCaption,
   notifications,
   wrongNoteCount,
+  wrongNoteCountApproximate = false,
   onReadAll,
   onReadNotification,
   onLogout,
@@ -87,7 +89,7 @@ export default function Header({
                   {label}
                   {to === paths.wrongNotes && wrongNoteCount > 0 && (
                     <span className="text-content-muted ml-auto text-xs leading-[18px] font-semibold">
-                      {wrongNoteCount}
+                      {wrongNoteCountApproximate ? `${wrongNoteCount}+` : wrongNoteCount}
                     </span>
                   )}
                 </NavLink>
@@ -138,7 +140,7 @@ export default function Header({
                   {label}
                   {to === paths.wrongNotes && wrongNoteCount > 0 && (
                     <span className="text-content-muted ml-auto text-xs leading-[18px] font-semibold">
-                      {wrongNoteCount}
+                      {wrongNoteCountApproximate ? `${wrongNoteCount}+` : wrongNoteCount}
                     </span>
                   )}
                 </NavLink>

@@ -155,7 +155,7 @@ test('홈 주요 CTA가 각 화면으로 이동하는 링크다', async () => {
 test('오늘 할 일 카드가 복습과 오답노트로 이동한다', async () => {
   await renderPage()
 
-  expectLinksTo(/오늘의 복습/, '/word-packs/pack-9/study')
+  expectLinksTo(/오늘의 복습/, '/wrong-notes')
   expectLinksTo(/오답노트/, '/wrong-notes')
 })
 

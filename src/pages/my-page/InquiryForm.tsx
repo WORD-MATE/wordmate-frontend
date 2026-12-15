@@ -12,9 +12,15 @@ type InquiryFormProps = {
   onCancel: () => void
   onSubmit: (inquiry: { type: InquiryType; title: string; body: string }) => void
   pending?: boolean
+  error?: string | null
 }
 
-export default function InquiryForm({ onCancel, onSubmit, pending = false }: InquiryFormProps) {
+export default function InquiryForm({
+  onCancel,
+  onSubmit,
+  pending = false,
+  error = null,
+}: InquiryFormProps) {
   const [type, setType] = useState<InquiryType | null>(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -201,6 +207,12 @@ export default function InquiryForm({ onCancel, onSubmit, pending = false }: Inq
           {pending ? '보내는 중' : '보내기'}
         </button>
       </div>
+
+      {error !== null && (
+        <p role="status" className="text-alert text-[13px] leading-[19.5px]">
+          {error}
+        </p>
+      )}
     </form>
   )
 }

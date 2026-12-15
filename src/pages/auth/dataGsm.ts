@@ -32,5 +32,14 @@ export async function startDataGsmLogin() {
   window.location.assign(url.toString())
 }
 
-export const pathAfterLogin = (nextStep: LoginNextStep) =>
-  nextStep === 'TERMS_AGREEMENT' ? paths.signUpTerms : paths.home
+// TODO: TEACHER_CLASS_SELECT 화면 구현 후 paths.teacherClassSelect 로 연결
+export const pathAfterLogin = (nextStep: LoginNextStep) => {
+  switch (nextStep) {
+    case 'TERMS_AGREEMENT':
+      return paths.signUpTerms
+    case 'TEACHER_CLASS_SELECT':
+      return paths.home
+    default:
+      return paths.home
+  }
+}

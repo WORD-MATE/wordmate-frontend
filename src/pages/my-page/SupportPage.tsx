@@ -110,6 +110,7 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
 export default function SupportPage() {
   const [tab, setTab] = useState<SupportTab>('faq')
   const [composing, setComposing] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey)
 
   const query = useApiQuery('inquiries', () => getInquiries({ size: 50 }))
   const submit = useApiMutation(createInquiry)
@@ -124,6 +125,7 @@ export default function SupportPage() {
   const startInquiry = () => {
     setTab('inquiry')
     setComposing(true)
+    setIdempotencyKey(newIdempotencyKey())
   }
 
   return (
@@ -140,14 +142,16 @@ export default function SupportPage() {
         <InquiryForm
           onCancel={() => setComposing(false)}
           pending={submit.pending}
+          error={submit.error?.message ?? null}
           onSubmit={async ({ type, title, body }) => {
             const result = await submit.run(
               { type: apiInquiryType[type], title, content: body },
-              newIdempotencyKey(),
+              idempotencyKey,
             )
 
             if (result) {
               setComposing(false)
+              setIdempotencyKey(newIdempotencyKey())
               query.reload()
             }
           }}
