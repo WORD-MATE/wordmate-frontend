@@ -25,17 +25,11 @@ export default function DailySentencePage() {
           <SentenceCard morning={morning} />
           <VocabularyCarousel keywords={morning?.keywords ?? []} />
         </div>
-      ) : (
-        <div className="desktop:grid-cols-[1fr_360px] grid grid-cols-1 gap-x-3 gap-y-8 pt-6">
-          <div className="flex min-w-0 flex-col gap-10">
-            <SentenceCard morning={morning} />
-            <VocabularyCarousel keywords={morning.keywords} />
-          </div>
 
         <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
           <DailySidebar streak={morning?.streak} completed={morning?.completed} />
         </div>
-      )}
+      </div>
     </div>
   )
 }

@@ -4,10 +4,11 @@ import type { MorningKeyword } from '@/api/morning'
 import {
   ArrowRightAltIcon,
   ChevronLeft16Icon,
+  Star20Icon,
+  StarFilledIcon,
   Volume20Icon,
 } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
-import type { MorningKeyword } from '@/lib/types'
 import { paths } from '@/routes/paths'
 
 type Props = { keywords: MorningKeyword[] }
@@ -27,9 +28,6 @@ export default function VocabularyCarousel({ keywords }: Props) {
     setFavorites((prev) =>
       prev.includes(word.index) ? prev.filter((i) => i !== word.index) : [...prev, word.index],
     )
-  }
-
-  const last = index === keywords.length - 1
 
   return (
     <section aria-label="핵심 어휘" className="flex flex-col">
@@ -74,9 +72,6 @@ export default function VocabularyCarousel({ keywords }: Props) {
         </p>
         <p className="text-content-secondary text-lg leading-[27px] font-bold tracking-[-0.15px]">
           {word.meanings.join(', ')}
-        </p>
-        <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
-          {word.example}
         </p>
         {word.example !== null && (
           <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
