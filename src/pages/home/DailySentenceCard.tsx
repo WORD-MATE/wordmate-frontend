@@ -8,7 +8,10 @@ type Props = {
 }
 
 export default function DailySentenceCard({ morning }: Props) {
-  const dateLabel = new Date(morning.date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
+  const dateLabel = new Date(morning.date).toLocaleDateString('ko-KR', {
+    month: 'long',
+    day: 'numeric',
+  })
 
   return (
     <section className="bg-background-card desktop:px-8 desktop:py-7 flex flex-col rounded-lg px-5 py-5">
@@ -22,7 +25,9 @@ export default function DailySentenceCard({ morning }: Props) {
 
       <div className="flex justify-end">
         {morning.completed ? (
-          <span className="text-content-muted text-[13px] leading-[19.5px] font-semibold">완료</span>
+          <span className="text-content-muted text-[13px] leading-[19.5px] font-semibold">
+            완료
+          </span>
         ) : (
           <Link
             to={paths.todaySentenceQuiz}

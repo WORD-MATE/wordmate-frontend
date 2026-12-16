@@ -7,7 +7,7 @@ import {
   WordPackNavIcon,
 } from '@/components/icons/WordmateNavIcons'
 import Header from '@/components/layout/Header'
-import { useAuth } from '@/lib/AuthContext'
+import { useAuth } from '@/lib/useAuth'
 import { useUnreadCount } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
 
@@ -29,7 +29,8 @@ export default function AppLayout() {
   const level = user?.level?.level ?? 0
   const grade = user?.grade
   const classNo = user?.classNo
-  const userCaption = grade && classNo ? `${grade}학년 ${classNo}반 · Lv.${level} ${tier}` : `Lv.${level} ${tier}`
+  const userCaption =
+    grade && classNo ? `${grade}학년 ${classNo}반 · Lv.${level} ${tier}` : `Lv.${level} ${tier}`
 
   return (
     <div className="bg-background min-h-dvh">

@@ -8,7 +8,7 @@ import {
   VocabularyBookIcon,
   VolumeIcon,
 } from '@/components/icons/WordmateIcons'
-import { useAuth } from '@/lib/AuthContext'
+import { useAuth } from '@/lib/useAuth'
 import { authApi } from '@/lib/services'
 
 const highlight =

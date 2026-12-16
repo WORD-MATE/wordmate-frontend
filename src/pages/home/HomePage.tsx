@@ -1,5 +1,5 @@
 import { useHome } from '@/hooks/queries'
-import { useAuth } from '@/lib/AuthContext'
+import { useAuth } from '@/lib/useAuth'
 import ContinueLearning from '@/pages/home/ContinueLearning'
 import DailyMissions from '@/pages/home/DailyMissions'
 import DailySentenceCard from '@/pages/home/DailySentenceCard'

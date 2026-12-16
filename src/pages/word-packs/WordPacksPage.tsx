@@ -19,7 +19,12 @@ export default function WordPacksPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   const { data: categories = [] } = usePackCategories()
-  const { data: packsData, fetchNextPage, hasNextPage, isFetchingNextPage } = usePacks({
+  const {
+    data: packsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePacks({
     type: tab,
     categoryId: tab === 'DEFAULT' ? categoryId : undefined,
   })
@@ -62,13 +67,16 @@ export default function WordPacksPage() {
   }
 
   const createPack = (name: string) => {
-    createPackMutation.mutate({ name }, {
-      onSuccess: () => {
-        setTab('CUSTOM')
-        setKeyword('')
-        setDialogOpen(false)
+    createPackMutation.mutate(
+      { name },
+      {
+        onSuccess: () => {
+          setTab('CUSTOM')
+          setKeyword('')
+          setDialogOpen(false)
+        },
       },
-    })
+    )
   }
 
   return (
@@ -122,10 +130,7 @@ export default function WordPacksPage() {
 
             {tab === 'DEFAULT' ? (
               <div role="group" aria-label="카테고리" className="flex flex-wrap gap-1.5">
-                <FilterChip
-                  selected={!categoryId}
-                  onClick={() => setCategoryId(undefined)}
-                >
+                <FilterChip selected={!categoryId} onClick={() => setCategoryId(undefined)}>
                   전체
                 </FilterChip>
                 {categories.map((cat) => (
@@ -167,7 +172,11 @@ export default function WordPacksPage() {
                         wordCount: pack.wordCount,
                         progress: pack.progress.percent,
                         category: pack.categoryId ?? undefined,
-                        badge: pack.shared ? 'shared' : pack.progress.percent >= 100 ? 'complete' : undefined,
+                        badge: pack.shared
+                          ? 'shared'
+                          : pack.progress.percent >= 100
+                            ? 'complete'
+                            : undefined,
                       }}
                     />
                   ))}

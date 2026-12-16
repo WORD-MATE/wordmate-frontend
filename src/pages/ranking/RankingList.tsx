@@ -1,6 +1,6 @@
 import { RankingAvatarIcon } from '@/components/icons/WordmateIcons'
 import type { RankingEntry } from '@/lib/types'
-import { useAuth } from '@/lib/AuthContext'
+import { useAuth } from '@/lib/useAuth'
 
 export default function RankingList({ entries }: { entries: RankingEntry[] }) {
   const { user } = useAuth()

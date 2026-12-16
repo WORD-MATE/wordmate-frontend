@@ -35,8 +35,14 @@ export default function MyRankCard({ myRanking, periodLabel }: Props) {
 
       <dl className="border-border-default grid grid-cols-3 gap-2 border-y py-3.5">
         <Field term={periodLabel} description={myRanking.xp.toLocaleString('ko-KR')} />
-        <Field term="상위" description={myRanking.topPercent != null ? `${myRanking.topPercent}%` : '—'} />
-        <Field term="다음까지" description={myRanking.gapToNext != null ? `${myRanking.gapToNext} XP` : '—'} />
+        <Field
+          term="상위"
+          description={myRanking.topPercent != null ? `${myRanking.topPercent}%` : '—'}
+        />
+        <Field
+          term="다음까지"
+          description={myRanking.gapToNext != null ? `${myRanking.gapToNext} XP` : '—'}
+        />
       </dl>
     </section>
   )

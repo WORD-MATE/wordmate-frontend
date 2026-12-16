@@ -49,7 +49,9 @@ export default function DailyMissions({ missions = [] }: Props) {
                 <span className="bg-background-disabled block h-1 overflow-clip rounded-xs">
                   <span
                     className="bg-brand block h-1"
-                    style={{ width: `${Math.min(100, (mission.progress / mission.target) * 100)}%` }}
+                    style={{
+                      width: `${Math.min(100, (mission.progress / mission.target) * 100)}%`,
+                    }}
                   />
                 </span>
               </span>

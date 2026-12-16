@@ -32,7 +32,9 @@ export default function LevelProgressCard({ level }: Props) {
           <div className="bg-brand h-2" style={{ width: `${percent}%` }} />
         </div>
         <div className="flex items-center justify-between text-[13px] leading-[19.5px] font-medium tracking-[-0.15px]">
-          <span className="text-content-muted">{level.currentXp} / {level.requiredXp} XP</span>
+          <span className="text-content-muted">
+            {level.currentXp} / {level.requiredXp} XP
+          </span>
           <span className="text-content-muted">
             Lv.{level.level + 1}까지 <span className="text-content font-bold">{remaining} XP</span>
           </span>

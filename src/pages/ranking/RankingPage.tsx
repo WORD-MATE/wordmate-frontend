@@ -45,7 +45,12 @@ export default function RankingPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs label="랭킹 범위" options={scopeOptions} value={scope} onChange={setScope} />
-        <SegmentedTabs label="랭킹 기간" options={periodOptions} value={period} onChange={setPeriod} />
+        <SegmentedTabs
+          label="랭킹 기간"
+          options={periodOptions}
+          value={period}
+          onChange={setPeriod}
+        />
       </div>
 
       <div className="desktop:grid-cols-[1fr_360px] grid grid-cols-1 gap-x-3 gap-y-5 pt-5">

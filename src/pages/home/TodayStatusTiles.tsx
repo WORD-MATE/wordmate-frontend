@@ -9,8 +9,16 @@ type Props = {
 export default function TodayStatusTiles({ streak, level }: Props) {
   const tiles = [
     { title: '연속 학습', value: `${streak?.current ?? 0}일`, progress: null },
-    { title: level?.tier ?? '', value: `Lv.${level?.level ?? 0}`, progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0 },
-    { title: '오늘 XP', value: `${level?.currentXp ?? 0}/${level?.requiredXp ?? 0}`, progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0 },
+    {
+      title: level?.tier ?? '',
+      value: `Lv.${level?.level ?? 0}`,
+      progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0,
+    },
+    {
+      title: '오늘 XP',
+      value: `${level?.currentXp ?? 0}/${level?.requiredXp ?? 0}`,
+      progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0,
+    },
   ]
 
   return (

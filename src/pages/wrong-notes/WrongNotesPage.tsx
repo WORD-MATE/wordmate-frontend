@@ -3,7 +3,11 @@ import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { ReviewAgainIcon } from '@/components/icons/WordmateIcons'
 import SelectionToolbar from '@/pages/wrong-notes/SelectionToolbar'
 import { ReviewCard } from '@/pages/wrong-notes/WrongNoteCard'
-import { sortOptions, type WrongNoteSort, type WrongNoteTab } from '@/pages/wrong-notes/wrongNotesData'
+import {
+  sortOptions,
+  type WrongNoteSort,
+  type WrongNoteTab,
+} from '@/pages/wrong-notes/wrongNotesData'
 import { useWrongNotes, useGraduateWrongNotes } from '@/hooks/queries'
 
 export default function WrongNotesPage() {

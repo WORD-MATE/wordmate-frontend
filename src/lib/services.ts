@@ -62,12 +62,17 @@ export const usersApi = {
   deleteMe: () => api.delete('/users/me', { params: { confirm: true } }),
   agreements: () => api.get<Agreement[]>('/users/me/agreements').then((r) => r.data),
   agreeAll: (types: string[]) => api.post('/users/me/agreements', { types }),
-  updateProfile: (data: { name?: string; avatarId?: string; representativeBadgeId?: string | null }) =>
-    api.patch<Me>('/users/me/profile', data).then((r) => r.data),
+  updateProfile: (data: {
+    name?: string
+    avatarId?: string
+    representativeBadgeId?: string | null
+  }) => api.patch<Me>('/users/me/profile', data).then((r) => r.data),
   updatePrivacy: (data: { rankingPublic?: boolean }) =>
     api.patch<Me>('/users/me/privacy', data).then((r) => r.data),
   xpHistory: (cursor?: string) =>
-    api.get<Paginated<XpHistoryItem>>('/users/me/xp-history', { params: { cursor } }).then((r) => r.data),
+    api
+      .get<Paginated<XpHistoryItem>>('/users/me/xp-history', { params: { cursor } })
+      .then((r) => r.data),
   avatars: () => api.get<{ avatarId: string; url: string }[]>('/users/avatars').then((r) => r.data),
   search: (query: string) =>
     api.get<Paginated<UserSummary>>('/users/search', { params: { q: query } }).then((r) => r.data),
@@ -102,7 +107,9 @@ export const packsApi = {
 // Words
 export const wordsApi = {
   list: (packId: string, cursor?: string) =>
-    api.get<Paginated<WordSummary>>(`/packs/${packId}/words`, { params: { cursor } }).then((r) => r.data),
+    api
+      .get<Paginated<WordSummary>>(`/packs/${packId}/words`, { params: { cursor } })
+      .then((r) => r.data),
   add: (packId: string, words: { english: string; korean: string }[]) =>
     api.post(`/packs/${packId}/words`, { words }).then((r) => r.data),
   parse: (packId: string, text: string) =>
@@ -110,9 +117,11 @@ export const wordsApi = {
   importFile: (packId: string, file: File) => {
     const form = new FormData()
     form.append('file', file)
-    return api.post(`/packs/${packId}/words/import`, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }).then((r) => r.data)
+    return api
+      .post(`/packs/${packId}/words/import`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data)
   },
   update: (packId: string, wordId: string, data: { english?: string; korean?: string }) =>
     api.patch(`/packs/${packId}/words/${wordId}`, data).then((r) => r.data),
@@ -138,7 +147,11 @@ export const morningApi = {
   today: () => api.get<MorningSentence>('/morning/today').then((r) => r.data),
   get: (date: string) => api.get<MorningSentence>(`/morning/${date}`).then((r) => r.data),
   list: (cursor?: string) =>
-    api.get<Paginated<{ date: string; sentence: string; completed: boolean }>>('/morning', { params: { cursor } }).then((r) => r.data),
+    api
+      .get<Paginated<{ date: string; sentence: string; completed: boolean }>>('/morning', {
+        params: { cursor },
+      })
+      .then((r) => r.data),
   completeQuiz: (date: string, answers: number[]) =>
     api.post(`/morning/${date}/quiz/complete`, { answers }).then((r) => r.data),
   saveWords: (date: string, indices: number[]) =>
@@ -161,7 +174,9 @@ export const studyApi = {
   answer: (sessionId: string, data: { index: number; answer: string }) =>
     api.post(`/study/sessions/${sessionId}/answers`, data).then((r) => r.data),
   complete: (sessionId: string, reason?: string) =>
-    api.post<CompleteResult>(`/study/sessions/${sessionId}/complete`, { reason }).then((r) => r.data),
+    api
+      .post<CompleteResult>(`/study/sessions/${sessionId}/complete`, { reason })
+      .then((r) => r.data),
   abandon: (sessionId: string) => api.delete(`/study/sessions/${sessionId}`),
   review: () => api.get<WordSummary[]>('/study/review').then((r) => r.data),
 }
@@ -170,10 +185,8 @@ export const studyApi = {
 export const wrongNotesApi = {
   list: (cursor?: string) =>
     api.get<Paginated<WrongNote>>('/wrong-notes', { params: { cursor } }).then((r) => r.data),
-  deleteMany: (wordIds: string[]) =>
-    api.post('/wrong-notes/delete', { wordIds }),
-  graduate: (wordIds: string[]) =>
-    api.post('/wrong-notes/graduate', { wordIds }),
+  deleteMany: (wordIds: string[]) => api.post('/wrong-notes/delete', { wordIds }),
+  graduate: (wordIds: string[]) => api.post('/wrong-notes/graduate', { wordIds }),
 }
 
 // Missions
@@ -196,8 +209,7 @@ export const statsApi = {
 export const recordsApi = {
   list: (cursor?: string) =>
     api.get<Paginated<RecordSummary>>('/records', { params: { cursor } }).then((r) => r.data),
-  get: (recordId: string) =>
-    api.get<RecordDetail>(`/records/${recordId}`).then((r) => r.data),
+  get: (recordId: string) => api.get<RecordDetail>(`/records/${recordId}`).then((r) => r.data),
 }
 
 // Battles
@@ -213,21 +225,29 @@ export const battlesApi = {
     api.get<BattleRoom>(`/battles/rooms/${inviteCode}`).then((r) => r.data),
   joinRoom: (inviteCode: string) =>
     api.post<BattleRoom>(`/battles/rooms/${inviteCode}/join`).then((r) => r.data),
-  matchmaking: () =>
-    api.post<{ ticketId: string }>('/battles/matchmaking').then((r) => r.data),
+  matchmaking: () => api.post<{ ticketId: string }>('/battles/matchmaking').then((r) => r.data),
   cancelMatchmaking: () => api.delete('/battles/matchmaking'),
   result: (battleId: string) =>
     api.get<BattleResult>(`/battles/${battleId}/result`).then((r) => r.data),
   rematch: (battleId: string) =>
     api.post<BattleRoom>(`/battles/${battleId}/rematch`).then((r) => r.data),
   history: (cursor?: string) =>
-    api.get<{ items: BattleResult[]; nextCursor: string | null; summary: Record<string, number> }>(
-      '/battles/history',
-      { params: { cursor } },
-    ).then((r) => r.data),
-  classRoom: (classId: string, data: {
-    packId: string; questionType: string; questionCount: number; timeLimitSec: number; maxParticipants: number
-  }) => api.post<BattleRoom>(`/classes/${classId}/rooms`, data).then((r) => r.data),
+    api
+      .get<{ items: BattleResult[]; nextCursor: string | null; summary: Record<string, number> }>(
+        '/battles/history',
+        { params: { cursor } },
+      )
+      .then((r) => r.data),
+  classRoom: (
+    classId: string,
+    data: {
+      packId: string
+      questionType: string
+      questionCount: number
+      timeLimitSec: number
+      maxParticipants: number
+    },
+  ) => api.post<BattleRoom>(`/classes/${classId}/rooms`, data).then((r) => r.data),
 }
 
 // Friends
@@ -236,10 +256,8 @@ export const friendsApi = {
   requests: () => api.get<FriendRequest[]>('/friends/requests').then((r) => r.data),
   sendRequest: (userId: string) =>
     api.post<{ requestId: string }>('/friends/requests', { userId }).then((r) => r.data),
-  acceptRequest: (requestId: string) =>
-    api.post(`/friends/requests/${requestId}/accept`),
-  declineRequest: (requestId: string) =>
-    api.delete(`/friends/requests/${requestId}`),
+  acceptRequest: (requestId: string) => api.post(`/friends/requests/${requestId}/accept`),
+  declineRequest: (requestId: string) => api.delete(`/friends/requests/${requestId}`),
   remove: (userId: string) => api.delete(`/friends/${userId}`),
 }
 
@@ -252,14 +270,11 @@ export const badgesApi = {
 export const notificationsApi = {
   list: (cursor?: string) =>
     api.get<Paginated<Notification>>('/notifications', { params: { cursor } }).then((r) => r.data),
-  unreadCount: () =>
-    api.get<{ count: number }>('/notifications/unread-count').then((r) => r.data),
-  markRead: (notificationId: string) =>
-    api.patch(`/notifications/${notificationId}/read`),
+  unreadCount: () => api.get<{ count: number }>('/notifications/unread-count').then((r) => r.data),
+  markRead: (notificationId: string) => api.patch(`/notifications/${notificationId}/read`),
   markAllRead: () => api.patch('/notifications/read-all'),
   settings: () => api.get('/notifications/settings').then((r) => r.data),
-  updateSettings: (data: Record<string, boolean>) =>
-    api.put('/notifications/settings', data),
+  updateSettings: (data: Record<string, boolean>) => api.put('/notifications/settings', data),
 }
 
 // Devices
@@ -282,7 +297,9 @@ export const supportApi = {
   inquiry: (inquiryId: string) =>
     api.get<InquiryDetail>(`/inquiries/${inquiryId}`).then((r) => r.data),
   createInquiry: (data: FormData) =>
-    api.post('/inquiries', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+    api
+      .post('/inquiries', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data),
 }
 
 // Policies
@@ -292,11 +309,11 @@ export const policiesApi = {
 
 // Classes
 export const classesApi = {
-  list: () => api.get<{ classId: string; grade: number; classNo: number }[]>('/classes').then((r) => r.data),
+  list: () =>
+    api.get<{ classId: string; grade: number; classNo: number }[]>('/classes').then((r) => r.data),
   students: (classId: string) =>
     api.get<UserSummary[]>(`/classes/${classId}/students`).then((r) => r.data),
-  dashboard: (classId: string) =>
-    api.get(`/classes/${classId}/dashboard`).then((r) => r.data),
+  dashboard: (classId: string) => api.get(`/classes/${classId}/dashboard`).then((r) => r.data),
 }
 
 // Challenges

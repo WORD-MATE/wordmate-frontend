@@ -1,19 +1,9 @@
-import { createContext, useContext, useCallback, useMemo, type ReactNode } from 'react'
+import { useCallback, useMemo, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMe } from '@/hooks/queries'
 import { clearSession, hasSession, markSignedIn } from '@/lib/auth'
 import { authApi } from '@/lib/services'
-import type { Me } from '@/lib/types'
-
-type AuthContextValue = {
-  user: Me | null
-  isLoading: boolean
-  isLoggedIn: boolean
-  login: () => void
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import { AuthContext, type AuthContextValue } from '@/lib/authContextValue'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
@@ -48,10 +38,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
-  return ctx
 }

@@ -22,7 +22,10 @@ function refreshWithLock(): Promise<boolean> {
       await axios.post(
         `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
         {},
-        { withCredentials: true, headers: { 'Content-Type': 'application/json', 'X-Client-Platform': 'WEB' } },
+        {
+          withCredentials: true,
+          headers: { 'Content-Type': 'application/json', 'X-Client-Platform': 'WEB' },
+        },
       )
       markSignedIn()
       return true
@@ -42,7 +45,10 @@ function refreshWithLock(): Promise<boolean> {
   if (typeof navigator !== 'undefined' && 'locks' in navigator) {
     refreshPromise = new Promise<boolean>((resolve) => {
       navigator.locks.request('wm_refresh', async () => {
-        if (!hasSession()) { resolve(false); return }
+        if (!hasSession()) {
+          resolve(false)
+          return
+        }
         resolve(await doRefresh())
       })
     })

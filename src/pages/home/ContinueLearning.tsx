@@ -8,7 +8,8 @@ type Props = {
 }
 
 export default function ContinueLearning({ study }: Props) {
-  const modeLabel = study.mode === 'MULTIPLE_CHOICE' ? '4지선다' : study.mode === 'TYPING' ? '타이핑' : '플래시카드'
+  const modeLabel =
+    study.mode === 'MULTIPLE_CHOICE' ? '4지선다' : study.mode === 'TYPING' ? '타이핑' : '플래시카드'
 
   return (
     <section>

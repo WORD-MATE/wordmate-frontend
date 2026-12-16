@@ -59,7 +59,8 @@ export default function WordPackDetailPage() {
 
   const visibleWords = words.filter((word) => {
     const matchesFilter =
-      filter === 'all' || (filter === 'favorite' ? word.favorite : word.status === filter.toLowerCase())
+      filter === 'all' ||
+      (filter === 'favorite' ? word.favorite : word.status === filter.toLowerCase())
     const query = keyword.trim().toLowerCase()
     const matchesKeyword =
       query === '' ||
