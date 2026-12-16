@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getPack } from '@/api/packs'
-import { addWordFavorite, getAllPackWords, removeWordFavorite } from '@/api/words'
 import FilterChip from '@/components/controls/FilterChip'
 import { ArrowLeftIcon, SearchIcon, StarSmallIcon } from '@/components/icons/WordmateIcons'
 import ToggleSwitch from '@/components/controls/ToggleSwitch'
-import { useApiQuery } from '@/hooks/useApiQuery'
 import { useEnglishVoice } from '@/hooks/useEnglishVoice'
 import StudyStatusCard from '@/pages/word-packs/StudyStatusCard'
 import VocabularyRow from '@/pages/word-packs/VocabularyRow'
@@ -18,14 +15,18 @@ type FilterId = 'all' | 'NEW' | 'LEARNING' | 'MEMORIZED' | 'favorite'
 export default function WordPackDetailPage() {
   const { packId = '' } = useParams()
   const { data: detail, isLoading: detailLoading } = usePackDetail(packId)
-  const { data: wordsData } = useWords(packId)
+  const {
+    data: wordsData,
+    isLoading: wordsLoading,
+    error: wordsError,
+    refetch: wordsRefetch,
+  } = useWords(packId)
   const toggleFavMutation = useToggleFavorite()
 
   const [filter, setFilter] = useState<FilterId>('all')
   const [keyword, setKeyword] = useState('')
   const [meaningHidden, setMeaningHidden] = useState(false)
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(() => new Set())
-  const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({})
   const englishVoice = useEnglishVoice()
   const canSpeak = englishVoice !== null
 
@@ -118,15 +119,7 @@ export default function WordPackDetailPage() {
     )
   }
 
-  if (packQuery.loading) {
-    return (
-      <p role="status" className="text-content-muted py-20 text-center text-sm">
-        단어팩을 불러오고 있어요
-      </p>
-    )
-  }
-
-  if (!pack) {
+  if (!detail) {
     return (
       <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
         <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
@@ -152,7 +145,7 @@ export default function WordPackDetailPage() {
           <ArrowLeftIcon />
         </Link>
         <h1 className="text-content text-[28px] leading-[42px] font-extrabold tracking-[-0.84px]">
-          {pack.name}
+          {detail.name}
         </h1>
       </div>
 
@@ -194,18 +187,18 @@ export default function WordPackDetailPage() {
             />
           </div>
 
-          {wordsQuery.loading ? (
+          {wordsLoading ? (
             <p role="status" className="text-content-muted py-20 text-center text-sm">
               단어를 불러오고 있어요
             </p>
-          ) : wordsQuery.error ? (
+          ) : wordsError ? (
             <div className="flex flex-col items-center gap-3 py-20">
               <p role="status" className="text-content-muted text-center text-sm">
                 단어를 불러오지 못했어요
               </p>
               <button
                 type="button"
-                onClick={wordsQuery.reload}
+                onClick={() => void wordsRefetch()}
                 className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
               >
                 다시 시도

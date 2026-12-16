@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
 import { clearSession, hasSession, markSignedIn } from '@/lib/auth'
 
 const NO_REFRESH_URLS = ['/auth/refresh', '/auth/datagsm', '/auth/logout']
@@ -11,6 +11,11 @@ export const api = axios.create({
     'X-Client-Platform': 'WEB',
   },
 })
+
+export async function request<T>(config: AxiosRequestConfig): Promise<T> {
+  const response = await api.request<T>(config)
+  return response.data
+}
 
 let refreshPromise: Promise<boolean> | null = null
 

@@ -56,8 +56,6 @@ export default function WrongNotesPage() {
 
   const deleteSelected = () => {
     setSelectedIds([])
-
-    if (result) activeQuery.reload()
   }
 
   return (
