@@ -201,8 +201,12 @@ export default function LoginPage() {
           className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold lg:static lg:w-full lg:max-w-[416px]"
         >
           <LoginIcon />
-          DataGSM으로 로그인
+          {starting ? '로그인 창으로 이동 중' : 'DataGSM으로 로그인'}
         </button>
+
+        <p role="status" aria-live="polite" className="text-alert pt-3 text-sm leading-[21px]">
+          {loginError ?? ''}
+        </p>
       </section>
     </div>
   )

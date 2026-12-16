@@ -6,6 +6,7 @@ import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
+import SoloRunPage from '@/pages/battle/solo/SoloRunPage'
 import RankingPage from '@/pages/ranking/RankingPage'
 import DailySentencePage from '@/pages/daily/DailySentencePage'
 import DailyQuizPage from '@/pages/daily/DailyQuizPage'
@@ -50,6 +51,7 @@ export default function App() {
   return (
     <Routes>
       <Route path={paths.login} element={<LoginPage />} />
+      <Route path={paths.authCallback} element={<AuthCallbackPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
       <Route path={paths.maintenance} element={<MaintenancePage />} />
 

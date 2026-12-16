@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { MorningKeyword } from '@/api/morning'
 import {
   ArrowRightAltIcon,
   ChevronLeft16Icon,
-  Star20Icon,
-  StarFilledIcon,
   Volume20Icon,
 } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
@@ -28,6 +27,9 @@ export default function VocabularyCarousel({ keywords }: Props) {
     setFavorites((prev) =>
       prev.includes(word.index) ? prev.filter((i) => i !== word.index) : [...prev, word.index],
     )
+  }
+
+  const last = index === keywords.length - 1
 
   return (
     <section aria-label="핵심 어휘" className="flex flex-col">
@@ -76,6 +78,11 @@ export default function VocabularyCarousel({ keywords }: Props) {
         <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
           {word.example}
         </p>
+        {word.example !== null && (
+          <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
+            {word.example}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center justify-between pt-3">

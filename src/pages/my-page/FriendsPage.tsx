@@ -5,17 +5,28 @@ import { AvatarMediumIcon, Check16Icon, SearchIcon } from '@/components/icons/Wo
 import PageTitle from '@/components/layout/PageTitle'
 import ConfirmDialog from '@/pages/my-page/ConfirmDialog'
 import {
-  blockedPeople as initialBlocked,
+  acceptFriendRequest,
+  blockUser,
+  cancelFriendRequest,
+  getBlocks,
+  getFriendRequests,
+  getFriends,
+  sendFriendRequest,
+  unblockUser,
+} from '@/api/social'
+import { searchUsers } from '@/api/users'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import {
   friendSubtitle,
-  friends as initialFriends,
-  receivedRequests as initialReceived,
-  sentRequests as initialSent,
+  toFriend,
+  toPerson,
+  toReceivedRequest,
+  toSentRequest,
   type Friend,
   type FriendRequest,
   type FriendTab,
-  type Person,
 } from '@/pages/my-page/friendsData'
-import { findFriendProfile } from '@/pages/my-page/friendProfileData'
 import { friendProfilePath, paths } from '@/routes/paths'
 
 function PersonRow({
@@ -72,12 +83,37 @@ const quietButton =
 
 export default function FriendsPage() {
   const [tab, setTab] = useState<FriendTab>('friends')
-  const [friends, setFriends] = useState<Friend[]>(initialFriends)
-  const [received, setReceived] = useState<FriendRequest[]>(initialReceived)
-  const [sent, setSent] = useState<FriendRequest[]>(initialSent)
-  const [blocked, setBlocked] = useState<Person[]>(initialBlocked)
   const [keyword, setKeyword] = useState('')
   const [blockTarget, setBlockTarget] = useState<Friend | null>(null)
+
+  const friendsQuery = useApiQuery('friends', getFriends)
+  const requestsQuery = useApiQuery('friends/requests', getFriendRequests)
+  const blocksQuery = useApiQuery('blocks', getBlocks)
+
+  const trimmedKeyword = keyword.trim()
+  const searchQuery = useApiQuery(`users/search/${trimmedKeyword}`, () =>
+    trimmedKeyword.length < 2
+      ? Promise.resolve({ items: [], nextCursor: null })
+      : searchUsers({ q: trimmedKeyword, size: 10 }),
+  )
+
+  const accept = useApiMutation(acceptFriendRequest)
+  const cancel = useApiMutation(cancelFriendRequest)
+  const block = useApiMutation(blockUser)
+  const unblock = useApiMutation(unblockUser)
+  const sendRequest = useApiMutation(sendFriendRequest)
+
+  const friends = (friendsQuery.data ?? []).map((friend) => toFriend(friend.user))
+  const received = (requestsQuery.data?.received ?? []).map(toReceivedRequest)
+  const sent = (requestsQuery.data?.sent ?? []).map(toSentRequest)
+  const blocked = (blocksQuery.data ?? []).map((item) => toPerson(item.user))
+  const searchResults = (searchQuery.data?.items ?? []).map(toPerson)
+
+  const reloadAll = () => {
+    friendsQuery.reload()
+    requestsQuery.reload()
+    blocksQuery.reload()
+  }
 
   const tabOptions = [
     { id: 'friends' as const, label: `친구 ${friends.length}` },
@@ -86,27 +122,20 @@ export default function FriendsPage() {
     { id: 'blocked' as const, label: `차단 ${blocked.length}` },
   ]
 
-  const acceptRequest = (request: FriendRequest) => {
-    setReceived((prev) => prev.filter((item) => item.id !== request.id))
-    setFriends((prev) => [
-      ...prev,
-      {
-        id: request.id,
-        name: request.name,
-        classroom: request.classroom,
-        level: 1,
-        tier: '브론즈',
-      },
-    ])
+  const acceptRequest = async (request: FriendRequest) => {
+    await accept.run(request.id)
+    reloadAll()
   }
 
-  const blockFriend = (friend: Friend) => {
-    setFriends((prev) => prev.filter((item) => item.id !== friend.id))
-    setBlocked((prev) => [
-      ...prev,
-      { id: friend.id, name: friend.name, classroom: friend.classroom },
-    ])
+  const rejectRequest = async (request: FriendRequest) => {
+    await cancel.run(request.id)
+    requestsQuery.reload()
+  }
+
+  const blockFriend = async (friend: Friend) => {
     setBlockTarget(null)
+    await block.run(friend.id)
+    reloadAll()
   }
 
   const emptyMessage = (message: string) => (
@@ -138,7 +167,7 @@ export default function FriendsPage() {
                     key={friend.id}
                     name={friend.name}
                     subtitle={friendSubtitle(friend)}
-                    to={findFriendProfile(friend.id) ? friendProfilePath(friend.id) : undefined}
+                    to={friendProfilePath(friend.id)}
                   >
                     <button
                       type="button"
@@ -174,9 +203,7 @@ export default function FriendsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setReceived((prev) => prev.filter((item) => item.id !== request.id))
-                      }
+                      onClick={() => rejectRequest(request)}
                       className={quietButton}
                     >
                       거절
@@ -199,9 +226,7 @@ export default function FriendsPage() {
                   >
                     <button
                       type="button"
-                      onClick={() =>
-                        setSent((prev) => prev.filter((item) => item.id !== request.id))
-                      }
+                      onClick={() => rejectRequest(request)}
                       className={quietButton}
                     >
                       요청 취소
@@ -220,9 +245,10 @@ export default function FriendsPage() {
                   <PersonRow key={person.id} name={person.name} subtitle={person.classroom}>
                     <button
                       type="button"
-                      onClick={() =>
-                        setBlocked((prev) => prev.filter((item) => item.id !== person.id))
-                      }
+                      onClick={async () => {
+                        await unblock.run(person.id)
+                        reloadAll()
+                      }}
                       className={quietButton}
                     >
                       차단 해제
@@ -255,6 +281,42 @@ export default function FriendsPage() {
                 className="bg-background-subtle text-content placeholder:text-content-muted focus-visible:ring-content h-[50px] w-full rounded-md pr-3.5 pl-[42px] text-[15px] outline-none focus-visible:ring-2"
               />
             </div>
+
+            {trimmedKeyword.length >= 2 && (
+              <ul aria-label="찾은 사용자" className="flex flex-col">
+                {searchResults.length === 0 ? (
+                  <li className="text-content-muted py-2 text-[13px] leading-[19.5px]">
+                    {searchQuery.loading ? '찾고 있어요' : '검색 결과가 없어요'}
+                  </li>
+                ) : (
+                  searchResults.map((person) => (
+                    <li
+                      key={person.id}
+                      className="border-border-default flex items-center gap-3 border-b py-2.5 last:border-b-0"
+                    >
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-content truncate text-sm leading-[21px] font-bold">
+                          {person.name}
+                        </span>
+                        <span className="text-content-secondary truncate text-xs leading-[18px]">
+                          {person.classroom}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await sendRequest.run(person.id)
+                          requestsQuery.reload()
+                        }}
+                        className={brandButton}
+                      >
+                        친구 요청
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
 
             <p className="text-content-muted text-[13px] leading-[19.5px] tracking-[-0.15px]">
               상대가 수락하면 친구 랭킹에서 함께 보여요.

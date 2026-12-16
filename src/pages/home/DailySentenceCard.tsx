@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRightIcon } from '@/components/icons/WordmateIcons'
+import type { HomeMorning } from '@/api/home'
+import { shortDate } from '@/lib/datetime'
 import { paths } from '@/routes/paths'
 import type { HomeMorning } from '@/lib/types'
 

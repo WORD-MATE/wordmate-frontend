@@ -9,6 +9,8 @@ import MyRankingCard from '@/pages/home/MyRankingCard'
 import TodayTasks from '@/pages/home/TodayTasks'
 import TodayStatusTiles from '@/pages/home/TodayStatusTiles'
 
+const DEFAULT_GOAL_WORD_COUNT = 10
+
 export default function HomePage() {
   const { user } = useAuth()
   const { data: home } = useHome()

@@ -41,7 +41,7 @@ export default function HeroCard({ userName = '', streak = 0 }: Props) {
                 'linear-gradient(180deg, rgba(0,0,0,0) 58%, rgba(255,255,255,0.65) 58%)',
             }}
           >
-            10개
+            {goalWordCount}개
           </span>
           만 해볼까요?
         </h1>

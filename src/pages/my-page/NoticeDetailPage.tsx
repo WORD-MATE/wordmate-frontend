@@ -1,11 +1,22 @@
 import { Link, useParams } from 'react-router-dom'
 import PageTitle from '@/components/layout/PageTitle'
-import { findNotice } from '@/pages/my-page/noticesData'
+import { getNotice } from '@/api/support'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { noticeDate, noticeParagraphs } from '@/pages/my-page/noticesData'
 import { paths } from '@/routes/paths'
 
 export default function NoticeDetailPage() {
   const { noticeId = '' } = useParams()
-  const notice = findNotice(noticeId)
+  const query = useApiQuery(`notices/${noticeId}`, () => getNotice(noticeId))
+  const notice = query.data
+
+  if (query.loading) {
+    return (
+      <p role="status" className="text-content-muted py-20 text-center text-sm leading-[21px]">
+        공지를 불러오고 있어요
+      </p>
+    )
+  }
 
   if (!notice) {
     return (
@@ -39,11 +50,11 @@ export default function NoticeDetailPage() {
           {notice.title}
         </h2>
         <p className="text-content-muted pt-1 text-[13px] leading-[19.5px] tracking-[-0.15px]">
-          {notice.date}
+          {noticeDate(notice.createdAt)}
         </p>
 
         <div className="border-border-default mt-5 flex flex-col gap-5 border-t pt-6">
-          {notice.body.map((paragraph) => (
+          {noticeParagraphs(notice).map((paragraph) => (
             <p
               key={paragraph}
               className="text-content-secondary text-sm leading-[23.8px] tracking-[-0.15px] whitespace-pre-line"

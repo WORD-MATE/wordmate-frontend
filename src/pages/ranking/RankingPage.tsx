@@ -44,7 +44,12 @@ export default function RankingPage() {
       <h1 className="sr-only">랭킹</h1>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SegmentedTabs label="랭킹 범위" options={scopeOptions} value={scope} onChange={setScope} />
+        <SegmentedTabs
+          label="랭킹 범위"
+          options={scopeOptionsFor(me.data?.grade ?? null, me.data?.classNo ?? null)}
+          value={scope}
+          onChange={setScope}
+        />
         <SegmentedTabs
           label="랭킹 기간"
           options={periodOptions}

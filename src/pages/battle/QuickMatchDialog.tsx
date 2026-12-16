@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import { useDialogBehavior } from '@/hooks/useDialogBehavior'
 
 export const QUICK_MATCH_TIMEOUT_SECONDS = 60
@@ -8,28 +8,8 @@ type QuickMatchDialogProps = {
 }
 
 export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
-  const dialogRef = useDialogBehavior(onClose)
   const titleId = useId()
-  const [seconds, setSeconds] = useState(1)
-  const closedRef = useRef(false)
-  const timerRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    timerRef.current = window.setInterval(
-      () => setSeconds((prev) => Math.min(prev + 1, QUICK_MATCH_TIMEOUT_SECONDS)),
-      1000,
-    )
-    return () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (seconds < QUICK_MATCH_TIMEOUT_SECONDS || closedRef.current) return
-    closedRef.current = true
-    if (timerRef.current !== null) window.clearInterval(timerRef.current)
-    onClose()
-  }, [seconds, onClose])
+  const dialogRef = useDialogBehavior(onClose)
 
   return (
     <div
@@ -50,28 +30,12 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
           id={titleId}
           className="text-content text-[19px] leading-[28.5px] font-extrabold tracking-[-0.15px]"
         >
-          상대를 찾고 있어요
+          빠른 매칭
         </h2>
 
-        <div className="flex flex-col items-center gap-2 pt-[26px]">
-          <div className="relative flex size-24 items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="border-background-subtle border-t-brand absolute inset-0 animate-spin rounded-full border-4 motion-reduce:animate-none"
-            />
-            <span
-              aria-hidden="true"
-              data-testid="quick-match-seconds"
-              className="text-content text-[26px] leading-[39px] font-extrabold tracking-[-0.15px]"
-            >
-              {seconds}
-            </span>
-          </div>
-
-          <p className="text-content-muted text-center text-[13px] leading-[19.5px] tracking-[-0.15px]">
-            {QUICK_MATCH_TIMEOUT_SECONDS}초 안에 상대가 없으면 자동으로 취소돼요
-          </p>
-        </div>
+        <p className="text-content-muted pt-4 text-center text-[13px] leading-[19.5px] tracking-[-0.15px]">
+          빠른 매칭은 아직 준비 중이에요. 초대 코드로 대결해 주세요.
+        </p>
 
         <div className="pt-6">
           <button
@@ -79,7 +43,7 @@ export default function QuickMatchDialog({ onClose }: QuickMatchDialogProps) {
             onClick={onClose}
             className="bg-background-subtle text-content hover:bg-background-disabled h-12 w-full rounded-md px-5 text-[15px] leading-[22.5px] font-bold"
           >
-            매칭 취소
+            닫기
           </button>
         </div>
       </div>

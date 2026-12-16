@@ -1,10 +1,16 @@
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { joinBattleRoom } from '@/api/battles'
 import { JoinCodeIcon } from '@/components/icons/WordmateIcons'
+import { useApiMutation } from '@/hooks/useApiMutation'
 import { JOIN_CODE_LENGTH, isJoinCodeComplete, normalizeJoinCode } from '@/pages/battle/battleData'
+import { battleWaitingRoomPath } from '@/routes/paths'
 
 const emptySlots = () => Array.from({ length: JOIN_CODE_LENGTH }, () => '')
 
 export default function JoinCodeCard() {
+  const navigate = useNavigate()
+  const join = useApiMutation(joinBattleRoom)
   const [slots, setSlots] = useState<string[]>(emptySlots)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
 
@@ -68,7 +74,14 @@ export default function JoinCodeCard() {
     focusAt(index + pasted.length)
   }
 
-  const complete = isJoinCodeComplete(slots.join(''))
+  const code = slots.join('')
+  const complete = isJoinCodeComplete(code)
+
+  const submit = async () => {
+    if (!complete || join.pending) return
+    const room = await join.run(code)
+    if (room) navigate(battleWaitingRoomPath(room.inviteCode))
+  }
 
   return (
     <section className="bg-background-card flex h-[225px] flex-col gap-1 rounded-lg p-6">
@@ -84,7 +97,10 @@ export default function JoinCodeCard() {
       </p>
 
       <form
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={(event) => {
+          event.preventDefault()
+          void submit()
+        }}
         className="flex items-start gap-2 pt-5"
         aria-label="대결 코드 참가"
       >
@@ -110,12 +126,18 @@ export default function JoinCodeCard() {
 
         <button
           type="submit"
-          disabled={!complete}
+          disabled={!complete || join.pending}
           className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong disabled:bg-background-disabled disabled:text-content-muted h-12 w-[72px] shrink-0 rounded-md px-5 text-[15px] leading-[22.5px] font-bold transition-colors duration-200 disabled:cursor-not-allowed motion-reduce:transition-none"
         >
           참가
         </button>
       </form>
+
+      {join.error && (
+        <p className="text-error pt-2 text-[13px] leading-[19.5px]">
+          코드로 참가하지 못했어요. 코드를 다시 확인해 주세요.
+        </p>
+      )}
     </section>
   )
 }

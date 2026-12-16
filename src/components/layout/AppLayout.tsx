@@ -1,4 +1,12 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { logout } from '@/api/auth'
+import { getNotifications, readAllNotifications, readNotification } from '@/api/notifications'
+import { getMe } from '@/api/users'
+import { getWrongNotes } from '@/api/wrongNotes'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { hasSession, subscribeSession } from '@/lib/session'
 import {
   BattleNavIcon,
   HomeNavIcon,
@@ -20,6 +28,16 @@ const bottomNavItems = [
 ]
 
 export default function AppLayout() {
+  const [signedIn, setSignedIn] = useState(hasSession)
+
+  useEffect(() => subscribeSession(() => setSignedIn(hasSession())), [])
+
+  if (!signedIn) return <Navigate to={paths.login} replace />
+
+  return <AppShell />
+}
+
+function AppShell() {
   const { pathname } = useLocation()
   const { user } = useAuth()
   const { data: unread } = useUnreadCount()

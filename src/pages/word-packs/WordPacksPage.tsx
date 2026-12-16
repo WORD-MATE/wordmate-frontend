@@ -1,6 +1,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { createPack, getPackCategories, getPacks } from '@/api/packs'
 import FilterChip from '@/components/controls/FilterChip'
 import { PlusIcon, SearchIcon } from '@/components/icons/WordmateIcons'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
 import NewWordPackDialog from '@/pages/word-packs/NewWordPackDialog'
 import WordPackCard from '@/pages/word-packs/WordPackCard'
 import { usePackCategories, usePacks, useCreatePack } from '@/hooks/queries'
@@ -155,7 +158,24 @@ export default function WordPacksPage() {
           </div>
 
           <div className="pt-5">
-            {visiblePacks.length === 0 ? (
+            {packsQuery.loading ? (
+              <p role="status" className="text-content-muted py-20 text-center text-sm">
+                단어팩을 불러오고 있어요
+              </p>
+            ) : packsQuery.error ? (
+              <div className="flex flex-col items-center gap-3 py-20">
+                <p role="status" className="text-content-muted text-center text-sm">
+                  단어팩을 불러오지 못했어요
+                </p>
+                <button
+                  type="button"
+                  onClick={packsQuery.reload}
+                  className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
+                >
+                  다시 시도
+                </button>
+              </div>
+            ) : packs.length === 0 ? (
               <p role="status" className="text-content-muted py-20 text-center text-sm">
                 조건에 맞는 단어팩이 없어요
               </p>
@@ -200,7 +220,12 @@ export default function WordPacksPage() {
       </div>
 
       {dialogOpen && (
-        <NewWordPackDialog onClose={() => setDialogOpen(false)} onCreate={createPack} />
+        <NewWordPackDialog
+          pending={createMutation.pending}
+          error={createMutation.error !== null}
+          onClose={() => setDialogOpen(false)}
+          onCreate={submitNewPack}
+        />
       )}
     </>
   )

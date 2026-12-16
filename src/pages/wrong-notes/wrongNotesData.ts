@@ -1,4 +1,9 @@
 import type { SegmentedOption } from '@/components/controls/SegmentedTabs'
+import type {
+  WrongNote as ApiWrongNote,
+  WrongNoteQuestionType as ApiQuestionType,
+  WrongNoteSource as ApiWrongNoteSource,
+} from '@/api/wrongNotes'
 
 export type QuizMode = 'ko-choice' | 'en-choice' | 'en-ko-typing' | 'ko-en-typing'
 export type WrongNoteTab = 'review' | 'graduated'
@@ -29,94 +34,40 @@ export const sortOptions: SegmentedOption<WrongNoteSort>[] = [
   { id: 'most', label: '많이 틀린 순' },
 ]
 
-export const initialWrongNotes: WrongNote[] = [
-  {
-    id: 'anticipate',
-    word: 'anticipate',
-    meaning: '예상하다, 기대하다',
-    mode: 'en-choice',
-    wrongCount: 3,
-    source: '학습',
-    occurredAt: '2026-11-08',
-  },
-  {
-    id: 'apparent',
-    word: 'apparent',
-    meaning: '명백한, 겉보기의',
-    mode: 'ko-choice',
-    wrongCount: 2,
-    source: '대결',
-    occurredAt: '2026-11-08',
-  },
-  {
-    id: 'distinguish',
-    word: 'distinguish',
-    meaning: '구별하다',
-    mode: 'ko-en-typing',
-    wrongCount: 4,
-    source: '학습',
-    occurredAt: '2026-11-07',
-  },
-  {
-    id: 'adequate',
-    word: 'adequate',
-    meaning: '충분한, 적절한',
-    mode: 'en-ko-typing',
-    wrongCount: 1,
-    source: '학습',
-    occurredAt: '2026-11-06',
-  },
-  {
-    id: 'emerge',
-    word: 'emerge',
-    meaning: '나타나다, 드러나다',
-    mode: 'ko-choice',
-    wrongCount: 1,
-    source: '대결',
-    occurredAt: '2026-11-05',
-  },
-  {
-    id: 'consistent',
-    word: 'consistent',
-    meaning: '일관된, 한결같은',
-    mode: 'en-choice',
-    wrongCount: 2,
-    source: '학습',
-    occurredAt: '2026-11-04',
-  },
-  {
-    id: 'assume',
-    word: 'assume',
-    meaning: '가정하다, 떠맡다',
-    mode: 'ko-choice',
-    wrongCount: 1,
-    source: '오늘의 문장',
-    occurredAt: '2026-11-03',
-  },
-]
+export const apiQuestionType: Record<QuizMode, ApiQuestionType> = {
+  'ko-choice': 'EN_TO_KO_CHOICE',
+  'en-choice': 'KO_TO_EN_CHOICE',
+  'en-ko-typing': 'EN_TO_KO_TYPING',
+  'ko-en-typing': 'KO_TO_EN_TYPING',
+}
 
-export const initialGraduatedNotes: WrongNote[] = [
-  {
-    id: 'achieve',
-    word: 'achieve',
-    meaning: '성취하다, 이루다',
-    mode: 'ko-choice',
-    wrongCount: 2,
-    source: '학습',
-    occurredAt: '2026-11-02',
-    graduatedAt: '2026-11-06',
-  },
-  {
-    id: 'capable',
-    word: 'capable',
-    meaning: '~할 수 있는, 유능한',
-    mode: 'ko-en-typing',
-    wrongCount: 3,
-    source: '학습',
-    occurredAt: '2026-10-29',
-    graduatedAt: '2026-11-02',
-  },
-]
+const quizModeOf = (questionType: ApiQuestionType): QuizMode => {
+  if (questionType === 'EN_TO_KO_CHOICE') return 'ko-choice'
+  if (questionType === 'KO_TO_EN_CHOICE') return 'en-choice'
+  if (questionType === 'EN_TO_KO_TYPING') return 'en-ko-typing'
+  return 'ko-en-typing'
+}
+
+const sourceLabel: Record<ApiWrongNoteSource, string> = {
+  STUDY: '학습',
+  BATTLE: '대결',
+  MORNING: '오늘의 문장',
+}
+
+export const toWrongNote = (note: ApiWrongNote): WrongNote => ({
+  id: note.wrongNoteId,
+  word: note.word.english,
+  meaning: note.word.meanings.join(', '),
+  mode: quizModeOf(note.questionType),
+  wrongCount: note.wrongCount,
+  source: sourceLabel[note.source],
+  occurredAt: note.lastWrongAt.slice(0, 10),
+})
+
+export const toGraduatedNote = (note: ApiWrongNote): WrongNote => ({
+  ...toWrongNote(note),
+  graduatedAt: note.lastWrongAt.slice(0, 10),
+})
 
 export function countByMode(notes: WrongNote[]) {
   return modeOrder.map((mode) => ({

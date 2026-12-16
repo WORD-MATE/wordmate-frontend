@@ -13,21 +13,19 @@ import {
   WrongNotesSmallIcon,
 } from '@/components/icons/WordmateIcons'
 import HeaderMenu from '@/components/layout/HeaderMenu'
+import type { AppNotification } from '@/api/notifications'
+import { relativeTime } from '@/lib/datetime'
 import { paths } from '@/routes/paths'
-
-type Notification = {
-  id: string
-  title: string
-  body: string
-  time: string
-  read: boolean
-}
 
 type HeaderProps = {
   userName: string
   userCaption: string
-  notifications: Notification[]
+  notifications: AppNotification[]
   wrongNoteCount: number
+  wrongNoteCountApproximate?: boolean
+  onReadAll: () => void
+  onReadNotification: (notificationId: string) => void
+  onLogout: () => void
 }
 
 const navItems = [
@@ -54,6 +52,10 @@ export default function Header({
   userCaption,
   notifications,
   wrongNoteCount,
+  wrongNoteCountApproximate = false,
+  onReadAll,
+  onReadNotification,
+  onLogout,
 }: HeaderProps) {
   const unreadCount = notifications.filter((notification) => !notification.read).length
 
@@ -87,7 +89,7 @@ export default function Header({
                   {label}
                   {to === paths.wrongNotes && wrongNoteCount > 0 && (
                     <span className="text-content-muted ml-auto text-xs leading-[18px] font-semibold">
-                      {wrongNoteCount}
+                      {wrongNoteCountApproximate ? `${wrongNoteCount}+` : wrongNoteCount}
                     </span>
                   )}
                 </NavLink>
@@ -138,7 +140,7 @@ export default function Header({
                   {label}
                   {to === paths.wrongNotes && wrongNoteCount > 0 && (
                     <span className="text-content-muted ml-auto text-xs leading-[18px] font-semibold">
-                      {wrongNoteCount}
+                      {wrongNoteCountApproximate ? `${wrongNoteCount}+` : wrongNoteCount}
                     </span>
                   )}
                 </NavLink>
@@ -175,12 +177,15 @@ export default function Header({
                       {unreadCount}
                     </span>
                   </p>
-                  <button
-                    type="button"
-                    className="text-content-secondary hover:bg-background-subtle flex h-9 items-center rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
-                  >
-                    모두 읽음
-                  </button>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={onReadAll}
+                      className="text-content-secondary hover:bg-background-subtle flex h-9 items-center rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
+                    >
+                      모두 읽음
+                    </button>
+                  )}
                 </div>
 
                 {notifications.length === 0 ? (
@@ -190,7 +195,7 @@ export default function Header({
                 ) : (
                   <ul className="max-h-[440px] overflow-y-auto p-1.5">
                     {notifications.map((notification) => (
-                      <li key={notification.id} className="relative">
+                      <li key={notification.notificationId} className="relative">
                         <div className="hover:bg-background-subtle flex gap-3.5 rounded-md px-2.5 py-3">
                           <span className="bg-content/7 flex size-10 shrink-0 items-center justify-center rounded-md">
                             <LightningIcon />
@@ -206,13 +211,15 @@ export default function Header({
                               {notification.body}
                             </p>
                             <p className="text-content-muted text-xs leading-[18px]">
-                              {notification.time}
+                              {relativeTime(notification.createdAt)}
                             </p>
                           </div>
                         </div>
                         {!notification.read && (
                           <button
                             type="button"
+                            onClick={() => onReadNotification(notification.notificationId)}
+                            aria-label={`${notification.title} 알림 읽음으로 표시`}
                             className="text-content-muted hover:text-content absolute top-3 right-2.5 text-xs leading-[22px] font-semibold"
                           >
                             읽음
@@ -265,7 +272,14 @@ export default function Header({
                   <div className="bg-border-default h-px" />
                 </div>
                 <div className="pt-1.5">
-                  <button type="button" className={menuItemClass}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close()
+                      onLogout()
+                    }}
+                    className={menuItemClass}
+                  >
                     <LogoutIcon />
                     로그아웃
                   </button>

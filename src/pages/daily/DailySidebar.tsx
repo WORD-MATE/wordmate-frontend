@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getMornings, saveMorningWords, type Morning } from '@/api/morning'
 import { CompletedIcon, PlusAltIcon } from '@/components/icons/WordmateIcons'
 import { useMorningList } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
@@ -43,9 +43,19 @@ export default function DailySidebar({ streak, completed }: Props) {
           disabled={saved}
           className="text-content-secondary hover:bg-background-subtle flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold disabled:cursor-default disabled:hover:bg-transparent"
         >
-          {!saved && <PlusAltIcon />}
-          {saved ? '내 단어팩에 저장했어요' : '핵심 어휘 내 단어팩에 저장'}
+          {saved === null && !saveMutation.pending && <PlusAltIcon />}
+          {saved !== null
+            ? `내 단어팩에 ${saved.saved}개 저장했어요`
+            : saveMutation.pending
+              ? '저장하고 있어요'
+              : '핵심 어휘 내 단어팩에 저장'}
         </button>
+
+        {saveMutation.error !== null && (
+          <p role="status" className="text-alert text-[13px] leading-[19.5px]">
+            저장하지 못했어요. 다시 시도해주세요.
+          </p>
+        )}
       </section>
 
       {pastSentences.length > 0 && (

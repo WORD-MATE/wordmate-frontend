@@ -1,3 +1,4 @@
+import type { ReportReason as ApiReportReason } from '@/api/social'
 export type ReportReason = {
   id: string
   label: string
@@ -11,3 +12,10 @@ export const reportReasons: ReportReason[] = [
 ]
 
 export const REPORT_DETAIL_MAX_LENGTH = 200
+
+export const reportReasonCode: Record<string, ApiReportReason> = {
+  cheating: 'CHEATING',
+  reaction: 'OFFENSIVE_REACTION',
+  content: 'INAPPROPRIATE_CONTENT',
+  other: 'OTHER',
+}

@@ -6,6 +6,8 @@ type ConfirmDialogProps = {
   description: string
   confirmLabel: string
   destructive?: boolean
+  error?: string | null
+  pending?: boolean
   onClose: () => void
   onConfirm: () => void
 }
@@ -15,6 +17,8 @@ export default function ConfirmDialog({
   description,
   confirmLabel,
   destructive = false,
+  error = null,
+  pending = false,
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -54,6 +58,12 @@ export default function ConfirmDialog({
           {description}
         </p>
 
+        {error !== null && (
+          <p role="status" className="text-error pt-3 text-sm leading-[21px]">
+            {error}
+          </p>
+        )}
+
         <div className="flex gap-2 pt-6">
           <button
             type="button"
@@ -66,7 +76,8 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`flex h-12 flex-1 items-center justify-center rounded-md px-5 text-[15px] leading-[22.5px] font-bold ${
+            disabled={pending}
+            className={`flex h-12 flex-1 items-center justify-center rounded-md px-5 text-[15px] leading-[22.5px] font-bold disabled:opacity-60 ${
               destructive
                 ? 'bg-error hover:bg-error/90 text-white'
                 : 'bg-brand text-content-on-accent hover:bg-brand-strong'

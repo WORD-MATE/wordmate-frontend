@@ -1,21 +1,17 @@
-export type Participant = {
-  id: string
-  name: string
-  caption: string
-  host?: boolean
-}
+import type { BattleParticipant, BattleUser } from '@/api/battles'
 
-export const waitingRoom = {
-  code: 'K7Q2MX',
-  packName: '수능 필수 영단어 Day 12',
-  direction: '영어 4지선다',
-  questions: '10문항 · 문항당 10초',
-  capacity: 8,
-}
+export const activeParticipants = (participants: BattleParticipant[]) =>
+  participants.filter(
+    (participant) => participant.state === 'CONNECTED' || participant.state === 'DISCONNECTED',
+  )
 
-export const initialParticipants: Participant[] = [
-  { id: 'me', name: '한국 (나)', caption: '2학년 2반 · 실버', host: true },
-  { id: 'anyul', name: '안율', caption: '1학년 4반 · 골드' },
-]
+export const participantName = (user: BattleUser, myUserId: string | null) =>
+  user.userId === myUserId ? `${user.name} (나)` : user.name
 
-export const inviteLink = (code: string) => `https://wordmate.app/battle/join/${code}`
+export const participantCaption = (user: BattleUser) =>
+  [
+    user.grade !== null && user.classNo !== null ? `${user.grade}학년 ${user.classNo}반` : null,
+    user.tier,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(' · ')

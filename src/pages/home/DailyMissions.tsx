@@ -17,6 +17,16 @@ export default function DailyMissions({ missions = [] }: Props) {
         일일 미션
       </h2>
 
+      {query.loading && (
+        <p className="text-content-muted pt-3.5 text-sm leading-[21px]">미션을 불러오고 있어요</p>
+      )}
+
+      {query.error && (
+        <p role="status" className="text-content-muted pt-3.5 text-sm leading-[21px]">
+          미션을 불러오지 못했어요
+        </p>
+      )}
+
       <ul className="bg-background-card mt-3.5 rounded-lg px-5 py-1">
         {missions.map((mission, index) => {
           const complete = mission.progress >= mission.target

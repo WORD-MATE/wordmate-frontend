@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeftIcon, CheckIcon, ChevronRightIcon } from '@/components/icons/WordmateIcons'
+import { getAgreements, submitAgreements } from '@/api/users'
+import { useApiMutation } from '@/hooks/useApiMutation'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { pathAfterLogin } from '@/pages/auth/dataGsm'
 import { paths } from '@/routes/paths'
 
-const termsItems = [
-  { id: 'service', label: '[필수] 서비스 이용약관', required: true },
-  { id: 'privacy', label: '[필수] 개인정보 수집·이용 동의', required: true },
-  { id: 'marketing', label: '[선택] 마케팅 정보 수신', required: false },
-]
+const labelOf = (required: boolean, title: string) => `[${required ? '필수' : '선택'}] ${title}`
 
 function Checkbox({ checked }: { checked: boolean }) {
   return (
@@ -26,15 +26,37 @@ export default function SignUpTermsPage({ userName }: { userName?: string }) {
   const [agreedIds, setAgreedIds] = useState<string[]>([])
   const [marketingTermsOpen, setMarketingTermsOpen] = useState(false)
 
-  const allAgreed = agreedIds.length === termsItems.length
-  const requiredAgreed = termsItems
-    .filter((item) => item.required)
-    .every((item) => agreedIds.includes(item.id))
+  const agreements = useApiQuery('agreements', getAgreements)
+  const submit = useApiMutation(submitAgreements)
+
+  const termsItems = (agreements.data?.policies ?? []).map((policy) => ({
+    id: policy.type,
+    label: labelOf(policy.required, policy.title),
+    required: policy.required,
+    version: policy.version,
+  }))
+
+  const allAgreed = termsItems.length > 0 && agreedIds.length === termsItems.length
+  const requiredAgreed =
+    termsItems.length > 0 &&
+    termsItems.filter((item) => item.required).every((item) => agreedIds.includes(item.id))
 
   const toggleAll = () => setAgreedIds(allAgreed ? [] : termsItems.map((item) => item.id))
 
   const toggle = (id: string) =>
     setAgreedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+
+  const start = async () => {
+    const result = await submit.run(
+      termsItems.map((item) => ({
+        type: item.id,
+        version: item.version,
+        agreed: agreedIds.includes(item.id),
+      })),
+    )
+
+    if (result) navigate(pathAfterLogin(result.nextStep), { replace: true })
+  }
 
   return (
     <div className="bg-background flex min-h-dvh flex-col items-center">
@@ -87,7 +109,7 @@ export default function SignUpTermsPage({ userName }: { userName?: string }) {
                     {item.label}
                   </span>
                 </button>
-                {item.id === 'marketing' && (
+                {item.id === 'MARKETING' && (
                   <button
                     type="button"
                     aria-label={`${item.label} 전문 보기`}
@@ -105,11 +127,16 @@ export default function SignUpTermsPage({ userName }: { userName?: string }) {
         <div className="min-h-20 pt-6">
           <button
             type="button"
-            disabled={!requiredAgreed}
+            disabled={!requiredAgreed || submit.pending}
+            onClick={start}
             className="bg-brand text-content-on-accent enabled:hover:bg-brand-strong disabled:bg-background-disabled disabled:text-content-muted fixed right-6 bottom-[calc(env(safe-area-inset-bottom)+16px)] left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold sm:static sm:w-full"
           >
-            동의하고 시작하기
+            {submit.pending ? '처리 중' : '동의하고 시작하기'}
           </button>
+
+          <p role="status" aria-live="polite" className="text-alert pt-3 text-sm leading-[21px]">
+            {submit.error ? '약관 동의를 저장하지 못했어요. 다시 시도해 주세요.' : ''}
+          </p>
         </div>
       </div>
 
