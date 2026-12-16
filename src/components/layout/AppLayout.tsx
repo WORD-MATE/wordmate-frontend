@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from '@/api/auth'
-import { getNotifications, readAllNotifications, readNotification } from '@/api/notifications'
-import { getMe } from '@/api/users'
-import { getWrongNotes } from '@/api/wrongNotes'
-import { useApiMutation } from '@/hooks/useApiMutation'
-import { useApiQuery } from '@/hooks/useApiQuery'
+import { readAllNotifications, readNotification } from '@/api/notifications'
 import { hasSession, subscribeSession } from '@/lib/session'
 import {
   BattleNavIcon,
@@ -50,6 +46,11 @@ function AppShell() {
   const userCaption =
     grade && classNo ? `${grade}학년 ${classNo}반 · Lv.${level} ${tier}` : `Lv.${level} ${tier}`
 
+  const handleLogout = useCallback(async () => {
+    await logout().catch(() => {})
+    window.location.href = '/login'
+  }, [])
+
   return (
     <div className="bg-background min-h-dvh">
       <Header
@@ -57,6 +58,9 @@ function AppShell() {
         userCaption={userCaption}
         notifications={[]}
         wrongNoteCount={unread?.count ?? 0}
+        onReadAll={() => void readAllNotifications()}
+        onReadNotification={(id) => void readNotification(id)}
+        onLogout={handleLogout}
       />
       <main className="desktop:px-10 desktop:pb-16 mx-auto w-full max-w-[1240px] px-5 pt-4 pb-[92px] sm:px-6 sm:pt-8">
         <div key={pathname} className="animate-page-enter">

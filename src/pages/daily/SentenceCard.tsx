@@ -1,4 +1,3 @@
-import type { Morning } from '@/api/morning'
 import streakFire from '@/assets/streak-fire.png'
 import { TranslateIcon } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'

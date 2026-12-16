@@ -1,7 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRightAltIcon, ChevronRight20Icon } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
+import { ArrowRightAltIcon, ChevronRight20Icon } from '@/components/icons/WordmateIcons'
 import { paths, studySettingsPath } from '@/routes/paths'
 import type { HomeContinueStudy } from '@/lib/types'
 

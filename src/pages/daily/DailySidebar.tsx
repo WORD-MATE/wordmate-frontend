@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getMornings, saveMorningWords, type Morning } from '@/api/morning'
+import { saveMorningWords } from '@/api/morning'
 import { CompletedIcon, PlusAltIcon } from '@/components/icons/WordmateIcons'
 import { useMorningList } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
@@ -11,10 +12,23 @@ type Props = {
 
 export default function DailySidebar({ streak, completed }: Props) {
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
   const { data } = useMorningList()
   const pastSentences = data?.pages.flatMap((p) => p.items) ?? []
 
-  const handleSaveWords = () => setSaved(true)
+  const handleSaveWords = async () => {
+    setSaving(true)
+    setSaveError(false)
+    try {
+      await saveMorningWords()
+      setSaved(true)
+    } catch {
+      setSaveError(true)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -43,15 +57,15 @@ export default function DailySidebar({ streak, completed }: Props) {
           disabled={saved}
           className="text-content-secondary hover:bg-background-subtle flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold disabled:cursor-default disabled:hover:bg-transparent"
         >
-          {saved === null && !saveMutation.pending && <PlusAltIcon />}
-          {saved !== null
-            ? `내 단어팩에 ${saved.saved}개 저장했어요`
-            : saveMutation.pending
+          {!saved && !saving && <PlusAltIcon />}
+          {saved
+            ? '내 단어팩에 저장했어요'
+            : saving
               ? '저장하고 있어요'
               : '핵심 어휘 내 단어팩에 저장'}
         </button>
 
-        {saveMutation.error !== null && (
+        {saveError && (
           <p role="status" className="text-alert text-[13px] leading-[19.5px]">
             저장하지 못했어요. 다시 시도해주세요.
           </p>

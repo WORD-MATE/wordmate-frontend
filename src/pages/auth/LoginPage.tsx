@@ -67,7 +67,7 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
     if (code) {
-      handleOAuthResult(code)
+      void handleOAuthResult(code)
     }
   }, [handleOAuthResult])
 
@@ -85,7 +85,7 @@ export default function LoginPage() {
           clearInterval(timer)
           const currentParams = new URLSearchParams(window.location.search)
           const authCode = currentParams.get('code')
-          if (authCode) handleOAuthResult(authCode)
+          if (authCode) void handleOAuthResult(authCode)
         }
       } catch {
         // cross-origin
@@ -201,12 +201,8 @@ export default function LoginPage() {
           className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold lg:static lg:w-full lg:max-w-[416px]"
         >
           <LoginIcon />
-          {starting ? '로그인 창으로 이동 중' : 'DataGSM으로 로그인'}
+          DataGSM으로 로그인
         </button>
-
-        <p role="status" aria-live="polite" className="text-alert pt-3 text-sm leading-[21px]">
-          {loginError ?? ''}
-        </p>
       </section>
     </div>
   )

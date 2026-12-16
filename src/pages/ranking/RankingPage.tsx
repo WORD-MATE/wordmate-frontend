@@ -1,20 +1,14 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import RankingPodium from '@/pages/ranking/RankingPodium'
 import RankingList from '@/pages/ranking/RankingList'
 import MyRankCard from '@/pages/ranking/MyRankCard'
 import { useRanking, useMyRanking } from '@/hooks/queries'
+import { useAuth } from '@/lib/useAuth'
 import type { SegmentedOption } from '@/components/controls/SegmentedTabs'
 
 type Scope = 'SCHOOL' | 'GRADE' | 'CLASS' | 'FRIENDS'
 type Period = 'WEEKLY' | 'MONTHLY' | 'TOTAL'
-
-const scopeOptions: SegmentedOption<Scope>[] = [
-  { id: 'SCHOOL', label: '학교 전체' },
-  { id: 'GRADE', label: '학년' },
-  { id: 'CLASS', label: '반' },
-  { id: 'FRIENDS', label: '친구' },
-]
 
 const periodOptions: SegmentedOption<Period>[] = [
   { id: 'WEEKLY', label: '주간' },
@@ -29,11 +23,20 @@ const periodLabel: Record<Period, string> = {
 }
 
 export default function RankingPage() {
+  const { user } = useAuth()
   const [scope, setScope] = useState<Scope>('SCHOOL')
   const [period, setPeriod] = useState<Period>('WEEKLY')
 
   const { data: ranking } = useRanking(scope, period)
   const { data: myRanking } = useMyRanking(scope, period)
+
+  const availableScopes = useMemo(() => {
+    const scopes: SegmentedOption<Scope>[] = [{ id: 'SCHOOL', label: '학교 전체' }]
+    if (user?.grade) scopes.push({ id: 'GRADE', label: '학년' })
+    if (user?.classNo) scopes.push({ id: 'CLASS', label: '반' })
+    scopes.push({ id: 'FRIENDS', label: '친구' })
+    return scopes
+  }, [user?.grade, user?.classNo])
 
   const entries = ranking?.items ?? []
   const podium = entries.slice(0, 3)
@@ -46,7 +49,7 @@ export default function RankingPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
           label="랭킹 범위"
-          options={scopeOptionsFor(me.data?.grade ?? null, me.data?.classNo ?? null)}
+          options={availableScopes}
           value={scope}
           onChange={setScope}
         />

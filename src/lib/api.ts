@@ -1,6 +1,9 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 import { clearSession, hasSession, markSignedIn } from '@/lib/auth'
 
+export const CLIENT_PLATFORM = 'WEB'
+export const CLIENT_VERSION = '1.0.0'
+
 const NO_REFRESH_URLS = ['/auth/refresh', '/auth/datagsm', '/auth/logout']
 
 export const api = axios.create({

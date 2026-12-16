@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { MorningKeyword } from '@/api/morning'
+import type { MorningKeyword } from '@/lib/types'
 import {
   ArrowRightAltIcon,
   ChevronLeft16Icon,

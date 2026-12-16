@@ -10,9 +10,10 @@ const wordCards = [
 type Props = {
   userName?: string
   streak?: number
+  goalWordCount?: number
 }
 
-export default function HeroCard({ userName = '', streak = 0 }: Props) {
+export default function HeroCard({ userName = '', streak = 0, goalWordCount = 10 }: Props) {
   return (
     <section
       className="desktop:grid-cols-[minmax(0,1fr)_320px] desktop:p-12 relative grid grid-cols-1 gap-6 overflow-clip rounded-lg p-5 sm:p-8"
