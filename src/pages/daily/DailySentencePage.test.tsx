@@ -41,9 +41,7 @@ const morning: MorningSentence = {
 }
 
 const morningToday = vi.fn(() => Promise.resolve(morning))
-const saveMorningWords = vi.fn((_date: string) =>
-  Promise.resolve({ packId: 'pack-new', saved: 3, skipped: 0 }),
-)
+const saveMorningWords = vi.fn().mockResolvedValue({ packId: 'pack-new', saved: 3, skipped: 0 })
 
 vi.mock('@/lib/services', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>

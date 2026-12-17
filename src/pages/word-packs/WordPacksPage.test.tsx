@@ -36,17 +36,14 @@ const listPacks = vi.fn((params?: { type?: string }) =>
   }),
 )
 
-const createPack = vi.fn(
-  async (_data: { name: string }) =>
-    ({
-      ...customPack,
-      packId: 'pack-new',
-      name: '기말고사 대비',
-      editable: true,
-      memoryStatusCount: { memorized: 0, learning: 0, new: 0 },
-      share: null,
-    }) as PackDetail,
-)
+const createPack = vi.fn().mockResolvedValue({
+  ...customPack,
+  packId: 'pack-new',
+  name: '기말고사 대비',
+  editable: true,
+  memoryStatusCount: { memorized: 0, learning: 0, new: 0 },
+  share: null,
+} as PackDetail)
 
 vi.mock('@/lib/services', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>

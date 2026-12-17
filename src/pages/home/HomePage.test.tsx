@@ -51,9 +51,9 @@ const home: HomeData = {
   recommendedPacks: [],
 }
 
-const claimMission = vi.fn(async (_id: string) => ({
+const claimMission = vi.fn().mockResolvedValue({
   xp: { earned: 15, blockedReason: null, todayTotal: 101 },
-}))
+})
 
 vi.mock('@/lib/useAuth', () => ({
   useAuth: () => ({
