@@ -21,7 +21,7 @@ export default function DailySidebar({ streak, completed }: Props) {
     setSaving(true)
     setSaveError(false)
     try {
-      await saveMorningWords()
+      await saveMorningWords(new Date().toISOString().slice(0, 10))
       setSaved(true)
     } catch {
       setSaveError(true)
