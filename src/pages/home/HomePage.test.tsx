@@ -18,7 +18,7 @@ const me: Me = {
   representativeBadgeId: null,
   rankingPublic: true,
   rankingOnboarded: true,
-  level: { level: 12, tier: '실버', totalXp: 2340, currentLevelXp: 140, nextLevelXp: 300 },
+  level: { level: 12, tier: '실버', currentXp: 140, requiredXp: 300 },
   teacherClasses: [],
 }
 
@@ -51,7 +51,7 @@ const home: HomeData = {
   recommendedPacks: [],
 }
 
-const claimMission = vi.fn(async () => ({
+const claimMission = vi.fn(async (_id: string) => ({
   xp: { earned: 15, blockedReason: null, todayTotal: 101 },
 }))
 

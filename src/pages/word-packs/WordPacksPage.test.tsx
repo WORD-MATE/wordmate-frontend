@@ -37,7 +37,7 @@ const listPacks = vi.fn((params?: { type?: string }) =>
 )
 
 const createPack = vi.fn(
-  async () =>
+  async (_data: { name: string }) =>
     ({
       ...customPack,
       packId: 'pack-new',

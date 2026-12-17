@@ -57,10 +57,12 @@ const words: WordSummary[] = [
   },
 ]
 
-const setFavorite = vi.fn(async () => void 0)
-const removeFavorite = vi.fn(async () => void 0)
-const listWords = vi.fn(() => Promise.resolve({ items: words, nextCursor: null }))
-const getPack = vi.fn(() => Promise.resolve(packDetail))
+const setFavorite = vi.fn(async (_wordId: string) => void 0)
+const removeFavorite = vi.fn(async (_wordId: string) => void 0)
+const listWords = vi.fn((_packId: string, _cursor?: string) =>
+  Promise.resolve({ items: words, nextCursor: null }),
+)
+const getPack = vi.fn((_packId: string) => Promise.resolve(packDetail))
 
 vi.mock('@/lib/services', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>

@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { MorningSentence } from '@/lib/types'
 import DailySentencePage from '@/pages/daily/DailySentencePage'
@@ -42,7 +41,9 @@ const morning: MorningSentence = {
 }
 
 const morningToday = vi.fn(() => Promise.resolve(morning))
-const saveMorningWords = vi.fn(() => Promise.resolve({ packId: 'pack-new', saved: 3, skipped: 0 }))
+const saveMorningWords = vi.fn((_date: string) =>
+  Promise.resolve({ packId: 'pack-new', saved: 3, skipped: 0 }),
+)
 
 vi.mock('@/lib/services', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>

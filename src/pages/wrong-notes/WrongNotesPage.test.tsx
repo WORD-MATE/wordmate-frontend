@@ -6,7 +6,7 @@ import type { WrongNote } from '@/lib/types'
 import WrongNotesPage from '@/pages/wrong-notes/WrongNotesPage'
 
 let items: WrongNote[]
-const graduateFn = vi.fn(async () => void 0)
+const graduateFn = vi.fn(async (_ids: string[]) => void 0)
 
 vi.mock('@/lib/services', () => ({
   wrongNotesApi: {
