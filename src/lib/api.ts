@@ -1,5 +1,6 @@
 import axios, { type AxiosRequestConfig } from 'axios'
-import { clearSession, hasSession, markSignedIn } from '@/lib/auth'
+import { toApiError, isApiError } from '@/lib/apiError'
+import { clearSession, hasSession, markSignedIn } from '@/lib/session'
 
 export const CLIENT_PLATFORM = 'WEB'
 export const CLIENT_VERSION = '1.0.0'
@@ -11,7 +12,8 @@ export const api = axios.create({
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
-    'X-Client-Platform': 'WEB',
+    'X-Client-Platform': CLIENT_PLATFORM,
+    'X-Client-Version': CLIENT_VERSION,
   },
 })
 
@@ -27,22 +29,22 @@ function refreshWithLock(): Promise<boolean> {
 
   const doRefresh = async (): Promise<boolean> => {
     try {
-      await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
-        {},
-        {
-          withCredentials: true,
-          headers: { 'Content-Type': 'application/json', 'X-Client-Platform': 'WEB' },
-        },
-      )
+      await api.post('/auth/refresh', {})
       markSignedIn()
       return true
     } catch (err: unknown) {
-      const status = axios.isAxiosError(err) ? err.response?.status : undefined
-      const code = axios.isAxiosError(err) ? err.response?.data?.code : undefined
+      const status = isApiError(err)
+        ? err.status
+        : axios.isAxiosError(err)
+          ? err.response?.status
+          : undefined
+      const code = isApiError(err)
+        ? err.code
+        : axios.isAxiosError(err)
+          ? err.response?.data?.code
+          : undefined
       if (status === 401 || (typeof code === 'string' && code.startsWith('AUTH_'))) {
         clearSession()
-        window.location.href = '/login'
       }
       return false
     } finally {
@@ -72,19 +74,29 @@ api.interceptors.response.use(
   async (error) => {
     if (axios.isCancel(error)) return Promise.reject(error)
 
+    const status = error.response?.status as number | undefined
+    const body = error.response?.data
+    const apiError = toApiError(status, body)
+
     const original = error.config
     const url = original?.url ?? ''
+
+    if (apiError.code === 'AUTH_REFRESH_REUSED') {
+      clearSession()
+      return Promise.reject(apiError)
+    }
+
     const canRetry =
-      error.response?.status === 401 &&
+      status === 401 &&
       !original._retry &&
       hasSession() &&
       !NO_REFRESH_URLS.some((p) => url.includes(p))
 
-    if (!canRetry) return Promise.reject(error)
+    if (!canRetry) return Promise.reject(apiError)
 
     original._retry = true
     const ok = await refreshWithLock()
-    if (!ok) return Promise.reject(error)
+    if (!ok) return Promise.reject(apiError)
     return api(original)
   },
 )
