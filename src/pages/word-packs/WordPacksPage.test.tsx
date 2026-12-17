@@ -68,8 +68,22 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 
 beforeEach(() => {
   queryClient.clear()
-  listPacks.mockClear()
-  createPack.mockClear()
+  listPacks.mockReset()
+  listPacks.mockImplementation((params?: { type?: string }) =>
+    Promise.resolve({
+      items: params?.type === 'CUSTOM' ? [customPack] : [defaultPack],
+      nextCursor: null,
+    }),
+  )
+  createPack.mockReset()
+  createPack.mockResolvedValue({
+    ...customPack,
+    packId: 'pack-new',
+    name: '기말고사 대비',
+    editable: true,
+    memoryStatusCount: { memorized: 0, learning: 0, new: 0 },
+    share: null,
+  } as PackDetail)
 })
 
 const renderPage = () =>
