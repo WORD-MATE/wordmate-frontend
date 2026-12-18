@@ -56,6 +56,7 @@ function refreshWithLock(): Promise<boolean> {
     refreshPromise = new Promise<boolean>((resolve) => {
       navigator.locks.request('wm_refresh', async () => {
         if (!hasSession()) {
+          refreshPromise = null
           resolve(false)
           return
         }

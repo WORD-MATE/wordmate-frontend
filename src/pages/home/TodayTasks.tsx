@@ -22,7 +22,7 @@ export default function TodayTasks({ review }: Props) {
     {
       Icon: WrongNotesIcon,
       label: '오답노트',
-      count: review?.graduatedToday ?? 0,
+      count: review?.wrongCount ?? 0,
       to: paths.wrongNotes,
     },
   ]

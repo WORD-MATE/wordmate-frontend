@@ -1,27 +1,29 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { saveMorningWords } from '@/api/morning'
 import { CompletedIcon, PlusAltIcon } from '@/components/icons/WordmateIcons'
-import { useMorningList } from '@/hooks/queries'
+import { useMorningList, useSaveMorningWords } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
 
 type Props = {
+  date?: string
   streak?: { current: number; todayDone: boolean }
   completed?: boolean
 }
 
-export default function DailySidebar({ streak, completed }: Props) {
+export default function DailySidebar({ date, streak, completed }: Props) {
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const { data } = useMorningList()
+  const saveMutation = useSaveMorningWords()
   const pastSentences = data?.pages.flatMap((p) => p.items) ?? []
 
   const handleSaveWords = async () => {
+    if (!date) return
     setSaving(true)
     setSaveError(false)
     try {
-      await saveMorningWords(new Date().toISOString().slice(0, 10))
+      await saveMutation.mutateAsync(date)
       setSaved(true)
     } catch {
       setSaveError(true)

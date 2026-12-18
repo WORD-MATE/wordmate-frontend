@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import FilterChip from '@/components/controls/FilterChip'
 import { ArrowLeftIcon, SearchIcon, StarSmallIcon } from '@/components/icons/WordmateIcons'
@@ -20,6 +20,9 @@ export default function WordPackDetailPage() {
     isLoading: wordsLoading,
     error: wordsError,
     refetch: wordsRefetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   } = useWords(packId)
   const toggleFavMutation = useToggleFavorite()
 
@@ -43,15 +46,28 @@ export default function WordPackDetailPage() {
     [wordsData],
   )
 
+  const loadMoreRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = loadMoreRef.current
+    if (!el || !hasNextPage) return
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) fetchNextPage() },
+      { rootMargin: '200px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasNextPage, fetchNextPage])
+
   const counts = useMemo(
     () => ({
-      all: words.length,
-      NEW: words.filter((w) => w.status === 'new').length,
-      LEARNING: words.filter((w) => w.status === 'learning').length,
-      MEMORIZED: words.filter((w) => w.status === 'memorized').length,
+      all: detail?.wordCount ?? words.length,
+      NEW: detail?.progress.newCount ?? words.filter((w) => w.status === 'new').length,
+      LEARNING: detail?.progress.learning ?? words.filter((w) => w.status === 'learning').length,
+      MEMORIZED: detail?.progress.memorized ?? words.filter((w) => w.status === 'memorized').length,
       favorite: words.filter((w) => w.favorite).length,
     }),
-    [words],
+    [detail, words],
   )
 
   const filters: { id: FilterId; label: string; dot?: string; star?: boolean }[] = [
@@ -209,20 +225,29 @@ export default function WordPackDetailPage() {
               조건에 맞는 단어가 없어요
             </p>
           ) : (
-            <ul aria-label="단어 목록">
-              {visibleWords.map((word) => (
-                <VocabularyRow
-                  key={word.id}
-                  word={word}
-                  meaningHidden={meaningHidden}
-                  meaningRevealed={revealedIds.has(word.id)}
-                  onToggleMeaning={toggleMeaning}
-                  onToggleFavorite={toggleFavorite}
-                  onPlayPronunciation={playPronunciation}
-                  pronunciationDisabled={!canSpeak}
-                />
-              ))}
-            </ul>
+            <>
+              <ul aria-label="단어 목록">
+                {visibleWords.map((word) => (
+                  <VocabularyRow
+                    key={word.id}
+                    word={word}
+                    meaningHidden={meaningHidden}
+                    meaningRevealed={revealedIds.has(word.id)}
+                    onToggleMeaning={toggleMeaning}
+                    onToggleFavorite={toggleFavorite}
+                    onPlayPronunciation={playPronunciation}
+                    pronunciationDisabled={!canSpeak}
+                  />
+                ))}
+              </ul>
+              <div ref={loadMoreRef}>
+                {isFetchingNextPage && (
+                  <p role="status" className="text-content-muted py-4 text-center text-sm">
+                    더 불러오는 중…
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
 

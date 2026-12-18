@@ -27,7 +27,7 @@ export default function DailySentencePage() {
         </div>
 
         <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
-          <DailySidebar streak={morning?.streak} completed={morning?.completed} />
+          <DailySidebar date={morning?.date} streak={morning?.streak} completed={morning?.completed} />
         </div>
       </div>
     </div>

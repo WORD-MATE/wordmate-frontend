@@ -1,7 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMe } from '@/hooks/queries'
-import { clearSession, hasSession, markSignedIn } from '@/lib/auth'
+import { clearSession, hasSession, markSignedIn } from '@/lib/session'
 import { authApi } from '@/lib/services'
 import { AuthContext, type AuthContextValue } from '@/lib/authContextValue'
 

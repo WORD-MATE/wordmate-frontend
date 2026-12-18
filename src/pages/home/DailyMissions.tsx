@@ -50,7 +50,7 @@ export default function DailyMissions({ missions = [] }: Props) {
                   <span
                     className="bg-brand block h-1"
                     style={{
-                      width: `${Math.min(100, (mission.progress / mission.target) * 100)}%`,
+                      width: `${mission.target > 0 ? Math.min(100, (mission.progress / mission.target) * 100) : 0}%`,
                     }}
                   />
                 </span>

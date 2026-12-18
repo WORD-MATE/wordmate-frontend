@@ -223,6 +223,12 @@ export function useCompleteMorningQuiz() {
   })
 }
 
+export function useSaveMorningWords() {
+  return useMutation({
+    mutationFn: (date: string) => morningApi.saveWords(date, []),
+  })
+}
+
 // Study
 export function useStartStudy() {
   return useMutation({ mutationFn: studyApi.start })
@@ -274,6 +280,14 @@ export function useWrongNotes() {
   })
 }
 
+export function useDeleteWrongNotes() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: wrongNotesApi.deleteMany,
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.wrongNotes }),
+  })
+}
+
 export function useGraduateWrongNotes() {
   const qc = useQueryClient()
   return useMutation({
@@ -294,6 +308,7 @@ export function useClaimMission() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.missions })
       qc.invalidateQueries({ queryKey: qk.me })
+      qc.invalidateQueries({ queryKey: qk.home })
     },
   })
 }
@@ -414,6 +429,28 @@ export function useUnreadCount() {
     queryKey: qk.unreadCount,
     queryFn: notificationsApi.unreadCount,
     refetchInterval: 30_000,
+  })
+}
+
+export function useReadNotification() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: notificationsApi.markRead,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.notifications })
+      qc.invalidateQueries({ queryKey: qk.unreadCount })
+    },
+  })
+}
+
+export function useReadAllNotifications() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => notificationsApi.markAllRead(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.notifications })
+      qc.invalidateQueries({ queryKey: qk.unreadCount })
+    },
   })
 }
 

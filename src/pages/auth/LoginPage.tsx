@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   BrandLockup,
@@ -54,11 +54,18 @@ export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const handleOAuthResult = useCallback(
+  const [loginError, setLoginError] = useState<string | null>(null)
+  const processedRef = useRef(false)
+
+  const processCode = useCallback(
     async (code: string) => {
-      const res = await authApi.loginDatagsm(code)
-      login()
-      navigate(res.nextStep === 'AGREEMENT' ? '/sign-up/terms' : '/')
+      try {
+        const res = await authApi.loginDatagsm(code)
+        login()
+        navigate(res.nextStep === 'AGREEMENT' ? '/sign-up/terms' : '/')
+      } catch {
+        setLoginError('로그인에 실패했어요. 다시 시도해주세요.')
+      }
     },
     [login, navigate],
   )
@@ -66,32 +73,49 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
-    if (code) {
-      void handleOAuthResult(code)
+    if (!code) return
+    window.history.replaceState({}, '', '/login')
+    if (window.opener) {
+      window.opener.postMessage({ type: 'datagsm-auth', code }, window.location.origin)
+      window.close()
     }
-  }, [handleOAuthResult])
+  }, [])
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type === 'datagsm-auth' && event.data.code) {
+        void processCode(event.data.code)
+      }
+    }
+
+    window.addEventListener('message', handleMessage)
+
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code && !window.opener && !processedRef.current) {
+      processedRef.current = true
+      queueMicrotask(() => {
+        window.dispatchEvent(new MessageEvent('message', {
+          origin: window.location.origin,
+          data: { type: 'datagsm-auth', code },
+        }))
+      })
+    }
+    return () => window.removeEventListener('message', handleMessage)
+  }, [processCode])
 
   const handleLogin = useCallback(() => {
+    setLoginError(null)
     const popup = window.open(
       `${import.meta.env.VITE_API_BASE_URL}/auth/datagsm?redirect_uri=${encodeURIComponent(window.location.origin + '/login')}`,
       'datagsm-login',
       'width=480,height=640',
     )
-    if (!popup) return
-
-    const timer = setInterval(() => {
-      try {
-        if (popup.closed) {
-          clearInterval(timer)
-          const currentParams = new URLSearchParams(window.location.search)
-          const authCode = currentParams.get('code')
-          if (authCode) void handleOAuthResult(authCode)
-        }
-      } catch {
-        // cross-origin
-      }
-    }, 500)
-  }, [handleOAuthResult])
+    if (!popup) {
+      setLoginError('팝업이 차단되었어요. 팝업을 허용한 후 다시 시도해주세요.')
+    }
+  }, [])
 
   return (
     <div className="bg-background flex min-h-dvh flex-col lg:flex-row lg:p-4">
@@ -203,6 +227,11 @@ export default function LoginPage() {
           <LoginIcon />
           DataGSM으로 로그인
         </button>
+        {loginError && (
+          <p role="alert" className="text-alert mt-3 text-center text-sm">
+            {loginError}
+          </p>
+        )}
       </section>
     </div>
   )

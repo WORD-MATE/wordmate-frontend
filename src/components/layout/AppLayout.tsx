@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { logout } from '@/api/auth'
-import { readAllNotifications, readNotification } from '@/api/notifications'
 import { hasSession, subscribeSession } from '@/lib/session'
 import {
   BattleNavIcon,
@@ -12,7 +10,7 @@ import {
 } from '@/components/icons/WordmateNavIcons'
 import Header from '@/components/layout/Header'
 import { useAuth } from '@/lib/useAuth'
-import { useUnreadCount } from '@/hooks/queries'
+import { useNotifications, useReadNotification, useReadAllNotifications } from '@/hooks/queries'
 import { paths } from '@/routes/paths'
 
 const bottomNavItems = [
@@ -35,8 +33,10 @@ export default function AppLayout() {
 
 function AppShell() {
   const { pathname } = useLocation()
-  const { user } = useAuth()
-  const { data: unread } = useUnreadCount()
+  const { user, logout } = useAuth()
+  const { data: notificationsData } = useNotifications()
+  const readNotificationMutation = useReadNotification()
+  const readAllMutation = useReadAllNotifications()
 
   const userName = user?.name ?? ''
   const tier = user?.level?.tier ?? ''
@@ -46,21 +46,18 @@ function AppShell() {
   const userCaption =
     grade && classNo ? `${grade}학년 ${classNo}반 · Lv.${level} ${tier}` : `Lv.${level} ${tier}`
 
-  const handleLogout = useCallback(async () => {
-    await logout().catch(() => {})
-    window.location.href = '/login'
-  }, [])
+  const notifications = notificationsData?.pages.flatMap((p) => p.items) ?? []
 
   return (
     <div className="bg-background min-h-dvh">
       <Header
         userName={userName}
         userCaption={userCaption}
-        notifications={[]}
-        wrongNoteCount={unread?.count ?? 0}
-        onReadAll={() => void readAllNotifications()}
-        onReadNotification={(id) => void readNotification(id)}
-        onLogout={handleLogout}
+        notifications={notifications}
+        wrongNoteCount={0}
+        onReadAll={() => readAllMutation.mutate()}
+        onReadNotification={(id) => readNotificationMutation.mutate(id)}
+        onLogout={logout}
       />
       <main className="desktop:px-10 desktop:pb-16 mx-auto w-full max-w-[1240px] px-5 pt-4 pb-[92px] sm:px-6 sm:pt-8">
         <div key={pathname} className="animate-page-enter">

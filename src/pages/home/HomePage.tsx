@@ -11,7 +11,32 @@ import TodayStatusTiles from '@/pages/home/TodayStatusTiles'
 
 export default function HomePage() {
   const { user } = useAuth()
-  const { data: home } = useHome()
+  const { data: home, isLoading, error, refetch } = useHome()
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="border-brand size-8 animate-spin rounded-full border-4 border-t-transparent" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-20">
+        <p role="status" className="text-content-muted text-center text-sm">
+          홈 데이터를 불러오지 못했어요
+        </p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
+        >
+          다시 시도
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-7 lg:max-w-none">

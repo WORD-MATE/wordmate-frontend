@@ -15,8 +15,8 @@ export default function TodayStatusTiles({ streak, level }: Props) {
       progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0,
     },
     {
-      title: '오늘 XP',
-      value: `${level?.currentXp ?? 0}/${level?.requiredXp ?? 0}`,
+      title: '레벨 진행도',
+      value: `${level?.currentXp ?? 0}/${level?.requiredXp ?? 0} XP`,
       progress: level ? Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100) : 0,
     },
   ]
