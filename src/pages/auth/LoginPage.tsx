@@ -71,39 +71,34 @@ export default function LoginPage() {
   )
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const code = params.get('code')
-    if (!code) return
-    window.history.replaceState({}, '', '/login')
-    if (window.opener) {
-      window.opener.postMessage({ type: 'datagsm-auth', code }, window.location.origin)
-      window.close()
-    }
-  }, [])
-
-  useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
       if (event.data?.type === 'datagsm-auth' && event.data.code) {
         void processCode(event.data.code)
       }
     }
-
     window.addEventListener('message', handleMessage)
 
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
-    if (code && !window.opener && !processedRef.current) {
+    if (code && !processedRef.current) {
       processedRef.current = true
-      queueMicrotask(() => {
-        window.dispatchEvent(
-          new MessageEvent('message', {
-            origin: window.location.origin,
-            data: { type: 'datagsm-auth', code },
-          }),
-        )
-      })
+      window.history.replaceState({}, '', '/login')
+      if (window.opener) {
+        window.opener.postMessage({ type: 'datagsm-auth', code }, window.location.origin)
+        window.close()
+      } else {
+        queueMicrotask(() => {
+          window.dispatchEvent(
+            new MessageEvent('message', {
+              origin: window.location.origin,
+              data: { type: 'datagsm-auth', code },
+            }),
+          )
+        })
+      }
     }
+
     return () => window.removeEventListener('message', handleMessage)
   }, [processCode])
 
