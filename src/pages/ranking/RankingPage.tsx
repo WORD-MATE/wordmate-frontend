@@ -1,39 +1,46 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
-import { getMyRank, getRanking } from '@/api/ranking'
-import { getMe } from '@/api/users'
-import { useApiQuery } from '@/hooks/useApiQuery'
-import MyRankCard from '@/pages/ranking/MyRankCard'
-import RankingList from '@/pages/ranking/RankingList'
 import RankingPodium from '@/pages/ranking/RankingPodium'
-import {
-  apiPeriod,
-  apiScope,
-  periodOptions,
-  scopeOptionsFor,
-  toMyRankSummary,
-  toRankedStudent,
-  type RankingPeriod,
-  type RankingScope,
-} from '@/pages/ranking/rankingData'
+import RankingList from '@/pages/ranking/RankingList'
+import MyRankCard from '@/pages/ranking/MyRankCard'
+import { useRanking, useMyRanking } from '@/hooks/queries'
+import { useAuth } from '@/lib/useAuth'
+import type { SegmentedOption } from '@/components/controls/SegmentedTabs'
+
+type Scope = 'SCHOOL' | 'GRADE' | 'CLASS' | 'FRIENDS'
+type Period = 'WEEKLY' | 'MONTHLY' | 'TOTAL'
+
+const periodOptions: SegmentedOption<Period>[] = [
+  { id: 'WEEKLY', label: '주간' },
+  { id: 'MONTHLY', label: '월간' },
+  { id: 'TOTAL', label: '전체' },
+]
+
+const periodLabel: Record<Period, string> = {
+  WEEKLY: '이번 주 XP',
+  MONTHLY: '이번 달 XP',
+  TOTAL: '전체 XP',
+}
 
 export default function RankingPage() {
-  const [scope, setScope] = useState<RankingScope>('school')
-  const [period, setPeriod] = useState<RankingPeriod>('weekly')
+  const { user } = useAuth()
+  const [scope, setScope] = useState<Scope>('SCHOOL')
+  const [period, setPeriod] = useState<Period>('WEEKLY')
 
-  const me = useApiQuery('me', getMe)
-  const ranking = useApiQuery(`ranking/${scope}/${period}`, () =>
-    getRanking({ scope: apiScope[scope], period: apiPeriod[period], size: 50 }),
-  )
-  const myRank = useApiQuery(`ranking/me/${scope}/${period}`, () =>
-    getMyRank({ scope: apiScope[scope], period: apiPeriod[period] }),
-  )
+  const { data: ranking } = useRanking(scope, period)
+  const { data: myRanking } = useMyRanking(scope, period)
 
-  const myUserId = me.data?.userId ?? null
-  const ranked = (ranking.data?.items ?? []).map((entry) => toRankedStudent(entry, myUserId))
-  const summary = myRank.data ? toMyRankSummary(myRank.data, me.data?.level.tier ?? '') : null
-  const rest = ranked.slice(3)
-  const unavailable = ranking.data !== null && !ranking.data.available
+  const availableScopes = useMemo(() => {
+    const scopes: SegmentedOption<Scope>[] = [{ id: 'SCHOOL', label: '학교 전체' }]
+    if (user?.grade) scopes.push({ id: 'GRADE', label: '학년' })
+    if (user?.classNo) scopes.push({ id: 'CLASS', label: '반' })
+    scopes.push({ id: 'FRIENDS', label: '친구' })
+    return scopes
+  }, [user?.grade, user?.classNo])
+
+  const entries = ranking?.items ?? []
+  const podium = entries.slice(0, 3)
+  const rest = entries.slice(3)
 
   return (
     <div className="flex flex-col">
@@ -42,7 +49,7 @@ export default function RankingPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
           label="랭킹 범위"
-          options={scopeOptionsFor(me.data?.grade ?? null, me.data?.classNo ?? null)}
+          options={availableScopes}
           value={scope}
           onChange={setScope}
         />
@@ -56,30 +63,12 @@ export default function RankingPage() {
 
       <div className="desktop:grid-cols-[1fr_360px] grid grid-cols-1 gap-x-3 gap-y-5 pt-5">
         <div className="flex min-w-0 flex-col gap-4">
-          {ranking.loading && (
-            <p className="text-content-muted text-sm leading-[21px]">랭킹을 불러오고 있어요</p>
-          )}
-
-          {ranking.error && (
-            <p role="status" className="text-content-muted text-sm leading-[21px]">
-              랭킹을 불러오지 못했어요
-            </p>
-          )}
-
-          {unavailable ? (
-            <p className="bg-background-card text-content-secondary rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
-              아직 집계된 랭킹이 없어요.
-            </p>
-          ) : (
-            <>
-              <RankingPodium students={ranked} />
-              <RankingList students={rest} />
-            </>
-          )}
+          <RankingPodium entries={podium} />
+          <RankingList entries={rest} />
         </div>
 
         <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
-          {summary && <MyRankCard summary={summary} period={period} />}
+          {myRanking && <MyRankCard myRanking={myRanking} periodLabel={periodLabel[period]} />}
         </div>
       </div>
     </div>

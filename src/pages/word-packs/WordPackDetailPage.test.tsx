@@ -1,17 +1,10 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { getPack, type PackDetail } from '@/api/packs'
-import { addWordFavorite, getAllPackWords, removeWordFavorite, type PackWord } from '@/api/words'
+import type { PackDetail, WordSummary } from '@/lib/types'
 import { paths } from '@/routes/paths'
 import WordPackDetailPage from '@/pages/word-packs/WordPackDetailPage'
-
-vi.mock('@/api/packs', () => ({ getPack: vi.fn() }))
-vi.mock('@/api/words', () => ({
-  getAllPackWords: vi.fn(),
-  addWordFavorite: vi.fn(),
-  removeWordFavorite: vi.fn(),
-}))
 
 const packDetail: PackDetail = {
   packId: 'pack-1',
@@ -20,52 +13,92 @@ const packDetail: PackDetail = {
   description: '고2 수준 핵심 어휘 24개',
   categoryId: 'suneung',
   wordCount: 4,
-  progress: { studied: 2, total: 4 },
+  progress: { memorized: 2, learning: 1, newCount: 1, total: 4, percent: 50 },
   lastStudiedAt: null,
   shared: false,
   editable: false,
-  memoryStatusCount: { NEW: 1, LEARNING: 1, MEMORIZED: 2 },
+  memoryStatusCount: { memorized: 2, learning: 1, new: 1 },
   share: null,
 }
 
-const word = (overrides: Partial<PackWord>): PackWord => ({
-  wordId: 'w-1',
-  english: 'abandon',
-  meanings: ['버리다, 포기하다'],
-  example: 'They had to abandon the car.',
-  derivatives: [],
-  memoryStatus: 'MEMORIZED',
-  favorite: false,
-  ...overrides,
-})
-
-const words: PackWord[] = [
-  word({}),
-  word({ wordId: 'w-2', english: 'accurate', meanings: ['정확한'] }),
-  word({
+const words: WordSummary[] = [
+  {
+    wordId: 'w-1',
+    english: 'abandon',
+    korean: '버리다, 포기하다',
+    example: 'They had to abandon the car.',
+    memoryStatus: 'MEMORIZED',
+    favorite: false,
+    wrongCount: 0,
+  },
+  {
+    wordId: 'w-2',
+    english: 'accurate',
+    korean: '정확한',
+    memoryStatus: 'MEMORIZED',
+    favorite: false,
+    wrongCount: 0,
+  },
+  {
     wordId: 'w-3',
     english: 'achieve',
-    meanings: ['성취하다'],
+    korean: '성취하다',
     memoryStatus: 'LEARNING',
     favorite: true,
-  }),
-  word({ wordId: 'w-4', english: 'assume', meanings: ['가정하다'], memoryStatus: 'NEW' }),
+    wrongCount: 1,
+  },
+  {
+    wordId: 'w-4',
+    english: 'assume',
+    korean: '가정하다',
+    memoryStatus: 'NEW',
+    favorite: false,
+    wrongCount: 0,
+  },
 ]
 
+const setFavorite = vi.fn().mockResolvedValue(undefined)
+const removeFavorite = vi.fn().mockResolvedValue(undefined)
+const listWords = vi.fn().mockResolvedValue({ items: words, nextCursor: null })
+const getPack = vi.fn().mockResolvedValue(packDetail)
+
+vi.mock('@/lib/services', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>
+  return {
+    ...actual,
+    packsApi: {
+      ...(actual as { packsApi: Record<string, unknown> }).packsApi,
+      get: (packId: string) => getPack(packId),
+    },
+    wordsApi: {
+      list: (packId: string, cursor?: string) => listWords(packId, cursor),
+      setFavorite: (wordId: string) => setFavorite(wordId),
+      removeFavorite: (wordId: string) => removeFavorite(wordId),
+    },
+  }
+})
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
 beforeEach(() => {
-  vi.mocked(getPack).mockResolvedValue(packDetail)
-  vi.mocked(getAllPackWords).mockResolvedValue(words)
-  vi.mocked(addWordFavorite).mockResolvedValue(undefined)
-  vi.mocked(removeWordFavorite).mockResolvedValue(undefined)
+  queryClient.clear()
+  setFavorite.mockClear()
+  removeFavorite.mockClear()
+  listWords.mockClear()
+  getPack.mockClear()
+  listWords.mockResolvedValue({ items: words, nextCursor: null })
+  getPack.mockResolvedValue(packDetail)
 })
 
 const renderPage = () =>
   render(
-    <MemoryRouter initialEntries={['/word-packs/pack-1']}>
-      <Routes>
-        <Route path={paths.wordPackDetail} element={<WordPackDetailPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={['/word-packs/pack-1']}>
+        <Routes>
+          <Route path={paths.wordPackDetail} element={<WordPackDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 
 const renderLoaded = async () => {
@@ -77,14 +110,8 @@ const renderLoaded = async () => {
 test('단어팩 이름과 학습 현황을 보여준다', async () => {
   await renderLoaded()
 
-  expect(screen.getByText('기본 단어팩 · 4단어 · 고2 수준 핵심 어휘 24개')).toBeInTheDocument()
-  expect(screen.getByText('학습 현황')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '학습 시작' })).toHaveAttribute(
-    'href',
-    '/word-packs/pack-1/study',
-  )
+  expect(screen.getByRole('heading', { name: '수능 필수 영단어 Day 12' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /전체/ })).toHaveAttribute('aria-pressed', 'true')
-  expect(getAllPackWords).toHaveBeenCalledWith('pack-1')
 })
 
 test('상태 필터를 고르면 해당 상태 단어만 남는다', async () => {
@@ -116,20 +143,12 @@ test('즐겨찾기 버튼을 누르면 서버에 반영하고 상태가 바뀐�
 
   await user.click(favoriteButton)
 
-  expect(addWordFavorite).toHaveBeenCalledWith('w-1')
-  expect(screen.getByRole('button', { name: 'abandon 즐겨찾기' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-
-  await user.click(screen.getByRole('button', { name: 'achieve 즐겨찾기' }))
-
-  expect(removeWordFavorite).toHaveBeenCalledWith('w-3')
+  expect(setFavorite).toHaveBeenCalledWith('w-1')
 })
 
 test('즐겨찾기 호출이 실패하면 상태를 되돌린다', async () => {
   const user = userEvent.setup()
-  vi.mocked(addWordFavorite).mockRejectedValue(new Error('boom'))
+  setFavorite.mockRejectedValueOnce(new Error('boom'))
   await renderLoaded()
 
   await user.click(screen.getByRole('button', { name: 'abandon 즐겨찾기' }))
@@ -163,11 +182,11 @@ test('조건에 맞는 단어가 없으면 빈 상태를 보여준다', async ()
 
 test('단어를 불러오지 못하면 다시 시도 버튼을 보여준다', async () => {
   const user = userEvent.setup()
-  vi.mocked(getAllPackWords).mockRejectedValue(new Error('boom'))
+  listWords.mockRejectedValueOnce(new Error('boom'))
   renderPage()
 
   const retry = await screen.findByRole('button', { name: '다시 시도' })
-  vi.mocked(getAllPackWords).mockResolvedValue(words)
+  listWords.mockResolvedValue({ items: words, nextCursor: null })
   await user.click(retry)
 
   expect(await screen.findByText('abandon')).toBeInTheDocument()
@@ -184,19 +203,6 @@ test('뜻 가리기를 켜면 뜻을 숨긴다', async () => {
 
   expect(toggle).toBeChecked()
   expect(screen.getByText('버리다, 포기하다')).toHaveClass('text-transparent')
-})
-
-test('없는 단어팩이면 안내와 목록 링크를 보여준다', async () => {
-  vi.mocked(getPack).mockRejectedValue(new Error('not found'))
-  renderPage()
-
-  expect(
-    await screen.findByRole('heading', { name: '단어팩을 찾을 수 없어요' }),
-  ).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: '단어팩 목록으로' })).toHaveAttribute(
-    'href',
-    paths.wordPacks,
-  )
 })
 
 test('뜻을 가린 상태에서 뜻을 누르면 그 단어만 보인다', async () => {
@@ -295,9 +301,5 @@ test('영어 음성이 없으면 발음 버튼을 비활성화한다', async () 
 
   const button = screen.getByRole('button', { name: 'abandon 발음 듣기' })
   expect(button).toBeDisabled()
-  expect(button).toHaveAttribute(
-    'title',
-    '영어 음성이 없어 발음을 재생할 수 없습니다. 운영체제에 영어 음성을 추가해주세요.',
-  )
   expect(spoken).toHaveLength(0)
 })

@@ -1,12 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
+import ProtectedRoute from '@/components/layout/ProtectedRoute'
 import AuthCallbackPage from '@/pages/auth/AuthCallbackPage'
 import LoginPage from '@/pages/auth/LoginPage'
 import SignUpTermsPage from '@/pages/auth/SignUpTermsPage'
 import BattlePage from '@/pages/battle/BattlePage'
 import CreateRoomPage from '@/pages/battle/CreateRoomPage'
 import BattleResultPage from '@/pages/battle/BattleResultPage'
-import SoloRunPage from '@/pages/battle/solo/SoloRunPage'
 import RankingPage from '@/pages/ranking/RankingPage'
 import DailySentencePage from '@/pages/daily/DailySentencePage'
 import DailyQuizPage from '@/pages/daily/DailyQuizPage'
@@ -54,50 +54,54 @@ export default function App() {
       <Route path={paths.authCallback} element={<AuthCallbackPage />} />
       <Route path={paths.signUpTerms} element={<SignUpTermsPage />} />
       <Route path={paths.maintenance} element={<MaintenancePage />} />
-      <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
-      <Route path={paths.battleLive} element={<LiveBattlePage />} />
-      <Route path={paths.battleResult} element={<BattleResultPage />} />
-      <Route path={paths.battleSolo} element={<SoloRunPage />} />
-      <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
-      <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
-      <Route path={paths.typingStudy} element={<TypingStudyPage />} />
-      <Route path={paths.todaySentenceQuiz} element={<DailyQuizPage />} />
-      <Route element={<AdminLayout />}>
-        <Route path={paths.admin} element={<AdminHomePage />} />
-        <Route path={paths.adminUsers} element={<AdminUsersPage />} />
-        <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
-        <Route path={paths.adminReports} element={<AdminReportsPage />} />
-        <Route path={paths.adminInquiries} element={<AdminInquiriesPage />} />
-        <Route path={paths.adminMorning} element={<AdminMorningPage />} />
-        <Route path={paths.adminForbiddenWords} element={<AdminForbiddenWordsPage />} />
-        <Route path={paths.adminNotices} element={<AdminNoticesPage />} />
-        <Route path={paths.adminSeasons} element={<AdminSeasonsPage />} />
-        <Route path={paths.adminSystem} element={<AdminSystemPage />} />
-      </Route>
-      <Route element={<AppLayout />}>
-        <Route path={paths.home} element={<HomePage />} />
-        <Route path={paths.wordPacks} element={<WordPacksPage />} />
-        <Route path={paths.wordPackDetail} element={<WordPackDetailPage />} />
-        <Route path={paths.studySettings} element={<StudySettingsPage />} />
-        <Route path={paths.battle} element={<BattlePage />} />
-        <Route path={paths.battleCreateRoom} element={<CreateRoomPage />} />
-        <Route path={paths.ranking} element={<RankingPage />} />
-        <Route path={paths.wrongNotes} element={<WrongNotesPage />} />
-        <Route path={paths.todaySentence} element={<DailySentencePage />} />
-        <Route path={paths.studyLog} element={<StudyLogPage />} />
-        <Route path={paths.studyLogSession} element={<SessionDetailPage />} />
-        <Route path={paths.myPage} element={<MyPage />} />
-        <Route path={paths.badges} element={<BadgesPage />} />
-        <Route path={paths.friends} element={<FriendsPage />} />
-        <Route path={paths.friendProfile} element={<FriendProfilePage />} />
-        <Route path={paths.achievements} element={<AchievementsPage />} />
-        <Route path={paths.xpHistory} element={<XpHistoryPage />} />
-        <Route path={paths.notices} element={<NoticesPage />} />
-        <Route path={paths.noticeDetail} element={<NoticeDetailPage />} />
-        <Route path={paths.support} element={<SupportPage />} />
-        <Route path={paths.terms} element={<TermsPage />} />
-        <Route path={paths.loginDevices} element={<LoginDevicesPage />} />
-        <Route path="*" />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path={paths.battleWaitingRoom} element={<WaitingRoomPage />} />
+        <Route path={paths.battleLive} element={<LiveBattlePage />} />
+        <Route path={paths.battleResult} element={<BattleResultPage />} />
+        <Route path={paths.flashcardStudy} element={<FlashcardStudyPage />} />
+        <Route path={paths.multipleChoiceStudy} element={<MultipleChoiceStudyPage />} />
+        <Route path={paths.typingStudy} element={<TypingStudyPage />} />
+        <Route path={paths.todaySentenceQuiz} element={<DailyQuizPage />} />
+
+        <Route element={<AdminLayout />}>
+          <Route path={paths.admin} element={<AdminHomePage />} />
+          <Route path={paths.adminUsers} element={<AdminUsersPage />} />
+          <Route path={paths.adminUserDetail} element={<AdminUserDetailPage />} />
+          <Route path={paths.adminReports} element={<AdminReportsPage />} />
+          <Route path={paths.adminInquiries} element={<AdminInquiriesPage />} />
+          <Route path={paths.adminMorning} element={<AdminMorningPage />} />
+          <Route path={paths.adminForbiddenWords} element={<AdminForbiddenWordsPage />} />
+          <Route path={paths.adminNotices} element={<AdminNoticesPage />} />
+          <Route path={paths.adminSeasons} element={<AdminSeasonsPage />} />
+          <Route path={paths.adminSystem} element={<AdminSystemPage />} />
+        </Route>
+
+        <Route element={<AppLayout />}>
+          <Route path={paths.home} element={<HomePage />} />
+          <Route path={paths.wordPacks} element={<WordPacksPage />} />
+          <Route path={paths.wordPackDetail} element={<WordPackDetailPage />} />
+          <Route path={paths.studySettings} element={<StudySettingsPage />} />
+          <Route path={paths.battle} element={<BattlePage />} />
+          <Route path={paths.battleCreateRoom} element={<CreateRoomPage />} />
+          <Route path={paths.ranking} element={<RankingPage />} />
+          <Route path={paths.wrongNotes} element={<WrongNotesPage />} />
+          <Route path={paths.todaySentence} element={<DailySentencePage />} />
+          <Route path={paths.studyLog} element={<StudyLogPage />} />
+          <Route path={paths.studyLogSession} element={<SessionDetailPage />} />
+          <Route path={paths.myPage} element={<MyPage />} />
+          <Route path={paths.badges} element={<BadgesPage />} />
+          <Route path={paths.friends} element={<FriendsPage />} />
+          <Route path={paths.friendProfile} element={<FriendProfilePage />} />
+          <Route path={paths.achievements} element={<AchievementsPage />} />
+          <Route path={paths.xpHistory} element={<XpHistoryPage />} />
+          <Route path={paths.notices} element={<NoticesPage />} />
+          <Route path={paths.noticeDetail} element={<NoticeDetailPage />} />
+          <Route path={paths.support} element={<SupportPage />} />
+          <Route path={paths.terms} element={<TermsPage />} />
+          <Route path={paths.loginDevices} element={<LoginDevicesPage />} />
+          <Route path="*" />
+        </Route>
       </Route>
     </Routes>
   )

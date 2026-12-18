@@ -5,21 +5,26 @@ import {
 } from '@/components/icons/WordmateIcons'
 import { Link } from 'react-router-dom'
 import { paths } from '@/routes/paths'
+import type { HomeReview } from '@/lib/types'
 
-type TodayTasksProps = {
-  reviewDueCount: number
-  wrongNoteCount: number
+type Props = {
+  review?: HomeReview | null
 }
 
-export default function TodayTasks({ reviewDueCount, wrongNoteCount }: TodayTasksProps) {
+export default function TodayTasks({ review }: Props) {
   const tasks = [
     {
       Icon: ReviewBookIcon,
       label: '오늘의 복습',
-      count: reviewDueCount,
+      count: review?.wrongCount ?? 0,
       to: paths.wrongNotes,
     },
-    { Icon: WrongNotesIcon, label: '오답노트', count: wrongNoteCount, to: paths.wrongNotes },
+    {
+      Icon: WrongNotesIcon,
+      label: '오답노트',
+      count: review?.wrongCount ?? 0,
+      to: paths.wrongNotes,
+    },
   ]
 
   return (

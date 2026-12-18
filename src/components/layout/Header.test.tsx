@@ -10,7 +10,7 @@ const notifications = [
     type: 'BATTLE_INVITE' as const,
     title: '대결 초대',
     body: '초대 코드 K7Q2MX',
-    route: null,
+    data: null,
     read: false,
     createdAt: new Date(Date.now() - 55 * 60 * 1000).toISOString(),
   },

@@ -1,72 +1,94 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getPack } from '@/api/packs'
-import { addWordFavorite, getAllPackWords, removeWordFavorite } from '@/api/words'
 import FilterChip from '@/components/controls/FilterChip'
 import { ArrowLeftIcon, SearchIcon, StarSmallIcon } from '@/components/icons/WordmateIcons'
 import ToggleSwitch from '@/components/controls/ToggleSwitch'
-import { useApiQuery } from '@/hooks/useApiQuery'
 import { useEnglishVoice } from '@/hooks/useEnglishVoice'
 import StudyStatusCard from '@/pages/word-packs/StudyStatusCard'
 import VocabularyRow from '@/pages/word-packs/VocabularyRow'
 import { paths } from '@/routes/paths'
-import { statusDotClass, toVocabularyWord } from '@/pages/word-packs/wordPackDetailData'
-import { packCaption } from '@/pages/word-packs/wordPacksData'
+import { statusDotClass } from '@/pages/word-packs/wordPackDetailData'
+import { usePackDetail, useWords, useToggleFavorite } from '@/hooks/queries'
 
-type FilterId = 'all' | 'new' | 'learning' | 'memorized' | 'favorite'
+type FilterId = 'all' | 'NEW' | 'LEARNING' | 'MEMORIZED' | 'favorite'
 
 export default function WordPackDetailPage() {
   const { packId = '' } = useParams()
+  const { data: detail, isLoading: detailLoading } = usePackDetail(packId)
+  const {
+    data: wordsData,
+    isLoading: wordsLoading,
+    error: wordsError,
+    refetch: wordsRefetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useWords(packId)
+  const toggleFavMutation = useToggleFavorite()
+
   const [filter, setFilter] = useState<FilterId>('all')
   const [keyword, setKeyword] = useState('')
   const [meaningHidden, setMeaningHidden] = useState(false)
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(() => new Set())
-  const [favoriteOverrides, setFavoriteOverrides] = useState<Record<string, boolean>>({})
   const englishVoice = useEnglishVoice()
   const canSpeak = englishVoice !== null
 
-  const packQuery = useApiQuery(`packs/${packId}`, () => getPack(packId))
-  const wordsQuery = useApiQuery(`packs/${packId}/words`, () => getAllPackWords(packId))
-
-  const pack = packQuery.data
   const words = useMemo(
     () =>
-      (wordsQuery.data ?? []).map((word) => {
-        const mapped = toVocabularyWord(word)
-        const override = favoriteOverrides[mapped.id]
-        return override === undefined ? mapped : { ...mapped, favorite: override }
-      }),
-    [wordsQuery.data, favoriteOverrides],
+      (wordsData?.pages.flatMap((p) => p.items) ?? []).map((w) => ({
+        id: w.wordId,
+        word: w.english,
+        meaning: w.korean,
+        example: w.example ?? '',
+        status: w.memoryStatus.toLowerCase() as 'new' | 'learning' | 'memorized',
+        favorite: w.favorite,
+      })),
+    [wordsData],
   )
+
+  const loadMoreRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = loadMoreRef.current
+    if (!el || !hasNextPage) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage()
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasNextPage, fetchNextPage])
 
   const counts = useMemo(
     () => ({
-      all: words.length,
-      new: words.filter((word) => word.status === 'new').length,
-      learning: words.filter((word) => word.status === 'learning').length,
-      memorized: words.filter((word) => word.status === 'memorized').length,
-      favorite: words.filter((word) => word.favorite).length,
+      all: detail?.wordCount ?? words.length,
+      NEW: detail?.progress.newCount ?? words.filter((w) => w.status === 'new').length,
+      LEARNING: detail?.progress.learning ?? words.filter((w) => w.status === 'learning').length,
+      MEMORIZED: detail?.progress.memorized ?? words.filter((w) => w.status === 'memorized').length,
+      favorite: words.filter((w) => w.favorite).length,
     }),
-    [words],
+    [detail, words],
   )
 
   const filters: { id: FilterId; label: string; dot?: string; star?: boolean }[] = [
     { id: 'all', label: '전체' },
-    { id: 'new', label: '새 단어', dot: statusDotClass.new },
-    { id: 'learning', label: '학습 중', dot: statusDotClass.learning },
-    { id: 'memorized', label: '암기 완료', dot: statusDotClass.memorized },
+    { id: 'NEW', label: '새 단어', dot: statusDotClass.new },
+    { id: 'LEARNING', label: '학습 중', dot: statusDotClass.learning },
+    { id: 'MEMORIZED', label: '암기 완료', dot: statusDotClass.memorized },
     { id: 'favorite', label: '즐겨찾기', star: true },
   ]
 
   const visibleWords = words.filter((word) => {
     const matchesFilter =
-      filter === 'all' || (filter === 'favorite' ? word.favorite : word.status === filter)
+      filter === 'all' ||
+      (filter === 'favorite' ? word.favorite : word.status === filter.toLowerCase())
     const query = keyword.trim().toLowerCase()
     const matchesKeyword =
       query === '' ||
       word.word.toLowerCase().includes(query) ||
       word.meaning.toLowerCase().includes(query)
-
     return matchesFilter && matchesKeyword
   })
 
@@ -101,27 +123,21 @@ export default function WordPackDetailPage() {
   }
 
   const toggleFavorite = (id: string) => {
-    const current = words.find((word) => word.id === id)
-    if (!current) return
-
-    const next = !current.favorite
-    setFavoriteOverrides((prev) => ({ ...prev, [id]: next }))
-
-    const call = next ? addWordFavorite : removeWordFavorite
-    call(id).catch(() => {
-      setFavoriteOverrides((prev) => ({ ...prev, [id]: current.favorite }))
-    })
+    const word = words.find((w) => w.id === id)
+    if (word) {
+      toggleFavMutation.mutate({ wordId: id, favorite: !word.favorite })
+    }
   }
 
-  if (packQuery.loading) {
+  if (detailLoading) {
     return (
-      <p role="status" className="text-content-muted py-20 text-center text-sm">
-        단어팩을 불러오고 있어요
-      </p>
+      <div className="flex justify-center py-20">
+        <div className="border-brand size-8 animate-spin rounded-full border-4 border-t-transparent" />
+      </div>
     )
   }
 
-  if (!pack) {
+  if (!detail) {
     return (
       <section className="mx-auto flex w-full max-w-[1160px] flex-col items-center gap-3 py-20 text-center">
         <h1 className="text-content text-xl font-bold">단어팩을 찾을 수 없어요</h1>
@@ -147,12 +163,12 @@ export default function WordPackDetailPage() {
           <ArrowLeftIcon />
         </Link>
         <h1 className="text-content text-[28px] leading-[42px] font-extrabold tracking-[-0.84px]">
-          {pack.name}
+          {detail.name}
         </h1>
       </div>
 
       <p className="text-content-secondary -mt-4 text-sm leading-[21px] tracking-[-0.15px]">
-        {packCaption(pack)}
+        {detail.description}
       </p>
 
       <div className="desktop:grid-cols-[788px_360px] grid grid-cols-1 gap-x-3 gap-y-8 pt-6">
@@ -189,18 +205,18 @@ export default function WordPackDetailPage() {
             />
           </div>
 
-          {wordsQuery.loading ? (
+          {wordsLoading ? (
             <p role="status" className="text-content-muted py-20 text-center text-sm">
               단어를 불러오고 있어요
             </p>
-          ) : wordsQuery.error ? (
+          ) : wordsError ? (
             <div className="flex flex-col items-center gap-3 py-20">
               <p role="status" className="text-content-muted text-center text-sm">
                 단어를 불러오지 못했어요
               </p>
               <button
                 type="button"
-                onClick={wordsQuery.reload}
+                onClick={() => void wordsRefetch()}
                 className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
               >
                 다시 시도
@@ -211,30 +227,39 @@ export default function WordPackDetailPage() {
               조건에 맞는 단어가 없어요
             </p>
           ) : (
-            <ul aria-label="단어 목록">
-              {visibleWords.map((word) => (
-                <VocabularyRow
-                  key={word.id}
-                  word={word}
-                  meaningHidden={meaningHidden}
-                  meaningRevealed={revealedIds.has(word.id)}
-                  onToggleMeaning={toggleMeaning}
-                  onToggleFavorite={toggleFavorite}
-                  onPlayPronunciation={playPronunciation}
-                  pronunciationDisabled={!canSpeak}
-                />
-              ))}
-            </ul>
+            <>
+              <ul aria-label="단어 목록">
+                {visibleWords.map((word) => (
+                  <VocabularyRow
+                    key={word.id}
+                    word={word}
+                    meaningHidden={meaningHidden}
+                    meaningRevealed={revealedIds.has(word.id)}
+                    onToggleMeaning={toggleMeaning}
+                    onToggleFavorite={toggleFavorite}
+                    onPlayPronunciation={playPronunciation}
+                    pronunciationDisabled={!canSpeak}
+                  />
+                ))}
+              </ul>
+              <div ref={loadMoreRef}>
+                {isFetchingNextPage && (
+                  <p role="status" className="text-content-muted py-4 text-center text-sm">
+                    더 불러오는 중…
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
 
         <div className="desktop:sticky desktop:top-22 desktop:order-none desktop:self-start order-first">
           <StudyStatusCard
             packId={packId}
-            total={pack.wordCount}
-            memorized={pack.memoryStatusCount.MEMORIZED}
-            learning={pack.memoryStatusCount.LEARNING}
-            fresh={pack.memoryStatusCount.NEW}
+            total={counts.all}
+            memorized={counts.MEMORIZED}
+            learning={counts.LEARNING}
+            fresh={counts.NEW}
           />
         </div>
       </div>

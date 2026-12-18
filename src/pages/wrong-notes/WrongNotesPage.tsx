@@ -1,92 +1,64 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import FilterChip from '@/components/controls/FilterChip'
 import SegmentedTabs from '@/components/controls/SegmentedTabs'
 import { ReviewAgainIcon } from '@/components/icons/WordmateIcons'
 import SelectionToolbar from '@/pages/wrong-notes/SelectionToolbar'
-import { GraduatedCard, ReviewCard } from '@/pages/wrong-notes/WrongNoteCard'
+import { ReviewCard } from '@/pages/wrong-notes/WrongNoteCard'
 import {
-  countByMode,
-  filterAndSort,
-  modeLabel,
   sortOptions,
-  toGraduatedNote,
-  toWrongNote,
-  type QuizMode,
-  type WrongNote,
   type WrongNoteSort,
   type WrongNoteTab,
 } from '@/pages/wrong-notes/wrongNotesData'
-import { MAX_PAGE_SIZE } from '@/api/types'
-import { deleteWrongNotes, getWrongNotes, graduateWrongNotes } from '@/api/wrongNotes'
-import { useApiMutation } from '@/hooks/useApiMutation'
-import { useApiQuery } from '@/hooks/useApiQuery'
-import { paths } from '@/routes/paths'
+import { useWrongNotes, useGraduateWrongNotes, useDeleteWrongNotes } from '@/hooks/queries'
 
 export default function WrongNotesPage() {
+  const { data: wrongNotesData, isLoading, error, refetch } = useWrongNotes()
+  const graduateMutation = useGraduateWrongNotes()
+  const deleteMutation = useDeleteWrongNotes()
+
   const [tab, setTab] = useState<WrongNoteTab>('review')
-  const [mode, setMode] = useState<QuizMode | 'all'>('all')
   const [sort, setSort] = useState<WrongNoteSort>('recent')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
 
-  const activeQuery = useApiQuery(`wrong-notes/active/${sort}`, () =>
-    getWrongNotes({
-      status: 'ACTIVE',
-      sort: sort === 'most' ? 'MOST_WRONG' : 'RECENT',
-      size: MAX_PAGE_SIZE,
-    }),
-  )
-  const graduatedQuery = useApiQuery('wrong-notes/graduated', () =>
-    getWrongNotes({ status: 'GRADUATED', size: MAX_PAGE_SIZE }),
-  )
-
-  const graduate = useApiMutation(graduateWrongNotes)
-  const remove = useApiMutation(deleteWrongNotes)
-
-  const notes = useMemo(() => (activeQuery.data?.items ?? []).map(toWrongNote), [activeQuery.data])
-  const graduated = useMemo(
-    () => (graduatedQuery.data?.items ?? []).map(toGraduatedNote),
-    [graduatedQuery.data],
+  const notes = useMemo(
+    () =>
+      (wrongNotesData?.pages.flatMap((p) => p.items) ?? []).map((w) => ({
+        id: w.wordId,
+        word: w.english,
+        meaning: w.korean,
+        wrongCount: w.wrongCount,
+        lastWrongAt: w.lastWrongAt,
+        packName: w.packName,
+      })),
+    [wrongNotesData],
   )
 
-  const counts = useMemo(() => countByMode(notes), [notes])
-  const visibleNotes = useMemo(() => filterAndSort(notes, mode, sort), [notes, mode, sort])
+  const sortedNotes = useMemo(() => {
+    const sorted = [...notes]
+    if (sort === 'recent') sorted.sort((a, b) => b.lastWrongAt.localeCompare(a.lastWrongAt))
+    else sorted.sort((a, b) => b.wrongCount - a.wrongCount)
+    return sorted
+  }, [notes, sort])
 
   const tabOptions = [
     { id: 'review' as const, label: `오답 ${notes.length}` },
-    { id: 'graduated' as const, label: `졸업 ${graduated.length}` },
+    { id: 'graduated' as const, label: '졸업' },
   ]
 
-  const toggleSelected = (note: WrongNote) =>
+  const toggleSelected = (note: { id: string }) =>
     setSelectedIds((prev) =>
       prev.includes(note.id) ? prev.filter((id) => id !== note.id) : [...prev, note.id],
     )
 
-  const graduateSelected = async () => {
-    const result = await graduate.run(selectedIds)
-    setSelectedIds([])
-
-    if (result) {
-      activeQuery.reload()
-      graduatedQuery.reload()
-    }
+  const graduateSelected = () => {
+    graduateMutation.mutate(selectedIds, {
+      onSuccess: () => setSelectedIds([]),
+    })
   }
 
-  const changeMode = (next: QuizMode | 'all') => {
-    setMode(next)
-    setSelectedIds([])
-  }
-
-  const changeSort = (next: WrongNoteSort) => {
-    setSort(next)
-    setSelectedIds([])
-  }
-
-  const deleteSelected = async () => {
-    const result = await remove.run(selectedIds)
-    setSelectedIds([])
-
-    if (result) activeQuery.reload()
+  const deleteSelected = () => {
+    deleteMutation.mutate(selectedIds, {
+      onSuccess: () => setSelectedIds([]),
+    })
   }
 
   return (
@@ -98,99 +70,103 @@ export default function WrongNotesPage() {
         틀린 단어는 문제 방식별로 따로 보관돼요. 외운 단어는 졸업시켜 정리하세요.
       </p>
 
-      <div className="pt-6">
-        <SegmentedTabs
-          label="오답노트 보기"
-          options={tabOptions}
-          value={tab}
-          onChange={(next) => {
-            setTab(next)
-            setSelectedIds([])
-          }}
-        />
-      </div>
+      {isLoading && (
+        <div className="flex justify-center py-20">
+          <div className="border-brand size-8 animate-spin rounded-full border-4 border-t-transparent" />
+        </div>
+      )}
 
-      {tab === 'review' ? (
+      {error && (
+        <div className="flex flex-col items-center gap-3 py-20">
+          <p role="status" className="text-content-muted text-center text-sm">
+            오답노트를 불러오지 못했어요
+          </p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
+          >
+            다시 시도
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !error && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <FilterChip selected={mode === 'all'} onClick={() => changeMode('all')}>
-                전체
-                <span className="opacity-60">{notes.length}</span>
-              </FilterChip>
-
-              {counts.map(({ mode: quizMode, count }) => (
-                <FilterChip
-                  key={quizMode}
-                  selected={mode === quizMode}
-                  onClick={() => changeMode(quizMode)}
-                >
-                  {modeLabel[quizMode]}
-                  <span className="opacity-60">{count}</span>
-                </FilterChip>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <SegmentedTabs
-                label="오답 정렬"
-                options={sortOptions}
-                value={sort}
-                onChange={changeSort}
-              />
-              <Link
-                to={paths.wordPacks}
-                className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
-              >
-                <ReviewAgainIcon />
-                {selectedIds.length > 0 ? `${selectedIds.length}개 다시 풀기` : '전체 다시 풀기'}
-              </Link>
-            </div>
+          <div className="pt-6">
+            <SegmentedTabs
+              label="오답노트 보기"
+              options={tabOptions}
+              value={tab}
+              onChange={(next) => {
+                setTab(next)
+                setSelectedIds([])
+              }}
+            />
           </div>
 
-          {activeQuery.loading ? (
-            <p className="text-content-muted pt-5 text-sm leading-[21px]">오답을 불러오고 있어요</p>
-          ) : visibleNotes.length === 0 ? (
-            <p className="bg-background-card text-content-secondary mt-5 rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
-              이 유형에는 틀린 단어가 없어요.
-            </p>
-          ) : (
-            <ul className="desktop:grid-cols-3 grid grid-cols-1 gap-3 pt-5 sm:grid-cols-2">
-              {visibleNotes.map((note) => (
-                <ReviewCard
-                  key={note.id}
-                  note={note}
-                  selected={selectedIds.includes(note.id)}
-                  onToggle={toggleSelected}
+          {tab === 'review' ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+                <div className="flex items-center gap-2">
+                  <SegmentedTabs
+                    label="오답 정렬"
+                    options={sortOptions}
+                    value={sort}
+                    onChange={(next) => {
+                      setSort(next)
+                      setSelectedIds([])
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
+                  >
+                    <ReviewAgainIcon />
+                    {selectedIds.length > 0
+                      ? `${selectedIds.length}개 다시 풀기`
+                      : '전체 다시 풀기'}
+                  </button>
+                </div>
+              </div>
+
+              {sortedNotes.length === 0 ? (
+                <p className="bg-background-card text-content-secondary mt-5 rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
+                  틀린 단어가 없어요!
+                </p>
+              ) : (
+                <ul className="desktop:grid-cols-3 grid grid-cols-1 gap-3 pt-5 sm:grid-cols-2">
+                  {sortedNotes.map((note) => (
+                    <ReviewCard
+                      key={note.id}
+                      note={{
+                        id: note.id,
+                        word: note.word,
+                        meaning: note.meaning,
+                        mode: 'ko-choice' as const,
+                        wrongCount: note.wrongCount,
+                        source: note.packName,
+                        occurredAt: note.lastWrongAt,
+                      }}
+                      selected={selectedIds.includes(note.id)}
+                      onToggle={toggleSelected}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {selectedIds.length > 0 && (
+                <SelectionToolbar
+                  count={selectedIds.length}
+                  onGraduate={graduateSelected}
+                  onDelete={deleteSelected}
                 />
-              ))}
-            </ul>
-          )}
-
-          {selectedIds.length > 0 && (
-            <SelectionToolbar
-              count={selectedIds.length}
-              onGraduate={graduateSelected}
-              onDelete={deleteSelected}
-            />
-          )}
-        </>
-      ) : (
-        <>
-          <p className="text-content-muted pt-4 text-[13px] leading-5 tracking-[-0.15px]">
-            졸업한 단어를 다시 틀리면 오답 목록으로 돌아와요.
-          </p>
-
-          {graduated.length === 0 ? (
-            <p className="bg-background-card text-content-secondary mt-3 rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
-              아직 졸업한 단어가 없어요.
-            </p>
+              )}
+            </>
           ) : (
-            <ul className="desktop:grid-cols-3 grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2">
-              {graduated.map((note) => (
-                <GraduatedCard key={note.id} note={note} />
-              ))}
-            </ul>
+            <p className="bg-background-card text-content-secondary mt-3 rounded-lg px-4 py-10 text-center text-sm leading-[21px]">
+              졸업한 단어는 아직 지원하지 않아요.
+            </p>
           )}
         </>
       )}

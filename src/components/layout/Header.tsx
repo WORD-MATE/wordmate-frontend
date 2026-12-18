@@ -13,7 +13,7 @@ import {
   WrongNotesSmallIcon,
 } from '@/components/icons/WordmateIcons'
 import HeaderMenu from '@/components/layout/HeaderMenu'
-import type { AppNotification } from '@/api/notifications'
+import type { Notification as AppNotification } from '@/lib/types'
 import { relativeTime } from '@/lib/datetime'
 import { paths } from '@/routes/paths'
 

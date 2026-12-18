@@ -1,49 +1,52 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { createPack, getPackCategories, getPacks } from '@/api/packs'
 import FilterChip from '@/components/controls/FilterChip'
 import { PlusIcon, SearchIcon } from '@/components/icons/WordmateIcons'
-import { useApiMutation } from '@/hooks/useApiMutation'
-import { useApiQuery } from '@/hooks/useApiQuery'
 import NewWordPackDialog from '@/pages/word-packs/NewWordPackDialog'
 import WordPackCard from '@/pages/word-packs/WordPackCard'
-import { ALL_CATEGORY, toWordPack } from '@/pages/word-packs/wordPacksData'
+import { usePackCategories, usePacks, useCreatePack } from '@/hooks/queries'
 
 const tabs = [
-  { id: 'default', label: '기본 단어팩' },
-  { id: 'mine', label: '내 단어팩' },
+  { id: 'DEFAULT', label: '기본 단어팩' },
+  { id: 'CUSTOM', label: '내 단어팩' },
 ] as const
 
 type TabId = (typeof tabs)[number]['id']
 
-const PAGE_SIZE = 50
-
 export default function WordPacksPage() {
-  const [tab, setTab] = useState<TabId>('default')
-  const [categoryId, setCategoryId] = useState<string>(ALL_CATEGORY)
+  const [tab, setTab] = useState<TabId>('DEFAULT')
+  const [categoryId, setCategoryId] = useState<string | undefined>(undefined)
   const [keyword, setKeyword] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
+
+  const { data: categories = [] } = usePackCategories()
+  const {
+    data: packsData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: packsLoading,
+    error: packsError,
+    refetch: packsRefetch,
+  } = usePacks({
+    type: tab,
+    categoryId: tab === 'DEFAULT' ? categoryId : undefined,
+  })
+  const createPackMutation = useCreatePack()
+
+  const allPacks = packsData?.pages.flatMap((p) => p.items) ?? []
+  const visiblePacks = keyword.trim()
+    ? allPacks.filter((p) => p.name.toLowerCase().includes(keyword.trim().toLowerCase()))
+    : allPacks
 
   const baseId = useId()
   const panelId = `${baseId}-panel`
   const tabElementId = (id: TabId) => `${baseId}-tab-${id}`
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
 
-  const categoriesQuery = useApiQuery('packs/categories', getPackCategories)
-  const trimmedKeyword = keyword.trim()
-  const packsQuery = useApiQuery(`packs/${tab}/${categoryId}/${trimmedKeyword}`, () =>
-    getPacks({
-      type: tab === 'default' ? 'DEFAULT' : 'MINE',
-      categoryId: tab === 'default' && categoryId !== ALL_CATEGORY ? categoryId : undefined,
-      q: trimmedKeyword === '' ? undefined : trimmedKeyword,
-      size: PAGE_SIZE,
-    }),
-  )
-
-  const createMutation = useApiMutation(createPack)
-
   const selectTab = (next: TabId) => {
     setTab(next)
     setKeyword('')
+    setCategoryId(undefined)
   }
 
   const moveTabFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -66,18 +69,18 @@ export default function WordPacksPage() {
     tabRefs.current[nextTab]?.focus()
   }
 
-  const submitNewPack = async (name: string) => {
-    const created = await createMutation.run({ name })
-    if (!created) return
-
-    setDialogOpen(false)
-    setKeyword('')
-    if (tab === 'mine') packsQuery.reload()
-    else setTab('mine')
+  const createPack = (name: string) => {
+    createPackMutation.mutate(
+      { name },
+      {
+        onSuccess: () => {
+          setTab('CUSTOM')
+          setKeyword('')
+          setDialogOpen(false)
+        },
+      },
+    )
   }
-
-  const categories = [{ categoryId: ALL_CATEGORY, name: '전체' }, ...(categoriesQuery.data ?? [])]
-  const packs = (packsQuery.data?.items ?? []).map(toWordPack)
 
   return (
     <>
@@ -128,15 +131,18 @@ export default function WordPacksPage() {
               />
             </div>
 
-            {tab === 'default' ? (
+            {tab === 'DEFAULT' ? (
               <div role="group" aria-label="카테고리" className="flex flex-wrap gap-1.5">
-                {categories.map((item) => (
+                <FilterChip selected={!categoryId} onClick={() => setCategoryId(undefined)}>
+                  전체
+                </FilterChip>
+                {categories.map((cat) => (
                   <FilterChip
-                    key={item.categoryId}
-                    selected={categoryId === item.categoryId}
-                    onClick={() => setCategoryId(item.categoryId)}
+                    key={cat.categoryId}
+                    selected={categoryId === cat.categoryId}
+                    onClick={() => setCategoryId(cat.categoryId)}
                   >
-                    {item.name}
+                    {cat.name}
                   </FilterChip>
                 ))}
               </div>
@@ -152,33 +158,62 @@ export default function WordPacksPage() {
           </div>
 
           <div className="pt-5">
-            {packsQuery.loading ? (
+            {packsLoading ? (
               <p role="status" className="text-content-muted py-20 text-center text-sm">
                 단어팩을 불러오고 있어요
               </p>
-            ) : packsQuery.error ? (
+            ) : packsError ? (
               <div className="flex flex-col items-center gap-3 py-20">
                 <p role="status" className="text-content-muted text-center text-sm">
                   단어팩을 불러오지 못했어요
                 </p>
                 <button
                   type="button"
-                  onClick={packsQuery.reload}
+                  onClick={() => void packsRefetch()}
                   className="bg-background-subtle text-content hover:bg-background-disabled h-10 rounded-md px-4 text-sm font-bold"
                 >
                   다시 시도
                 </button>
               </div>
-            ) : packs.length === 0 ? (
+            ) : visiblePacks.length === 0 ? (
               <p role="status" className="text-content-muted py-20 text-center text-sm">
                 조건에 맞는 단어팩이 없어요
               </p>
             ) : (
-              <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {packs.map((pack) => (
-                  <WordPackCard key={pack.id} pack={pack} />
-                ))}
-              </div>
+              <>
+                <div className="desktop:grid-cols-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {visiblePacks.map((pack) => (
+                    <WordPackCard
+                      key={pack.packId}
+                      pack={{
+                        id: pack.packId,
+                        name: pack.name,
+                        description: pack.description ?? '',
+                        wordCount: pack.wordCount,
+                        progress: pack.progress.percent,
+                        category: pack.categoryId ?? undefined,
+                        badge: pack.shared
+                          ? 'shared'
+                          : pack.progress.percent >= 100
+                            ? 'complete'
+                            : undefined,
+                      }}
+                    />
+                  ))}
+                </div>
+                {hasNextPage && (
+                  <div className="flex justify-center pt-6">
+                    <button
+                      type="button"
+                      onClick={() => fetchNextPage()}
+                      disabled={isFetchingNextPage}
+                      className="text-content-muted hover:text-content text-sm font-semibold"
+                    >
+                      {isFetchingNextPage ? '불러오는 중...' : '더 보기'}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -186,10 +221,10 @@ export default function WordPacksPage() {
 
       {dialogOpen && (
         <NewWordPackDialog
-          pending={createMutation.pending}
-          error={createMutation.error !== null}
+          pending={createPackMutation.isPending}
+          error={createPackMutation.error !== null}
           onClose={() => setDialogOpen(false)}
-          onCreate={submitNewPack}
+          onCreate={createPack}
         />
       )}
     </>

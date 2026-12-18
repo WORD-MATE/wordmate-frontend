@@ -1,17 +1,15 @@
 import { LevelBadgeIcon } from '@/components/icons/WordmateIcons'
-import type { LevelInfo } from '@/api/types'
-import { useTodayXp } from '@/pages/home/useTodayXp'
+import type { LevelInfo } from '@/lib/types'
 
-const percent = (value: number, total: number) =>
-  total > 0 ? Math.min(100, Math.round((value / total) * 100)) : 0
+type Props = {
+  level?: LevelInfo | null
+}
 
-export default function LevelProgressCard({ level }: { level: LevelInfo | null }) {
-  const todayXp = useTodayXp()
-
+export default function LevelProgressCard({ level }: Props) {
   if (!level) return null
 
-  const toNextLevel =
-    level.nextLevelXp === null ? null : Math.max(0, level.nextLevelXp - level.currentLevelXp)
+  const remaining = level.requiredXp - level.currentXp
+  const percent = Math.round((level.currentXp / Math.max(1, level.requiredXp)) * 100)
 
   return (
     <section className="bg-background-card flex flex-col gap-4 rounded-lg p-5">
@@ -27,48 +25,19 @@ export default function LevelProgressCard({ level }: { level: LevelInfo | null }
             </span>
           </p>
         </div>
-        <p className="text-content-secondary ml-auto text-[13px] leading-[19.5px] tracking-[-0.15px]">
-          누적 {level.totalXp.toLocaleString()} XP
-        </p>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="bg-background-disabled h-2 overflow-clip rounded-xs">
-          <div
-            className="bg-brand h-2"
-            style={{ width: `${percent(level.currentLevelXp, level.nextLevelXp ?? 0)}%` }}
-          />
+          <div className="bg-brand h-2" style={{ width: `${percent}%` }} />
         </div>
         <div className="flex items-center justify-between text-[13px] leading-[19.5px] font-medium tracking-[-0.15px]">
           <span className="text-content-muted">
-            {level.currentLevelXp} / {level.nextLevelXp ?? '-'} XP
+            {level.currentXp} / {level.requiredXp} XP
           </span>
-          {toNextLevel !== null && (
-            <span className="text-content-muted">
-              Lv.{level.level + 1}까지{' '}
-              <span className="text-content font-bold">{toNextLevel} XP</span>
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="border-border-default flex flex-col gap-2 border-t pt-4">
-        <div className="flex items-center justify-between">
-          <span className="text-content text-sm leading-[21px] font-semibold tracking-[-0.15px]">
-            오늘 받은 XP
+          <span className="text-content-muted">
+            Lv.{level.level + 1}까지 <span className="text-content font-bold">{remaining} XP</span>
           </span>
-          <span className="text-content text-[15px] leading-[22.5px] font-extrabold tracking-[-0.15px]">
-            {todayXp.earned}{' '}
-            <span className="text-content-muted text-xs leading-[18px] font-semibold">
-              / {todayXp.cap}
-            </span>
-          </span>
-        </div>
-        <div className="bg-background-disabled h-1 overflow-clip rounded-xs">
-          <div
-            className="bg-brand h-1"
-            style={{ width: `${percent(todayXp.earned, todayXp.cap)}%` }}
-          />
         </div>
       </div>
     </section>

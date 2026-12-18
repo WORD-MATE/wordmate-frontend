@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { dataGsmConfigured, startDataGsmLogin } from '@/pages/auth/dataGsm'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   BrandLockup,
   LightningIcon,
@@ -8,6 +8,8 @@ import {
   VocabularyBookIcon,
   VolumeIcon,
 } from '@/components/icons/WordmateIcons'
+import { useAuth } from '@/lib/useAuth'
+import { authApi } from '@/lib/services'
 
 const highlight =
   'linear-gradient(180deg, rgba(0,0,0,0) 60%, #b6e02a 60%, #b6e02a 80%, rgba(0,0,0,0) 80%)'
@@ -49,8 +51,68 @@ const features = [
 ]
 
 export default function LoginPage() {
-  const [starting, setStarting] = useState(false)
+  const { login } = useAuth()
+  const navigate = useNavigate()
+
   const [loginError, setLoginError] = useState<string | null>(null)
+  const processedRef = useRef(false)
+
+  const processCode = useCallback(
+    async (code: string) => {
+      try {
+        const res = await authApi.loginDatagsm(code)
+        login()
+        navigate(res.nextStep === 'AGREEMENT' ? '/sign-up/terms' : '/')
+      } catch {
+        setLoginError('로그인에 실패했어요. 다시 시도해주세요.')
+      }
+    },
+    [login, navigate],
+  )
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type === 'datagsm-auth' && event.data.code) {
+        void processCode(event.data.code)
+      }
+    }
+    window.addEventListener('message', handleMessage)
+
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code && !processedRef.current) {
+      processedRef.current = true
+      window.history.replaceState({}, '', '/login')
+      if (window.opener) {
+        window.opener.postMessage({ type: 'datagsm-auth', code }, window.location.origin)
+        window.close()
+      } else {
+        queueMicrotask(() => {
+          window.dispatchEvent(
+            new MessageEvent('message', {
+              origin: window.location.origin,
+              data: { type: 'datagsm-auth', code },
+            }),
+          )
+        })
+      }
+    }
+
+    return () => window.removeEventListener('message', handleMessage)
+  }, [processCode])
+
+  const handleLogin = useCallback(() => {
+    setLoginError(null)
+    const popup = window.open(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/datagsm?redirect_uri=${encodeURIComponent(window.location.origin + '/login')}`,
+      'datagsm-login',
+      'width=480,height=640',
+    )
+    if (!popup) {
+      setLoginError('팝업이 차단되었어요. 팝업을 허용한 후 다시 시도해주세요.')
+    }
+  }, [])
 
   return (
     <div className="bg-background flex min-h-dvh flex-col lg:flex-row lg:p-4">
@@ -156,32 +218,17 @@ export default function LoginPage() {
 
         <button
           type="button"
-          onClick={async () => {
-            if (!dataGsmConfigured()) {
-              setLoginError('로그인 설정이 없어 DataGSM으로 이동할 수 없어요.')
-              return
-            }
-
-            setLoginError(null)
-            setStarting(true)
-
-            try {
-              await startDataGsmLogin()
-            } catch {
-              setLoginError('로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.')
-              setStarting(false)
-            }
-          }}
-          aria-disabled={starting}
-          className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold aria-disabled:opacity-60 lg:static lg:w-full lg:max-w-[416px]"
+          onClick={handleLogin}
+          className="bg-background-subtle text-content hover:bg-background-disabled fixed right-6 bottom-6 left-6 z-20 flex h-14 items-center justify-center gap-2 rounded-md px-5 text-base leading-6 font-bold lg:static lg:w-full lg:max-w-[416px]"
         >
           <LoginIcon />
-          {starting ? '로그인 창으로 이동 중' : 'DataGSM으로 로그인'}
+          DataGSM으로 로그인
         </button>
-
-        <p role="status" aria-live="polite" className="text-alert pt-3 text-sm leading-[21px]">
-          {loginError ?? ''}
-        </p>
+        {loginError && (
+          <p role="alert" className="text-alert mt-3 text-center text-sm">
+            {loginError}
+          </p>
+        )}
       </section>
     </div>
   )

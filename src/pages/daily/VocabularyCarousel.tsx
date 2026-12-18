@@ -1,35 +1,33 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { MorningKeyword } from '@/api/morning'
+import type { MorningKeyword } from '@/lib/types'
 import {
   ArrowRightAltIcon,
   ChevronLeft16Icon,
+  Star20Icon,
+  StarFilledIcon,
   Volume20Icon,
 } from '@/components/icons/WordmateIcons'
 import { useSpeakEnglish } from '@/hooks/useSpeakEnglish'
-import { keywordMeaning } from '@/pages/daily/dailySentenceData'
 import { paths } from '@/routes/paths'
 
-export default function VocabularyCarousel({ keywords }: { keywords: MorningKeyword[] }) {
+type Props = { keywords: MorningKeyword[] }
+
+export default function VocabularyCarousel({ keywords }: Props) {
   const { speak, canSpeak, unavailableTitle } = useSpeakEnglish()
   const [index, setIndex] = useState(0)
+  const [favorites, setFavorites] = useState<number[]>([])
 
-  const word = keywords[Math.min(index, keywords.length - 1)]
+  if (keywords.length === 0) return null
 
-  if (!word) {
-    return (
-      <section aria-label="핵심 어휘" className="flex flex-col">
-        <h2 className="text-content text-lg leading-[27px] font-bold tracking-[-0.36px]">
-          핵심 어휘
-        </h2>
-        <p role="status" className="text-content-muted pt-3 text-sm">
-          오늘은 핵심 어휘가 없어요
-        </p>
-      </section>
-    )
-  }
-
+  const word = keywords[index]
   const last = index === keywords.length - 1
+  const favorite = favorites.includes(word.index)
+
+  const toggleFavorite = () =>
+    setFavorites((prev) =>
+      prev.includes(word.index) ? prev.filter((i) => i !== word.index) : [...prev, word.index],
+    )
 
   return (
     <section aria-label="핵심 어휘" className="flex flex-col">
@@ -46,23 +44,34 @@ export default function VocabularyCarousel({ keywords }: { keywords: MorningKeyw
             {String(index + 1).padStart(2, '0')}
           </span>
 
-          <button
-            type="button"
-            onClick={() => speak(word.english)}
-            disabled={!canSpeak}
-            title={unavailableTitle}
-            aria-label={`${word.english} 발음 듣기`}
-            className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Volume20Icon />
-          </button>
+          <span className="flex items-center">
+            <button
+              type="button"
+              onClick={() => speak(word.english)}
+              disabled={!canSpeak}
+              title={unavailableTitle}
+              aria-label={`${word.english} 발음 듣기`}
+              className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Volume20Icon />
+            </button>
+            <button
+              type="button"
+              onClick={toggleFavorite}
+              aria-pressed={favorite}
+              aria-label={`${word.english} 즐겨찾기`}
+              className="hover:bg-background-subtle flex size-10 items-center justify-center rounded-md"
+            >
+              {favorite ? <StarFilledIcon /> : <Star20Icon />}
+            </button>
+          </span>
         </div>
 
         <p className="text-content text-[36px] leading-[41.4px] font-extrabold tracking-[-1.08px]">
           {word.english}
         </p>
         <p className="text-content-secondary text-lg leading-[27px] font-bold tracking-[-0.15px]">
-          {keywordMeaning(word)}
+          {word.meanings.join(', ')}
         </p>
         {word.example !== null && (
           <p className="text-content-muted pt-4 text-[15px] leading-[22.5px] tracking-[-0.15px]">
@@ -83,9 +92,9 @@ export default function VocabularyCarousel({ keywords }: { keywords: MorningKeyw
         </button>
 
         <span className="flex items-center gap-1.5" aria-hidden="true">
-          {keywords.map((item, dot) => (
+          {keywords.map((kw, dot) => (
             <span
-              key={item.index}
+              key={kw.index}
               className={`h-1.5 rounded-[3px] transition-[width,background-color] duration-200 motion-reduce:transition-none ${
                 dot === index ? 'bg-brand w-[18px]' : 'bg-background-disabled w-1.5'
               }`}
