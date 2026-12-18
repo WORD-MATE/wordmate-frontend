@@ -96,10 +96,12 @@ export default function LoginPage() {
     if (code && !window.opener && !processedRef.current) {
       processedRef.current = true
       queueMicrotask(() => {
-        window.dispatchEvent(new MessageEvent('message', {
-          origin: window.location.origin,
-          data: { type: 'datagsm-auth', code },
-        }))
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            origin: window.location.origin,
+            data: { type: 'datagsm-auth', code },
+          }),
+        )
       })
     }
     return () => window.removeEventListener('message', handleMessage)

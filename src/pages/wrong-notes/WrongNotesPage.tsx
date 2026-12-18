@@ -123,7 +123,9 @@ export default function WrongNotesPage() {
                     className="bg-brand text-content-on-accent hover:bg-brand-strong flex h-9 items-center justify-center gap-2 rounded-sm px-3.5 text-[13px] leading-[19.5px] font-bold"
                   >
                     <ReviewAgainIcon />
-                    {selectedIds.length > 0 ? `${selectedIds.length}개 다시 풀기` : '전체 다시 풀기'}
+                    {selectedIds.length > 0
+                      ? `${selectedIds.length}개 다시 풀기`
+                      : '전체 다시 풀기'}
                   </button>
                 </div>
               </div>

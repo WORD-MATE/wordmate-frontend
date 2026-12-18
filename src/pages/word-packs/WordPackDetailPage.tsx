@@ -52,7 +52,9 @@ export default function WordPackDetailPage() {
     const el = loadMoreRef.current
     if (!el || !hasNextPage) return
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) fetchNextPage() },
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage()
+      },
       { rootMargin: '200px' },
     )
     observer.observe(el)
